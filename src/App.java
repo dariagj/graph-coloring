@@ -21,7 +21,7 @@ public class App extends Application{
     private Pane content; 
 
     //for clarity
-    private final int CIRCLE_RADIUS = 25;
+    private final static int CIRCLE_RADIUS = 25;
     
     @Override
     public void start(Stage stage) {
@@ -34,9 +34,86 @@ public class App extends Application{
     private Parent createContent() {
         content = new Pane();
         
+        showNodes(5);
+        
+        Pane node6 = createNode(200, 300, 6);
+        Pane node7 = createNode(150, 250, 7);
+        Line line = connectNode(node6, node7);
+        content.getChildren().addAll(node6, node7, line);
+
+
+        return content;
+    }
+
+    
+    //createNode: creates a pane which contains a circle and a number in the center
+    //inputs: starting positions, and a number which will be displayed in the center
+    private Pane createNode(double posX, double posY, int number) {
+        //creating a circle requires 3 fields: posX, (position on X axis),
+        // posY, and its radius 
+        Circle circle = new Circle(posX, posY, CIRCLE_RADIUS); 
+        circle.setFill(Color.WHITE); //color inside the circle
+        circle.setStroke(Color.BLACK); //outline color
+
+        String numberString = String.valueOf(number); //convert our number to String
+
+        //creating a text is similar, but the last field is the string that will be seen
+        //in this case, we want the number of the node to be displayed.
+        Text nodeText = new Text(posX, posY, numberString);
+        nodeText.setFont(new Font(20));
+
+         // Set the initial position of the text at the center of the circle
+        // We adjust by half the text's width and height to center it
+        nodeText.setX(circle.getCenterX() - nodeText.getBoundsInLocal().getWidth() / 2);
+        nodeText.setY(circle.getCenterY() + nodeText.getBoundsInLocal().getHeight() / 4); // Adjust Y for baseline
+        //It makes the text perfectly inside the center of a circle
+
+
+        Pane node = new Pane();
+        
+        node.getChildren().addAll(circle, nodeText); //add everything to a single pane
+        node.setId("node" + numberString); //set id in case we want to find the pane
+        
+        verticies.add(number); // add vertex to the array
+
+        return node;
+    }
+
+    //connectNode: connects two nodes in a shortest way possible
+    private Line connectNode(Pane node1, Pane node2) {
+        //get circle from node.
+        Circle circle1 = (Circle) node1.getChildren().get(0);
+        Circle circle2 = (Circle) node2.getChildren().get(0);
+        //index is 0 because we first added the circle, then the text.
+        //to get text, we would do Text text = (Text) node1.getChildren().get(1);
+
+        double x1 = circle1.getCenterX(); double x2 = circle2.getCenterX();
+        double y1 = circle1.getCenterY(); double y2 = circle2.getCenterY();
+        double r1 = circle1.getRadius(); double r2 = circle2.getRadius();
+        
+        //some fancy maths to connect the line in a shortest way between two nodes
+        double deltaX = x2 - x1; double deltaY = y2 - y1; //get center difference vector
+        double len = Math.sqrt(deltaX*deltaX + deltaY*deltaY); //standard length formula
+        //normalize the vector 
+        double dxNormalized = deltaX / len; 
+        double dyNormalized = deltaY / len;
+
+        double posX1 = x1 + dxNormalized * r1;
+        double posY1 = y1 + dyNormalized * r1;
+        double posX2 = x2 - dxNormalized * r2;
+        double posY2 = y2 - dyNormalized * r2;
+
+
+        //Line() takes 4 arguments, beginnning (x, y) coordinates and end (x, y) coordinates
+        //so it starts in the center of first circle and ends in the center of the second circle!
+        return new Line(posX1, posY1, posX2, posY2);
+    }
+    
+    //showNodes: takes n and creates n nodes
+    private void showNodes(int n) {
         int i = 0;
-        //add 5 pairs of nodes
-        while(i < 5) {
+        //add n pairs of nodes
+        while(i < n - 1) {
             Pane node1;
             //if the vertex is inside the array, it already exists on the screen
             //if it already exists on the screen we don't need to add it
@@ -67,53 +144,6 @@ public class App extends Application{
 
             i++;
         }
-        
-
-        return content;
-    }
-
-    //createNode: creates a pane which contains a circle and a number in the center
-    //inputs: starting positions, and a number which will be displayed in the center
-    private Pane createNode(double posX, double posY, int number) {
-        //creating a circle requires 3 fields: posX, (position on X axis),
-        // posY, and its radius 
-        Circle circle = new Circle(posX, posY, CIRCLE_RADIUS); 
-        circle.setFill(Color.WHITE); //color inside the circle
-        circle.setStroke(Color.BLACK); //outline color
-
-        String numberString = String.valueOf(number); //convert our number to String
-
-        //creating a text is similar, but the last field is the string that will be seen
-        //in this case, we want the number of the node to be displayed.
-        Text nodeText = new Text(posX, posY, numberString);
-        nodeText.setFont(new Font(20));
-
-         // Set the initial position of the text at the center of the circle
-        // We adjust by half the text's width and height to center it
-        nodeText.setX(circle.getCenterX() - nodeText.getBoundsInLocal().getWidth() / 2);
-        nodeText.setY(circle.getCenterY() + nodeText.getBoundsInLocal().getHeight() / 4); // Adjust Y for baseline
-        //Copied that from ChatGPT
-
-
-        Pane node = new Pane();
-        node.getChildren().addAll(circle, nodeText); //add everything to a single pane
-        node.setId("node" + numberString); //set id in case we want to find it
-        
-        verticies.add(number); // add number to the array
-
-        return node;
-    }
-
-    private Line connectNode(Pane node1, Pane node2) {
-        //get circle from node.
-        Circle circle1 = (Circle) node1.getChildren().get(0);
-        Circle circle2 = (Circle) node2.getChildren().get(0);
-        //index is 0 because we first added the circle, then the text.
-        //to get text, we would do Text text = (Text) node1.getChildren().get(1);
-
-        //Line() takes 4 arguments, beginnning (x, y) coordinates and end (x, y) coordinates
-        //so it starts in the center of first circle and ends in the center of the second circle!
-        return new Line(circle1.getCenterX(), circle1.getCenterY(), circle2.getCenterX(), circle2.getCenterY());
     }
 
     public static void main(String args[]) {
