@@ -1,38 +1,119 @@
 import javafx.application.Application;
-import javafx.event.ActionEvent;
-import javafx.event.EventHandler;
+import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.control.Button;
-import javafx.scene.layout.StackPane;
+import javafx.scene.layout.Pane;
+import javafx.scene.paint.Color;
+import javafx.scene.shape.Circle;
+import javafx.scene.shape.Line;
+import javafx.scene.text.Font;
+import javafx.scene.text.Text;
 import javafx.stage.Stage;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class App extends Application{
 
+    //List of verticies
+    private List<Integer> verticies = new ArrayList<Integer>();
+    
+    //Every little thing on the screen, except the window itself
+    private Pane content; 
+
+    //for clarity
+    private final int CIRCLE_RADIUS = 25;
+    
     @Override
-    public void start(Stage primaryStage) {
-        Button btn = new Button();
-        btn.setText("Say 'Hello World'");
-        btn.setOnAction(new EventHandler<ActionEvent>() {
- 
-            @Override
-            public void handle(ActionEvent event) {
-                System.out.println("Hello World!");
-            }
-        });
+    public void start(Stage stage) {
         
-        StackPane root = new StackPane();
-        root.getChildren().add(btn);
-  
-  /*
-  Parent root = FXMLLoader.load(getClass().getResource("MainScene.fxml"));
-  Scene scene = new Scene(root);
-  */
-  
-        Scene scene = new Scene(root, 300, 250);
-  
-        primaryStage.setTitle("Hello World!");
-        primaryStage.setScene(scene);
-        primaryStage.show();
+        stage.setScene(new Scene(createContent(), 600, 400));
+        stage.setTitle("Graph Coloring Demo");
+        stage.show();
+    }
+
+    private Parent createContent() {
+        content = new Pane();
+        
+        int i = 0;
+        //add 5 pairs of nodes
+        while(i < 5) {
+            Pane node1;
+            //if the vertex is inside the array, it already exists on the screen
+            //if it already exists on the screen we don't need to add it
+            //instead we find it using content.lookup(id);
+            if(verticies.contains(i)) node1 = (Pane) content.lookup("#node" + i); //found one that already is displayed.
+            else {
+                //create a node. For x, each time we move by 60 px to the right
+                //so that the nodes aren't all in one place
+                //For y, a little bit of randomness so that it looks more fun and not just a straight line.
+                node1 = createNode(100+i*60, 100 + Math.random()*100, i);
+                content.getChildren().add(node1);
+            }
+
+            Pane node2;
+            //now we do i+1
+            //you can notice that on the second iteration we will try adding i=1 and i=2, and on previous cycle we added i=0 and i=1,
+            //so there will be only one element added (i=2), and so on
+
+            if(verticies.contains(i+1)) node2 = (Pane) content.lookup("#node" + i+1);
+            else {
+                //same thing here as in previous if-else
+                node2 = createNode(100+(i+1)*60, 100+Math.random()*100, i+1);
+                content.getChildren().add(node2);
+            }
+            //line that connects center of the node1 to center of node2 
+            Line connectingLine = connectNode(node1, node2);
+            content.getChildren().add(connectingLine);
+
+            i++;
+        }
+        
+
+        return content;
+    }
+
+    //createNode: creates a pane which contains a circle and a number in the center
+    //inputs: starting positions, and a number which will be displayed in the center
+    private Pane createNode(double posX, double posY, int number) {
+        //creating a circle requires 3 fields: posX, (position on X axis),
+        // posY, and its radius 
+        Circle circle = new Circle(posX, posY, CIRCLE_RADIUS); 
+        circle.setFill(Color.WHITE); //color inside the circle
+        circle.setStroke(Color.BLACK); //outline color
+
+        String numberString = String.valueOf(number); //convert our number to String
+
+        //creating a text is similar, but the last field is the string that will be seen
+        //in this case, we want the number of the node to be displayed.
+        Text nodeText = new Text(posX, posY, numberString);
+        nodeText.setFont(new Font(20));
+
+         // Set the initial position of the text at the center of the circle
+        // We adjust by half the text's width and height to center it
+        nodeText.setX(circle.getCenterX() - nodeText.getBoundsInLocal().getWidth() / 2);
+        nodeText.setY(circle.getCenterY() + nodeText.getBoundsInLocal().getHeight() / 4); // Adjust Y for baseline
+        //Copied that from ChatGPT
+
+
+        Pane node = new Pane();
+        node.getChildren().addAll(circle, nodeText); //add everything to a single pane
+        node.setId("node" + numberString); //set id in case we want to find it
+        
+        verticies.add(number); // add number to the array
+
+        return node;
+    }
+
+    private Line connectNode(Pane node1, Pane node2) {
+        //get circle from node.
+        Circle circle1 = (Circle) node1.getChildren().get(0);
+        Circle circle2 = (Circle) node2.getChildren().get(0);
+        //index is 0 because we first added the circle, then the text.
+        //to get text, we would do Text text = (Text) node1.getChildren().get(1);
+
+        //Line() takes 4 arguments, beginnning (x, y) coordinates and end (x, y) coordinates
+        //so it starts in the center of first circle and ends in the center of the second circle!
+        return new Line(circle1.getCenterX(), circle1.getCenterY(), circle2.getCenterX(), circle2.getCenterY());
     }
 
     public static void main(String args[]) {
