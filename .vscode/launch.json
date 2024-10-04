@@ -6,6 +6,20 @@
     "configurations": [
         {
             "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "App",
+            "projectName": "graph-coloring_464f8ae8"
+        },
+        {
+            "type": "java",
+            "name": "ReadGraph",
+            "request": "launch",
+            "mainClass": "ReadGraph",
+            "projectName": "graph-coloring_464f8ae8"
+        },
+        {
+            "type": "java",
             "name": "Current File",
             "request": "launch",
             "mainClass": "${file}"
@@ -23,7 +37,7 @@
             "name": "ReadGraph",
             "request": "launch",
             "mainClass": "ReadGraph",
-            "projectName": "graph-coloring_80538dfe",
+            "projectName": "graph-coloring_80538dfe"
         }
     ]
 }
