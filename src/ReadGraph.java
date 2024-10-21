@@ -122,8 +122,25 @@ public class ReadGraph
 			//! there will be n vertices in the graph, numbered 1 to n
 
 			//! INSERT YOUR CODE HERE!
-			
-			
+
+			//Created an empty adjacency list to store the graph 
+			ArrayList<ArrayList<Integer>> adjList = new ArrayList<ArrayList<Integer>>(n+1);
+			//For every vertex we initialize an empty arraylist
+            for(int i = 0 ; i < n + 1; i++) {
+                ArrayList<Integer> temp = new ArrayList<Integer>();
+                adjList.add(temp);
+            }
+			//For every vertex we add the number of the vertex to which it is connected to
+			//e(1,2) means vertex 1 is connected to vertex 2 
+			//so to the arraylist with vertex1 connection, would be added number 2
+            for(int i = 0; i < m; i++) {
+                adjList.get(e[i].u).add(e[i].v);
+                adjList.get(e[i].v).add(e[i].u);
+            }
+			//printing the adjacency list with connections 
+            for(int i = 0; i < n+1; i++) {
+                System.out.print(adjList.get(i) + " ");
+            }
 			
 			
 				
