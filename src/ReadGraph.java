@@ -2,10 +2,31 @@ import java.io.*;
 import java.util.*;
 
 		class ColEdge
-			{
+		{
 			int u;
 			int v;
+		}
+
+		//instead of creating methods to calculate chromatic number and then passing inside the graph every time,
+		//we can create a Graph object and then do graphObject.method()
+		class Graph {
+			int verticies;
+			ArrayList<ArrayList<Integer>> adjacencyList;
+
+			public Graph(int v) { //graph constructor, takes in number of verticies
+				verticies = v;
 			}
+
+			public int bruteForceExact() {
+				//here goes our exact number algorithm
+				return 0;
+			}
+
+			public int greedyUpperBound() {
+				//here goes our upperbound alogirthm
+				return verticies;
+			}
+		}
 		
 public class ReadGraph
 		{
@@ -141,10 +162,14 @@ public class ReadGraph
             for(int i = 0; i < n+1; i++) {
                 System.out.print(adjList.get(i) + " ");
             }
-			
-			
-				
-			
+			System.out.println();
+
+			//read line 10 comment
+			Graph graph = new Graph(n);
+			graph.adjacencyList = adjList;
+			System.out.println("The chromatic number  is " + graph.bruteForceExact());
+			System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
+
 		}
 
 }

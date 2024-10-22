@@ -44,7 +44,8 @@
             "name": "ReadGraph",
             "request": "launch",
             "mainClass": "ReadGraph",
-            "projectName": "graph-coloring_80538dfe"
+            "projectName": "graph-coloring_80538dfe",
+            "args":["${workspaceFolder}/src/graph.txt"]
         }
     ]
 }
