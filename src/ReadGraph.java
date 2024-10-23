@@ -229,7 +229,7 @@ public class ReadGraph
 			//read line 10 comment
 			Graph graph = new Graph(n);
 			graph.adjacencyList = adjList;
-			System.out.println("The chromatic number  is " + graph.bruteForceExact());
+			System.out.println("The chromatic number is " + graph.bruteForceExact());
 			System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
 
 		}
