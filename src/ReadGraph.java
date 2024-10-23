@@ -11,48 +11,70 @@ import java.util.*;
 		//instead of creating methods to calculate chromatic number and then passing inside the graph every time,
 		//we can create a Graph object and then do graphObject.method()
 		class Graph {
-			int verticies;
+			int vertices;
 			ArrayList<ArrayList<Integer>> adjacencyList;
-
-
+			int upperBound; // This will keep track of the best solution found
+		
 			// Constructor to initialize graph with vertices and adjacency list
 			public Graph(int v) {
-				verticies = v;
+				vertices = v;
+				adjacencyList = new ArrayList<>(v + 1);
+				for (int i = 0; i <= v; i++) {
+					adjacencyList.add(new ArrayList<>());
+				}
+				upperBound = v; // Set upper bound to the number of vertices (worst case)
+			}
+		
+			// Function to add an edge to the graph (used for manual testing)
+			public void addEdge(int u, int v) {
+				adjacencyList.get(u).add(v);
+				adjacencyList.get(v).add(u); // Since the graph is undirected
 			}
 		
 			public int bruteForceExact() {
-				int[] colors = new int[verticies + 1]; // Store color for each vertex (1-based index)
-				
-				// Start from 1 color and go up to the number of vertices
-				for (int c = 1; c <= verticies; c++) {
-					if (canColorGraph(colors, c, 0)) {
-						return c; // Return the chromatic number when a valid coloring is found
+				int[] colors = new int[vertices + 1]; // Store color for each vertex (1-based index)
+				// Start the Branch and Bound process
+				branchAndBound(colors, 1, 0); // Start from vertex 0 with 1 color
+				return upperBound; // Return the best found chromatic number
+			}
+		
+			// Recursive function to perform Branch and Bound coloring
+			private void branchAndBound(int[] colors, int maxColors, int vertex) {
+				if (vertex == vertices) {
+					// We've reached a complete coloring; update upperBound if the solution is better
+					upperBound = Math.min(upperBound, maxColors);
+					return;
+				}
+		
+				// Try coloring the current vertex with all colors from 1 to maxColors + 1
+				for (int color = 1; color <= maxColors + 1; color++) {
+					if (isSafeToColor(colors, vertex, color)) {
+						colors[vertex] = color;
+		
+						// If the number of colors used is less than the upper bound, continue searching
+						if (maxColors + 1 < upperBound) {
+							branchAndBound(colors, Math.max(maxColors, color), vertex + 1);
+						}
+		
+						// Backtrack
+						colors[vertex] = 0;
 					}
 				}
-				
-				return verticies; // In the worst case, every vertex has its own color
 			}
-			
-			private boolean canColorGraph(int[] colors, int maxColors, int vertex) {
-				if (vertex == verticies) {
-					return isValidColoring(colors); // Check if the current coloring is valid
-				}
-				
-				// Try every color from 1 to maxColors
-				for (int color = 1; color <= maxColors; color++) {
-					colors[vertex] = color;
-					if (canColorGraph(colors, maxColors, vertex + 1)) {
-						return true;
+		
+			// Check if it's safe to color the current vertex with a given color
+			private boolean isSafeToColor(int[] colors, int vertex, int color) {
+				for (int adjacent : adjacencyList.get(vertex)) {
+					if (colors[adjacent] == color) {
+						return false; // Adjacent vertex has the same color
 					}
-					colors[vertex] = 0; // Backtrack
 				}
-				
-				return false;
+				return true;
 			}
-			
+		
 			private boolean isValidColoring(int[] colors) {
 				// Check adjacency list to ensure no adjacent vertices have the same color
-				for (int u = 1; u <= verticies; u++) {
+				for (int u = 1; u <= vertices; u++) {
 					for (int v : adjacencyList.get(u)) {
 						if (colors[u] == colors[v]) {
 							return false;
@@ -62,9 +84,8 @@ import java.util.*;
 				return true;
 			}
 		
-			// Simple Greedy Upper Bound to initialize the upper bound for Branch and Bound
 			public int greedyUpperBound() {
-				// The maximum color used + 1 is the upper bound
+				// Implement this as needed, currently just a placeholder
 				return 0;
 			}
 		}
