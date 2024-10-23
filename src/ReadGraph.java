@@ -13,68 +13,59 @@ import java.util.*;
 		class Graph {
 			int vertices;
 			ArrayList<ArrayList<Integer>> adjacencyList;
-			int upperBound; // This will keep track of the best solution found
+			int chromaticNumber; // This will keep track of the best solution we found
 		
-			// Constructor to initialize graph with vertices and adjacency list
+			//constructor to initialize graph with vertices and adjacency list
 			public Graph(int v) {
 				vertices = v;
-				adjacencyList = new ArrayList<>(v + 1);
-				for (int i = 0; i <= v; i++) {
-					adjacencyList.add(new ArrayList<>());
-				}
-				upperBound = v; // Set upper bound to the number of vertices (worst case)
+				chromaticNumber = v; //set the chromatic number to the number of vertices (worst case)
 			}
 		
-			// Function to add an edge to the graph (used for manual testing)
-			public void addEdge(int u, int v) {
-				adjacencyList.get(u).add(v);
-				adjacencyList.get(v).add(u); // Since the graph is undirected
+			public int backtrackingExact() {
+				//create an array for colors
+				int[] colors = new int[vertices + 1];
+				BnB(colors, 1, 1); //start from vertex 1 with 1 color
+				return chromaticNumber; //return the best found chromatic number
 			}
 		
-			public int bruteForceExact() {
-				int[] colors = new int[vertices + 1]; // Store color for each vertex (1-based index)
-				// Start the Branch and Bound process
-				branchAndBound(colors, 1, 0); // Start from vertex 0 with 1 color
-				return upperBound; // Return the best found chromatic number
-			}
-		
-			// Recursive function to perform Branch and Bound coloring
-			private void branchAndBound(int[] colors, int maxColors, int vertex) {
+			
+			private void BnB(int[] colors, int currentHighestColor, int vertex) {
+				//if it's the last vertex, we've reached a complete coloring
+				//so update exactNumber if the solution is better
 				if (vertex == vertices) {
-					// We've reached a complete coloring; update upperBound if the solution is better
-					upperBound = Math.min(upperBound, maxColors);
+					chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
 					return;
 				}
 		
-				// Try coloring the current vertex with all colors from 1 to maxColors + 1
-				for (int color = 1; color <= maxColors + 1; color++) {
-					if (isSafeToColor(colors, vertex, color)) {
+				//try coloring the current vertex with all colors from 1 to current highest color + 1
+				for (int color = 1; color <= currentHighestColor + 1; color++) {
+					if (checkNeighbours(colors, vertex, color)) {
 						colors[vertex] = color;
 		
-						// If the number of colors used is less than the upper bound, continue searching
-						if (maxColors + 1 < upperBound) {
-							branchAndBound(colors, Math.max(maxColors, color), vertex + 1);
+						//if the number of colors used is less than the chromatic number so far, continue searching
+						if (currentHighestColor + 1 < chromaticNumber) {
+							BnB(colors, Math.max(currentHighestColor, color), vertex + 1);
 						}
 		
-						// Backtrack
+						//de-color our current vertex and try coloring a different vertex,
+						//that way we try every optimal variation
 						colors[vertex] = 0;
 					}
 				}
 			}
 		
-			// Check if it's safe to color the current vertex with a given color
-			private boolean isSafeToColor(int[] colors, int vertex, int color) {
-				for (int adjacent : adjacencyList.get(vertex)) {
-					if (colors[adjacent] == color) {
-						return false; // Adjacent vertex has the same color
+			//check if the neighbouring vertex's color is not the same as a given color
+			private boolean checkNeighbours(int[] colors, int vertex, int color) {
+				for (int neighbour : adjacencyList.get(vertex)) {
+					if (colors[neighbour] == color) {
+						return false; //adjacent vertex has the same color
 					}
 				}
 				return true;
 			}
 		
-		
 			public int greedyUpperBound() {
-				// Implement this as needed, currently just a placeholder
+				//implement this as needed, currently just a placeholder
 				return 0;
 			}
 		}
@@ -218,7 +209,7 @@ public class ReadGraph
 			//read line 10 comment
 			Graph graph = new Graph(n);
 			graph.adjacencyList = adjList;
-			System.out.println("The chromatic number is " + graph.bruteForceExact());
+			System.out.println("The chromatic number  is " + graph.backtrackingExact());
 			System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
 
 		}
