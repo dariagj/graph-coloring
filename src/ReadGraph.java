@@ -24,10 +24,15 @@ import java.util.*;
 
 			public int greedyUpperBound() {
 				ArrayList<Integer> color = new ArrayList<>(verticies);
-				Collections.fill(color, -1); // Initialize all vertices as uncolored (-1)
+				for (int i = 0; i < verticies; i++) {
+					color.add(-1);  // Add -1 for each vertex
+				} // Initialize all vertices as uncolored (-1)
 
 				// Boolean array to check if color is available
 				ArrayList<Boolean> available = new ArrayList<>(verticies);
+				for (int i = 0; i < verticies; i++) {
+					available.add(true);  // Initialize all colors as available
+				}
 
 				// Assign the first color to the first vertex
 				color.set(0, 0);
@@ -35,9 +40,18 @@ import java.util.*;
 				// Iterate through the remaining vertices
 				for (int u = 1; u < verticies; u++) {
 					// Mark colors of adjacent vertices as unavailable
+					if (u >= adjacencyList.size()) {
+						//System.out.println("Error: vertex index out of bounds for u = " + u);
+						continue;  // Skip this iteration if out of bounds
+					}
 					Collections.fill(available, true);
 
 					for (int neighbor : adjacencyList.get(u)) {
+						if (neighbor >= color.size()) {
+							//System.out.println("Error: Neighbor index out of bounds for neighbor = " + neighbor);
+							continue;
+						}
+
 						if (color.get(neighbor) != -1) {
 							available.set(color.get(neighbor), false);
 						}
@@ -63,148 +77,137 @@ import java.util.*;
 			}
 		}
 		
-public class ReadGraph
-		{
-		
-		public final static boolean DEBUG = true;
-		
-		public final static String COMMENT = "//";
-		
-		public static void main( String args[] )
-			{
-			if( args.length < 1 )
-				{
-				System.out.println("Error! No filename specified.");
-				System.exit(0);
-				}
+public class ReadGraph {
 
-				
-			String inputfile = args[0];
-			
-			boolean seen[] = null;
-			
-			//! n is the number of vertices in the graph
-			int n = -1;
-			
-			//! m is the number of edges in the graph
-			int m = -1;
-			
-			//! e will contain the edges of the graph
-			ColEdge e[] = null;
-			
-			try 	{ 
-			    	FileReader fr = new FileReader(inputfile);
-			        BufferedReader br = new BufferedReader(fr);
+	public final static boolean DEBUG = true;
 
-			        String record = new String();
-					
-					//! THe first few lines of the file are allowed to be comments, staring with a // symbol.
-					//! These comments are only allowed at the top of the file.
-					
-					//! -----------------------------------------
-			        while ((record = br.readLine()) != null)
-						{
-						if( record.startsWith("//") ) continue;
-						break; // Saw a line that did not start with a comment -- time to start reading the data in!
-						}
-	
-					if( record.startsWith("VERTICES = ") )
-						{
-						n = Integer.parseInt( record.substring(11) );					
-						if(DEBUG) System.out.println(COMMENT + " Number of vertices = "+n);
-						}
+	public final static String COMMENT = "//";
 
-					seen = new boolean[n+1];	
-						
-					record = br.readLine();
-					
-					if( record.startsWith("EDGES = ") )
-						{
-						m = Integer.parseInt( record.substring(8) );					
-						if(DEBUG) System.out.println(COMMENT + " Expected number of edges = "+m);
-						}
-
-					e = new ColEdge[m];	
-												
-					for( int d=0; d<m; d++)
-						{
-						if(DEBUG) System.out.println(COMMENT + " Reading edge "+(d+1));
-						record = br.readLine();
-						String data[] = record.split(" ");
-						if( data.length != 2 )
-								{
-								System.out.println("Error! Malformed edge line: "+record);
-								System.exit(0);
-								}
-						e[d] = new ColEdge();
-						
-						e[d].u = Integer.parseInt(data[0]);
-						e[d].v = Integer.parseInt(data[1]);
-
-						seen[ e[d].u ] = true;
-						seen[ e[d].v ] = true;
-						
-						if(DEBUG) System.out.println(COMMENT + " Edge: "+ e[d].u +" "+e[d].v);
-				
-						}
-									
-					String surplus = br.readLine();
-					if( surplus != null )
-						{
-						if( surplus.length() >= 2 ) if(DEBUG) System.out.println(COMMENT + " Warning: there appeared to be data in your file after the last edge: '"+surplus+"'");						
-						}
-					
-					}
-			catch (IOException ex)
-				{ 
-		        // catch possible io errors from readLine()
-			    System.out.println("Error! Problem reading file "+inputfile);
-				System.exit(0);
-				}
-
-			for( int x=1; x<=n; x++ )
-				{
-				if( seen[x] == false )
-					{
-					if(DEBUG) System.out.println(COMMENT + " Warning: vertex "+x+" didn't appear in any edge : it will be considered a disconnected vertex on its own.");
-					}
-				}
-
-			//! At this point e[0] will be the first edge, with e[0].u referring to one endpoint and e[0].v to the other
-			//! e[1] will be the second edge...
-			//! (and so on)
-			//! e[m-1] will be the last edge
-			//! 
-			//! there will be n vertices in the graph, numbered 1 to n
-
-			//! INSERT YOUR CODE HERE!
-
-			//Created an empty adjacency list to store the graph 
-			ArrayList<ArrayList<Integer>> adjList = new ArrayList<ArrayList<Integer>>(n+1);
-			//For every vertex we initialize an empty arraylist
-            for(int i = 0 ; i < n + 1; i++) {
-                ArrayList<Integer> temp = new ArrayList<Integer>();
-                adjList.add(temp);
-            }
-			//For every vertex we add the number of the vertex to which it is connected to
-			//e(1,2) means vertex 1 is connected to vertex 2 
-			//so to the arraylist with vertex1 connection, would be added number 2
-            for(int i = 0; i < m; i++) {
-                adjList.get(e[i].u).add(e[i].v);
-                adjList.get(e[i].v).add(e[i].u);
-            }
-			//printing the adjacency list with connections 
-            for(int i = 0; i < n+1; i++) {
-                System.out.print(adjList.get(i) + " ");
-            }
-			System.out.println();
-
-			//read line 10 comment
-			Graph graph = new Graph(n);
-			graph.adjacencyList = adjList;
-			System.out.println("The chromatic number  is " + graph.bruteForceExact());
-			System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
-
+	public static void main(String args[]) {
+		if (args.length < 1) {
+			System.out.println("Error! No filename specified.");
+			System.exit(0);
 		}
+
+
+		String inputfile = args[0];
+
+		boolean seen[] = null;
+
+		//! n is the number of vertices in the graph
+		int n = -1;
+
+		//! m is the number of edges in the graph
+		int m = -1;
+
+		//! e will contain the edges of the graph
+		ColEdge e[] = null;
+
+		try {
+			FileReader fr = new FileReader(inputfile);
+			BufferedReader br = new BufferedReader(fr);
+
+			String record = new String();
+
+			//! THe first few lines of the file are allowed to be comments, staring with a // symbol.
+			//! These comments are only allowed at the top of the file.
+
+			//! -----------------------------------------
+			while ((record = br.readLine()) != null) {
+				if (record.startsWith("//")) continue;
+				break; // Saw a line that did not start with a comment -- time to start reading the data in!
+			}
+
+			if (record.startsWith("VERTICES = ")) {
+				n = Integer.parseInt(record.substring(11));
+				if (DEBUG) System.out.println(COMMENT + " Number of vertices = " + n);
+			}
+
+			seen = new boolean[n + 1];
+
+			record = br.readLine();
+
+			if (record.startsWith("EDGES = ")) {
+				m = Integer.parseInt(record.substring(8));
+				if (DEBUG) System.out.println(COMMENT + " Expected number of edges = " + m);
+			}
+
+			e = new ColEdge[m];
+
+			for (int d = 0; d < m; d++) {
+				if (DEBUG) System.out.println(COMMENT + " Reading edge " + (d + 1));
+				record = br.readLine();
+				String data[] = record.split(" ");
+				if (data.length != 2) {
+					System.out.println("Error! Malformed edge line: " + record);
+					System.exit(0);
+				}
+				e[d] = new ColEdge();
+
+				e[d].u = Integer.parseInt(data[0]);
+				e[d].v = Integer.parseInt(data[1]);
+
+				seen[e[d].u] = true;
+				seen[e[d].v] = true;
+
+				if (DEBUG) System.out.println(COMMENT + " Edge: " + e[d].u + " " + e[d].v);
+
+			}
+
+			String surplus = br.readLine();
+			if (surplus != null) {
+				if (surplus.length() >= 2) if (DEBUG)
+					System.out.println(COMMENT + " Warning: there appeared to be data in your file after the last edge: '" + surplus + "'");
+			}
+
+		} catch (IOException ex) {
+			// catch possible io errors from readLine()
+			System.out.println("Error! Problem reading file " + inputfile);
+			System.exit(0);
+		}
+
+		for (int x = 1; x <= n; x++) {
+			if (seen[x] == false) {
+				if (DEBUG)
+					System.out.println(COMMENT + " Warning: vertex " + x + " didn't appear in any edge : it will be considered a disconnected vertex on its own.");
+			}
+		}
+
+		//! At this point e[0] will be the first edge, with e[0].u referring to one endpoint and e[0].v to the other
+		//! e[1] will be the second edge...
+		//! (and so on)
+		//! e[m-1] will be the last edge
+		//!
+		//! there will be n vertices in the graph, numbered 1 to n
+
+		//! INSERT YOUR CODE HERE!
+
+		//Created an empty adjacency list to store the graph
+		ArrayList<ArrayList<Integer>> adjList = new ArrayList<ArrayList<Integer>>(n + 1);
+		//For every vertex we initialize an empty arraylist
+		for (int i = 0; i < n + 1; i++) {
+			ArrayList<Integer> temp = new ArrayList<Integer>();
+			adjList.add(temp);
+		}
+		//For every vertex we add the number of the vertex to which it is connected to
+		//e(1,2) means vertex 1 is connected to vertex 2
+		//so to the arraylist with vertex1 connection, would be added number 2
+		for (int i = 0; i < m; i++) {
+			adjList.get(e[i].u).add(e[i].v);
+			adjList.get(e[i].v).add(e[i].u);
+		}
+		//printing the adjacency list with connections
+		for (int i = 0; i < n + 1; i++) {
+			System.out.print(adjList.get(i) + " ");
+		}
+		System.out.println();
+
+		//read line 10 comment
+		Graph graph = new Graph(n);
+		graph.adjacencyList = adjList;
+		System.out.println("The chromatic number  is " + graph.bruteForceExact());
+		System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
+
+	}
 
 }
