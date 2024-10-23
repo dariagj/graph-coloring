@@ -72,17 +72,6 @@ import java.util.*;
 				return true;
 			}
 		
-			private boolean isValidColoring(int[] colors) {
-				// Check adjacency list to ensure no adjacent vertices have the same color
-				for (int u = 1; u <= vertices; u++) {
-					for (int v : adjacencyList.get(u)) {
-						if (colors[u] == colors[v]) {
-							return false;
-						}
-					}
-				}
-				return true;
-			}
 		
 			public int greedyUpperBound() {
 				// Implement this as needed, currently just a placeholder
