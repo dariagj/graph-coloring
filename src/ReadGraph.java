@@ -64,13 +64,17 @@ import java.util.*;
 				return true;
 			}
 
+			//lower bound is at degree of a highest degree vertex in a graph + 1
+			//because if a graph has a vertex with n connections,
+			//there needs to be all different colors for each vertex  
+			//+ 1 for the vertex itself to which they are connected to
 			public int getLowerBound() {
 				int maxDegree = 0;
-				for (int i = 0; i < V; i++) {
-					maxDegree = Math.max(maxDegree, adj.get(i).size());
-					}
-					return maxDegree + 1;
-					}
+				for (int i = 0; i < vertices; i++) 
+					maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
+					
+				return maxDegree + 1;
+			}
 		
 			public int greedyUpperBound() {
 				ArrayList<Integer> color = new ArrayList<>(vertices);
