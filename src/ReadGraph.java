@@ -14,7 +14,9 @@ import java.util.*;
 			int vertices;
 			ArrayList<ArrayList<Integer>> adjacencyList;
 			int chromaticNumber; // This will keep track of the best solution we found
-		
+			long startTime; //keep track of start time
+			final long TIME_LIMIT = 10000; //backtracking algorithm time limit in ms
+
 			//constructor to initialize graph with vertices and adjacency list
 			public Graph(int v) {
 				vertices = v;
@@ -24,12 +26,17 @@ import java.util.*;
 			public int backtrackingExact() {
 				//create an array for colors
 				int[] colors = new int[vertices + 1];
+				startTime = System.currentTimeMillis();
 				BnB(colors, 1, 1); //start from vertex 1 with 1 color
 				return chromaticNumber; //return the best found chromatic number
 			}
 		
 			
 			private void BnB(int[] colors, int currentHighestColor, int vertex) {
+				//stop execution if over time limit
+				if(System.currentTimeMillis() - startTime > TIME_LIMIT) {
+					return;
+				}
 				//if it's the last vertex, we've reached a complete coloring
 				//so update exactNumber if the solution is better
 				if (vertex == vertices) {
@@ -64,17 +71,18 @@ import java.util.*;
 				return true;
 			}
 
-			//lower bound is at degree of a highest degree vertex in a graph + 1
+			//WIP
+			//to calculate lower bound, we take degree of a highest degree vertex in a graph + 1
 			//because if a graph has a vertex with n connections,
 			//there needs to be all different colors for each vertex  
 			//+ 1 for the vertex itself to which they are connected to
-			public int getLowerBound() {
-				int maxDegree = 0;
-				for (int i = 0; i < vertices; i++) 
-					maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
+			// public int getLowerBound() {
+			// 	int maxDegree = 0;
+			// 	for (int i = 1; i < vertices; i++) 
+			// 		maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
 					
-				return maxDegree + 1;
-			}
+			// 	return maxDegree + 1;
+			// }
 		
 			public int greedyUpperBound() {
 				ArrayList<Integer> color = new ArrayList<>(vertices);
@@ -135,7 +143,7 @@ import java.util.*;
 public class ReadGraph
 		{
 		
-		public final static boolean DEBUG = true;
+		public final static boolean DEBUG = false;
 		
 		public final static String COMMENT = "//";
 		
@@ -263,17 +271,30 @@ public class ReadGraph
                 adjList.get(e[i].v).add(e[i].u);
             }
 			//printing the adjacency list with connections 
-            for(int i = 0; i < n+1; i++) {
-                System.out.print(adjList.get(i) + " ");
-            }
-			System.out.println();
+			if(DEBUG) {
+				for(int i = 0; i < n+1; i++)
+					System.out.print(adjList.get(i) + " ");
+				
+				System.out.println();
+			}
 
 			//read line 10 comment
 			Graph graph = new Graph(n);
 			graph.adjacencyList = adjList;
-			System.out.println("The chromatic number  is " + graph.backtrackingExact());
-			System.out.println("The upper bound chromatic number is " + graph.greedyUpperBound());
+			System.out.print("The chromatic number  is ");
 
+			int chromaticNumber = graph.backtrackingExact();
+
+			//if takes too long (longer than 10 seconds), return and write "timed out" 
+			if (System.currentTimeMillis() - graph.startTime > graph.TIME_LIMIT) {
+				System.out.println();
+				System.out.println("Execution timed out before completing.");
+			} else {
+				System.out.println(chromaticNumber);
+			}
+
+			System.out.print("The upper bound chromatic number is ");
+			System.out.println(graph.greedyUpperBound());
 		}
 
 }
