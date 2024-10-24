@@ -1,144 +1,11 @@
 import java.io.*;
 import java.util.*;
 
-		class ColEdge
-		{
-			int u;
-			int v;
-		}
-
-
-		//instead of creating methods to calculate chromatic number and then passing inside the graph every time,
-		//we can create a Graph object and then do graphObject.method()
-		class Graph {
-			int vertices;
-			ArrayList<ArrayList<Integer>> adjacencyList;
-			int chromaticNumber; // This will keep track of the best solution we found
-			long startTime; //keep track of start time
-			final long TIME_LIMIT = 10000; //backtracking algorithm time limit in ms
-
-			//constructor to initialize graph with vertices and adjacency list
-			public Graph(int v) {
-				vertices = v;
-				chromaticNumber = v; //set the chromatic number to the number of vertices (worst case)
-			}
-		
-			public int backtrackingExact() {
-				//create an array for colors
-				int[] colors = new int[vertices + 1];
-				startTime = System.currentTimeMillis();
-				BnB(colors, 1, 1); //start from vertex 1 with 1 color
-				return chromaticNumber; //return the best found chromatic number
-			}
-		
-			
-			private void BnB(int[] colors, int currentHighestColor, int vertex) {
-				//stop execution if over time limit
-				if(System.currentTimeMillis() - startTime > TIME_LIMIT) {
-					return;
-				}
-				//if it's the last vertex, we've reached a complete coloring
-				//so update exactNumber if the solution is better
-				if (vertex == vertices) {
-					chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
-					return;
-				}
-		
-				//try coloring the current vertex with all colors from 1 to current highest color + 1
-				for (int color = 1; color <= currentHighestColor + 1; color++) {
-					if (checkNeighbours(colors, vertex, color)) {
-						colors[vertex] = color;
-		
-						//if the number of colors used is less than the chromatic number so far, continue searching
-						if (currentHighestColor + 1 < chromaticNumber) {
-							BnB(colors, Math.max(currentHighestColor, color), vertex + 1);
-						}
-		
-						//de-color our current vertex and try coloring a different vertex,
-						//that way we try every optimal variation
-						colors[vertex] = 0;
-					}
-				}
-			}
-		
-			//check if the neighbouring vertex's color is not the same as a given color
-			private boolean checkNeighbours(int[] colors, int vertex, int color) {
-				for (int neighbour : adjacencyList.get(vertex)) {
-					if (colors[neighbour] == color) {
-						return false; //adjacent vertex has the same color
-					}
-				}
-				return true;
-			}
-
-			//WIP
-			//to calculate lower bound, we take degree of a highest degree vertex in a graph + 1
-			//because if a graph has a vertex with n connections,
-			//there needs to be all different colors for each vertex  
-			//+ 1 for the vertex itself to which they are connected to
-			// public int getLowerBound() {
-			// 	int maxDegree = 0;
-			// 	for (int i = 1; i < vertices; i++) 
-			// 		maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
-					
-			// 	return maxDegree + 1;
-			// }
-		
-			public int greedyUpperBound() {
-				ArrayList<Integer> color = new ArrayList<>(vertices);
-				for (int i = 0; i < vertices; i++) {
-					color.add(-1);  // Add -1 for each vertex
-				} // Initialize all vertices as uncolored (-1)
-
-				// Boolean array to check if color is available
-				ArrayList<Boolean> available = new ArrayList<>(vertices);
-				for (int i = 0; i < vertices; i++) {
-					available.add(true);  // Initialize all colors as available
-				}
-
-				// Assign the first color to the first vertex
-				color.set(0, 0);
-
-				// Iterate through the remaining vertices
-				for (int u = 1; u < vertices; u++) {
-					// Mark colors of adjacent vertices as unavailable
-					if (u >= adjacencyList.size()) {
-						//System.out.println("Error: vertex index out of bounds for u = " + u);
-						continue;  // Skip this iteration if out of bounds
-					}
-					Collections.fill(available, true);
-
-					for (int neighbor : adjacencyList.get(u)) {
-						if (neighbor >= color.size()) {
-							//System.out.println("Error: Neighbor index out of bounds for neighbor = " + neighbor);
-							continue;
-						}
-
-						if (color.get(neighbor) != -1) {
-							available.set(color.get(neighbor), false);
-						}
-					}
-
-					// Find the first available color
-					int firstColor;
-					for (firstColor = 0; firstColor < vertices; firstColor++) {
-						if (available.get(firstColor)) {
-							break;
-						}
-					}
-
-					color.set(u, firstColor); // Assign the color
-				}
-
-				// The maximum color assigned + 1 is the upper bound for chromatic number
-				int upperBound = 0;
-				for (int i = 0; i < vertices; i++) {
-					upperBound = Math.max(upperBound, color.get(i));
-				}
-				return upperBound + 1; // Since colors start from 0
-			}
-	}
-		
+class ColEdge
+{
+	int u;
+	int v;
+}		
 		
 public class ReadGraph
 		{
@@ -297,4 +164,135 @@ public class ReadGraph
 			System.out.println(graph.greedyUpperBound());
 		}
 
+}
+
+//instead of creating methods to calculate chromatic number and then passing inside the graph every time,
+//we can create a Graph object and then do graphObject.method()
+class Graph {
+	int vertices;
+	ArrayList<ArrayList<Integer>> adjacencyList;
+	int chromaticNumber; // This will keep track of the best solution we found
+	long startTime; //keep track of start time
+	final long TIME_LIMIT = 10000; //backtracking algorithm time limit in ms
+
+	//constructor to initialize graph with vertices and adjacency list
+	public Graph(int v) {
+		vertices = v;
+		chromaticNumber = v; //set the chromatic number to the number of vertices (worst case)
+	}
+
+	public int backtrackingExact() {
+		//create an array for colors
+		int[] colors = new int[vertices + 1];
+		startTime = System.currentTimeMillis();
+		BnB(colors, 1, 1); //start from vertex 1 with 1 color
+		return chromaticNumber; //return the best found chromatic number
+	}
+
+	
+	private void BnB(int[] colors, int currentHighestColor, int vertex) {
+		//stop execution if over time limit
+		if(System.currentTimeMillis() - startTime > TIME_LIMIT) {
+			return;
+		}
+		//if it's the last vertex, we've reached a complete coloring
+		//so update exactNumber if the solution is better
+		if (vertex == vertices) {
+			chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
+			return;
+		}
+
+		//try coloring the current vertex with all colors from 1 to current highest color + 1
+		for (int color = 1; color <= currentHighestColor + 1; color++) {
+			if (checkNeighbours(colors, vertex, color)) {
+				colors[vertex] = color;
+
+				//if the number of colors used is less than the chromatic number so far, continue searching
+				if (currentHighestColor + 1 < chromaticNumber) {
+					BnB(colors, Math.max(currentHighestColor, color), vertex + 1);
+				}
+
+				//de-color our current vertex and try coloring a different vertex,
+				//that way we try every optimal variation
+				colors[vertex] = 0;
+			}
+		}
+	}
+
+	//check if the neighbouring vertex's color is not the same as a given color
+	private boolean checkNeighbours(int[] colors, int vertex, int color) {
+		for (int neighbour : adjacencyList.get(vertex)) {
+			if (colors[neighbour] == color) {
+				return false; //adjacent vertex has the same color
+			}
+		}
+		return true;
+	}
+
+	//WIP
+	//to calculate lower bound, we take degree of a highest degree vertex in a graph + 1
+	//because if a graph has a vertex with n connections,
+	//there needs to be all different colors for each vertex  
+	//+ 1 for the vertex itself to which they are connected to
+	// public int getLowerBound() {
+	// 	int maxDegree = 0;
+	// 	for (int i = 1; i < vertices; i++) 
+	// 		maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
+			
+	// 	return maxDegree + 1;
+	// }
+
+	public int greedyUpperBound() {
+		ArrayList<Integer> color = new ArrayList<>(vertices);
+		for (int i = 0; i < vertices; i++) {
+			color.add(-1);  // Add -1 for each vertex
+		} // Initialize all vertices as uncolored (-1)
+
+		// Boolean array to check if color is available
+		ArrayList<Boolean> available = new ArrayList<>(vertices);
+		for (int i = 0; i < vertices; i++) {
+			available.add(true);  // Initialize all colors as available
+		}
+
+		// Assign the first color to the first vertex
+		color.set(0, 0);
+
+		// Iterate through the remaining vertices
+		for (int u = 1; u < vertices; u++) {
+			// Mark colors of adjacent vertices as unavailable
+			if (u >= adjacencyList.size()) {
+				//System.out.println("Error: vertex index out of bounds for u = " + u);
+				continue;  // Skip this iteration if out of bounds
+			}
+			Collections.fill(available, true);
+
+			for (int neighbor : adjacencyList.get(u)) {
+				if (neighbor >= color.size()) {
+					//System.out.println("Error: Neighbor index out of bounds for neighbor = " + neighbor);
+					continue;
+				}
+
+				if (color.get(neighbor) != -1) {
+					available.set(color.get(neighbor), false);
+				}
+			}
+
+			// Find the first available color
+			int firstColor;
+			for (firstColor = 0; firstColor < vertices; firstColor++) {
+				if (available.get(firstColor)) {
+					break;
+				}
+			}
+
+			color.set(u, firstColor); // Assign the color
+		}
+
+		// The maximum color assigned + 1 is the upper bound for chromatic number
+		int upperBound = 0;
+		for (int i = 0; i < vertices; i++) {
+			upperBound = Math.max(upperBound, color.get(i));
+		}
+		return upperBound + 1; // Since colors start from 0
+	}
 }
