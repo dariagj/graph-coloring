@@ -26,4 +26,9 @@ git commit -m "Here's a list of changes"
 git push -u origin main 
 ```
 
-That's it for now. Everyone, try to add a text file to the project.
+### To run the project:
+```
+cd src
+javac ReadGraph.java
+java ReadGraph.java some/path/to/the/graph.txt
+```
