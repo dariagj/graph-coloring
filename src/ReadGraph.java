@@ -63,6 +63,14 @@ import java.util.*;
 				}
 				return true;
 			}
+
+			public int getLowerBound() {
+				int maxDegree = 0;
+				for (int i = 0; i < V; i++) {
+					maxDegree = Math.max(maxDegree, adj.get(i).size());
+					}
+					return maxDegree + 1;
+					}
 		
 			public int greedyUpperBound() {
 				ArrayList<Integer> color = new ArrayList<>(vertices);
