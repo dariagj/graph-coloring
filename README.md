@@ -44,5 +44,7 @@ java ReadGraph.java some/path/to/the/graph.txt
    * if you have windows: ```"vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-23-win/lib\" --add-modules javafx.controls,javafx.fxml"```
 6. Enjoy. You can run your App.java file now through.
 7. (Optional) If you want to run it through console, write:
-    * if you have a mac: java App.java --module-path "../lib/javafx-sdk-23-mac/lib" --add-modules javafx.controls,javafx.fxml
-    * if you have windows: java App.java --module-path "../lib/javafx-sdk-23-mac/lib" --add-modules javafx.controls,javafx.fxml
+    * if you have a mac: ```javac --module-path "../lib/javafx-sdk-23-mac/lib" --add-modules javafx.controls,javafx.fxml App.java && java --module-path "../lib/javafx-sdk-23-mac/lib" --add-modules javafx.controls,javafx.fxml App.java```
+  
+    * if you have windows: ```javac --module-path "../lib/javafx-sdk-23-win/lib" --add-modules javafx.controls,javafx.fxml App.java && java --module-path "../lib/javafx-sdk-23-win/lib" --add-modules javafx.controls,javafx.fxml App.java```
+   (it's two commands, one ```javac``` and other ```java``` with && in the middle, you can run them separately.)
