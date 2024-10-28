@@ -23,7 +23,8 @@
             "name": "App",
             "request": "launch",
             "mainClass": "App",
-            "projectName": "graph-coloring_4838a65c"
+            "projectName": "graph-coloring_4838a65c",
+            "args": ["1"]
         },
         {
             "type": "java",
@@ -31,7 +32,7 @@
             "request": "launch",
             "mainClass": "App",
             "projectName": "graph-coloring_464f8ae8",
-            "args":["${workspaceFolder}/src/graph.txt"]
+            "args": ["1"]
         },
         {
             "type": "java",
@@ -50,12 +51,12 @@
         },
         {
             "type": "java",
-            "name": "App",
+            "name": "Launch App for Andrew",
             "request": "launch",
             "mainClass": "App",
             "projectName": "graph-coloring_80538dfe",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-23/lib\" --add-modules javafx.controls,javafx.fxml",
-            "args":["${workspaceFolder}/src/graph.txt"]
+            "args": ["2"],
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-23-mac/lib\" --add-modules javafx.controls,javafx.fxml",
         },
         {
             "type": "java",
