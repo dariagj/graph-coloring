@@ -25,16 +25,16 @@ public class App extends Application {
 
     @Override
     public void start(Stage stage) {
-        stage.setScene(new Scene(createContent(), 2560, 1440));
-        stage.setFullScreen(true);
+        //stage.setScene(new Scene(createContent(), 2560, 1440));
+        stage.setScene(new Scene(createContent(), 1000, 800));
+        stage.setFullScreen(false);
         stage.setTitle("Graph Coloring Demo");
         stage.show();
     }
 
     private Parent createContent() {
         content = new Pane();
-
-        // Example graph creation logic (replace with your actual graph input methods)
+        /*// Example graph creation logic (replace with your actual graph input methods)
         for (int i = 0; i < 5; i++) {
             Pane node1 = createNode(100 + i * 300, 100 + Math.random() * 800, i);
             if (i > 0) {
@@ -44,7 +44,38 @@ public class App extends Application {
             }
             content.getChildren().add(node1);
         }
+        */
 
+        //changing something 
+        ReadGraph readr = new ReadGraph("graph01_2022.txt");
+        ColEdge[] e = readr.getEdgeList();
+        for(ColEdge edge : e) {
+            // System.out.println(edge.u + " " + edge.v);
+            Pane startNode, endNode;
+            if(vertices.contains(edge.u)) {
+                startNode = (Pane) content.lookup("#node" + edge.u);
+            } else {
+                startNode = createNode(100+Math.random()*800, 100+Math.random()*600, edge.u);
+                content.getChildren().add(startNode);
+            }
+            
+            if(vertices.contains(edge.v)) {
+                endNode = (Pane) content.lookup("#node" + edge.v);
+            } else {
+                endNode = createNode(100+Math.random()*800, 100+Math.random()*600, edge.v);
+                content.getChildren().add(endNode);
+            }
+            
+            Line connectingLine = connectNode(startNode, endNode);
+            // System.out.println("TEST");
+            content.getChildren().add(connectingLine);
+            connectingLine.toBack();
+        }
+        // Pane node6 = createNode(200, 300, 6);
+        // Pane node7 = createNode(150, 250, 7);
+        // Line line = connectNode(node6, node7);
+        // Pane node
+        // content.getChildren().addAll(node6, node7, line);
         return content;
     }
 
@@ -53,19 +84,19 @@ public class App extends Application {
         circle.setFill(Color.WHITE);
         circle.setStroke(Color.BLACK);
 
-        Text nodeText = new Text(String.valueOf(number));
-        nodeText.setFont(new Font(20));
+        //Text nodeText = new Text(String.valueOf(number));
+        //nodeText.setFont(new Font(20));
 
         // Set the position of the text to be centered inside the circle
-        nodeText.setLayoutX(-nodeText.getLayoutBounds().getWidth() / 2);
-        nodeText.setLayoutY(nodeText.getLayoutBounds().getHeight() / 4);
-
-        Pane node = new Pane(circle, nodeText);
+        //nodeText.setLayoutX(-nodeText.getLayoutBounds().getWidth() / 2);
+        //nodeText.setLayoutY(nodeText.getLayoutBounds().getHeight() / 4);
+        //circle.toFront();
+        //Pane node = new Pane(circle, nodeText);
+        Pane node = new Pane(circle);
         node.setLayoutX(posX);
         node.setLayoutY(posY);
         node.setId("node" + number);
         vertices.add(number);
-
         enableDrag(circle);
 
         return node;
@@ -80,7 +111,7 @@ public class App extends Application {
         line.startYProperty().bind(node1.layoutYProperty().add(circle1.translateYProperty()));
         line.endXProperty().bind(node2.layoutXProperty().add(circle2.translateXProperty()));
         line.endYProperty().bind(node2.layoutYProperty().add(circle2.translateYProperty()));
-
+        
         return line;
     }
     private void enableDrag(Circle circle) {
