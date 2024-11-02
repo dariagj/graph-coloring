@@ -26,13 +26,13 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         //stage.setScene(new Scene(createContent(), 2560, 1440));
-        stage.setScene(new Scene(createContent(), 1000, 800));
+        stage.setScene(new Scene(displayGraph(), 1000, 800));
         stage.setFullScreen(false);
         stage.setTitle("Graph Coloring Demo");
         stage.show();
     }
 
-    private Parent createContent() {
+    private Parent displayGraph() {
         content = new Pane();
         /*// Example graph creation logic (replace with your actual graph input methods)
         for (int i = 0; i < 5; i++) {
@@ -47,7 +47,7 @@ public class App extends Application {
         */
 
         //changing something 
-        ReadGraph readr = new ReadGraph("graph01_2022.txt");
+        ReadGraph readr = new ReadGraph("graph04_2022.txt");
         ColEdge[] e = readr.getEdgeList();
         for(ColEdge edge : e) {
             // System.out.println(edge.u + " " + edge.v);
@@ -77,6 +77,14 @@ public class App extends Application {
         // Pane node
         // content.getChildren().addAll(node6, node7, line);
         return content;
+    }
+
+    private Parent menuRandomGraph() {
+        return new Pane();
+    }
+
+    private Parent menuDisplayGraph() {
+        return new Pane();
     }
 
     private Pane createNode(double posX, double posY, int number) {
