@@ -35,7 +35,7 @@ public class App extends Application{
         content = new Pane();
         
         showNodes(5);
-        
+        //changing something
         Pane node6 = createNode(200, 300, 6);
         Pane node7 = createNode(150, 250, 7);
         Line line = connectNode(node6, node7);
