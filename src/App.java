@@ -26,7 +26,7 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         //stage.setScene(new Scene(createContent(), 2560, 1440));
-        stage.setScene(new Scene(displayGraph(), 1000, 800));
+        stage.setScene(new Scene(menuSelectGraph(), 1000, 800));
         stage.setFullScreen(false);
         stage.setTitle("Graph Coloring Demo");
         stage.show();
@@ -83,7 +83,8 @@ public class App extends Application {
         return new Pane();
     }
 
-    private Parent menuDisplayGraph() {
+    //put your code here
+    private Parent menuSelectGraph() {
         return new Pane();
     }
 
