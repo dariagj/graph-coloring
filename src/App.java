@@ -114,6 +114,37 @@ public class App extends Application {
         
         return line;
     }
+
+    /*private Line connectNode(Pane node1, Pane node2) {
+        //get circle from node.
+        Circle circle1 = (Circle) node1.getChildren().get(0);
+        Circle circle2 = (Circle) node2.getChildren().get(0);
+        //index is 0 because we first added the circle, then the text.
+        //to get text, we would do Text text = (Text) node1.getChildren().get(1);
+
+        double x1 = circle1.getCenterX(); double x2 = circle2.getCenterX();
+        double y1 = circle1.getCenterY(); double y2 = circle2.getCenterY();
+        double r1 = circle1.getRadius(); double r2 = circle2.getRadius();
+        
+        //some fancy maths to connect the line in a shortest way between two nodes
+        double deltaX = x2 - x1; double deltaY = y2 - y1; //get center difference vector
+        double len = Math.sqrt(deltaX*deltaX + deltaY*deltaY); //standard length formula
+        //normalize the vector 
+        double dxNormalized = deltaX / len; 
+        double dyNormalized = deltaY / len;
+
+        double posX1 = x1 + dxNormalized * r1;
+        double posY1 = y1 + dyNormalized * r1;
+        double posX2 = x2 - dxNormalized * r2;
+        double posY2 = y2 - dyNormalized * r2;
+
+
+        //Line() takes 4 arguments, beginnning (x, y) coordinates and end (x, y) coordinates
+        //so it starts in the center of first circle and ends in the center of the second circle!
+        return new Line(posX1, posY1, posX2, posY2);
+    }
+        */
+
     private void enableDrag(Circle circle) {
         final double[] dragDelta = new double[2];
         circle.setOnMousePressed(event -> {
