@@ -33,7 +33,7 @@ public class ReadGraph {
 		try { 
 			FileReader fr = new FileReader(inputfile);
 			BufferedReader br = new BufferedReader(fr);
-
+			//YO fix your file
 			String record = new String();
 			
 			//! The first few lines of the file are allowed to be comments, staring with a // symbol.
@@ -86,6 +86,7 @@ public class ReadGraph {
 				if (surplus.length() >= 2) 
 					if (DEBUG) System.out.println(COMMENT + " Warning: there appeared to be data in your file after the last edge: '"+surplus+"'");						
 			}
+			br.close();
 		} catch (IOException ex) { 
 			// catch possible io errors from readLine()
 			System.out.println("Error! Problem reading file "+inputfile);
@@ -97,6 +98,7 @@ public class ReadGraph {
 				if(DEBUG) System.out.println(COMMENT + " Warning: vertex "+x+" didn't appear in any edge : it will be considered a disconnected vertex on its own.");
 			}
 		}
+
 
 		//! At this point e[0] will be the first edge, with e[0].u referring to one endpoint and e[0].v to the other
 		//! e[1] will be the second edge...
