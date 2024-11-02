@@ -12,7 +12,7 @@ import javafx.stage.Stage;
 import java.util.ArrayList;
 import java.util.List;
 
-public class App extends Application{
+public class App extends Application{ 
 
     //List of verticies
     private List<Integer> verticies = new ArrayList<Integer>();
@@ -35,7 +35,7 @@ public class App extends Application{
         content = new Pane();
         
         showNodes(5);
-        //changing something
+        //changing something 
         Pane node6 = createNode(200, 300, 6);
         Pane node7 = createNode(150, 250, 7);
         Line line = connectNode(node6, node7);
