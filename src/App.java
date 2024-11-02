@@ -25,8 +25,8 @@ public class App extends Application{
     
     @Override
     public void start(Stage stage) {
-        
-        stage.setScene(new Scene(createContent(), 600, 400));
+        stage.setScene(new Scene(createContent(), 2560, 1440));
+        stage.setFullScreen(true);
         stage.setTitle("Graph Coloring Demo");
         stage.show();
     }
@@ -34,12 +34,37 @@ public class App extends Application{
     private Parent createContent() {
         content = new Pane();
         
-        showNodes(5);
+        // showNodes(5);
+        
         //changing something 
-        Pane node6 = createNode(200, 300, 6);
-        Pane node7 = createNode(150, 250, 7);
-        Line line = connectNode(node6, node7);
-        content.getChildren().addAll(node6, node7, line);
+        ReadGraph readr = new ReadGraph("graph04_2022.txt");
+        ColEdge[] e = readr.getEdgeList();
+        for(ColEdge edge : e) {
+            // System.out.println(edge.u + " " + edge.v);
+            Pane startNode, endNode;
+            if(verticies.contains(edge.u)) {
+                startNode = (Pane) content.lookup("#node" + edge.u);
+            } else {
+                startNode = createNode(100+Math.random()*1500, 100+Math.random()*1500, edge.u);
+                content.getChildren().add(startNode);
+            }
+            
+            if(verticies.contains(edge.v)) {
+                endNode = (Pane) content.lookup("#node" + edge.v);
+            } else {
+                endNode = createNode(100+Math.random()*1500, 100+Math.random()*1500, edge.v);
+                content.getChildren().add(endNode);
+            }
+            
+            Line connectingLine = connectNode(startNode, endNode);
+            // System.out.println("TEST");
+            content.getChildren().add(connectingLine);
+        }
+        // Pane node6 = createNode(200, 300, 6);
+        // Pane node7 = createNode(150, 250, 7);
+        // Line line = connectNode(node6, node7);
+        // Pane node
+        // content.getChildren().addAll(node6, node7, line);
 
 
         return content;

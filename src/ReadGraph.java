@@ -1,37 +1,33 @@
 import java.io.*;
 import java.util.*;
 
-class ColEdge {
-	int u;
-	int v;
-}		
 		
 public class ReadGraph {
 		
 	public final static boolean DEBUG = true;
 	public final static String COMMENT = "//";
+	public final static String GRAPH_FOLDER = "graphs/";
 	
-	public static void main( String args[] ) {
-		if (args.length < 1) {
-			System.out.println("Error! No filename specified.");
-			System.exit(0);
-		}
-
-		String inputfile = args[0];
+	private static String inputFile;  
+	
+	//! e will contain the edges of the graph
+	private static ColEdge e[] = null;
+	//! n is the number of vertices in the graph
+	private static int n = -1;
 		
+	//! m is the number of edges in the graph
+	private static int m = -1;
+
+	public ColEdge[] getEdgeList() {
+		return e;
+	}
+
+	ReadGraph(String pathToGraph) {
+		inputFile = GRAPH_FOLDER + pathToGraph;
 		boolean seen[] = null;
 		
-		//! n is the number of vertices in the graph
-		int n = -1;
-		
-		//! m is the number of edges in the graph
-		int m = -1;
-		
-		//! e will contain the edges of the graph
-		ColEdge e[] = null;
-		
 		try { 
-			FileReader fr = new FileReader(inputfile);
+			FileReader fr = new FileReader(inputFile);
 			BufferedReader br = new BufferedReader(fr);
 			//YO fix your file
 			String record = new String();
@@ -89,7 +85,7 @@ public class ReadGraph {
 			br.close();
 		} catch (IOException ex) { 
 			// catch possible io errors from readLine()
-			System.out.println("Error! Problem reading file "+inputfile);
+			System.out.println("Error! Problem reading file "+inputFile);
 			System.exit(0);
 		}
 
@@ -98,6 +94,14 @@ public class ReadGraph {
 				if(DEBUG) System.out.println(COMMENT + " Warning: vertex "+x+" didn't appear in any edge : it will be considered a disconnected vertex on its own.");
 			}
 		}
+	}
+	
+	public static void main( String args[] ) {
+		// if (args.length < 1) {
+		// 	System.out.println("Error! No filename specified.");
+		// 	System.exit(0);
+		// }
+		
 
 
 		//! At this point e[0] will be the first edge, with e[0].u referring to one endpoint and e[0].v to the other
