@@ -15,5 +15,6 @@
             "lib/javafx-sdk-23-mac/lib/javafx.web.jar",
             "lib/javafx-sdk-23-mac/lib/javafx-swt.jar"
         ]
-    }
+    },
+    "java.debug.settings.onBuildFailureProceed": true
 }
