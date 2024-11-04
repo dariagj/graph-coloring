@@ -6,6 +6,14 @@
     "configurations": [
         {
             "type": "java",
+            "name": "App for Nisrine",
+            "request": "launch",
+            "mainClass": "App",
+            "projectName": "graph-coloring-1_77973de5",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml"
+        },
+        {
+            "type": "java",
             "name": "App for Daria",
             "request": "launch",
             "mainClass": "App",
@@ -74,7 +82,7 @@
             "args": [
                 "2"
             ],
-           "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml"
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml"
         },
         {
             "type": "java",

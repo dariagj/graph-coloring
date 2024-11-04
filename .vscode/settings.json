@@ -13,7 +13,15 @@
             "lib/javafx-sdk-23-mac/lib/javafx.media.jar",
             "lib/javafx-sdk-23-mac/lib/javafx.swing.jar",
             "lib/javafx-sdk-23-mac/lib/javafx.web.jar",
-            "lib/javafx-sdk-23-mac/lib/javafx-swt.jar"
+            "lib/javafx-sdk-23-mac/lib/javafx-swt.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx-swt.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.base.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.fxml.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.graphics.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.media.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.web.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.swing.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/javafx.controls.jar"
         ]
     }
 }
