@@ -14,7 +14,7 @@
         },
         {
             "type": "java",
-            "name": "SimpleMenuApp for D",
+            "name": "SimpleMenuApp for Daria",
             "request": "launch",
             "mainClass": "SimpleMenuApp",
             "projectName": "graph-coloring_af636770",
