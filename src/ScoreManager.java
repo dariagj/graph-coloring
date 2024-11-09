@@ -8,8 +8,9 @@ import javafx.util.Duration;
 
 class ScoreManager {
     private int score;
-    private int colorConflictPenalty = 10;
-    private int timePenaltyRate = 5; // Deduction rate after one minute
+    private int colorConflictPenalty = 5; //Penalty for conflicting colors
+    private int timePenaltyRate = 5; // Deduction rate after 2 minutes
+    private int extraColorPenalty = 5; //Penalty for using extra colors
 
     public ScoreManager() {
         score = 100; // Starting score
@@ -17,9 +18,9 @@ class ScoreManager {
 
     // Apply a time penalty based on elapsed time in seconds
     public void applyTimePenalty(int secondsElapsed) {
-        if (secondsElapsed > 60) { // Only apply penalties after one minute
-            int penaltyTime = secondsElapsed - 60; // Calculate time past the first minute
-            int penaltyIntervals = penaltyTime / 10; // Count 10-second intervals
+        if (secondsElapsed > 120) { // Only apply penalties after 2 minutes
+            int penaltyTime = secondsElapsed - 120; // Calculate time past the first minute
+            int penaltyIntervals = penaltyTime / 20; // Count 20-second intervals
             int timePenalty = penaltyIntervals * timePenaltyRate; // Apply 5-point penalty for each interval
             score -= timePenalty;
         }
@@ -30,7 +31,12 @@ class ScoreManager {
         score -= conflicts * colorConflictPenalty;
     }
 
-    // Calculate and get the final score, ensuring it doesn't fall below zero
+    // Apply a penalty for using extra colors
+    public void applyExtraColorPenalty(int extraColors){
+        score -= extraColors * extraColorPenalty;
+    }
+
+    // Calculate and get the final score, ensuring it doesn't fall below 0
     public int getFinalScore() {
         return Math.max(score, 0);
     }
@@ -44,7 +50,7 @@ class ScoreManager {
         alert.showAndWait();
     }
 
-    // Optional method to reset the score for new game rounds
+    // Method to reset the score for new game rounds
     public void resetScore() {
         score = 100;
     }
