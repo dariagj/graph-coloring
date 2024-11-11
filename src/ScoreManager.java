@@ -4,6 +4,7 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Pane;
 import javafx.util.Duration;
 
 class ScoreManager {
@@ -19,7 +20,7 @@ class ScoreManager {
     // Apply a time penalty based on elapsed time in seconds
     public void applyTimePenalty(int secondsElapsed) {
         if (secondsElapsed > 120) { // Only apply penalties after 2 minutes
-            int penaltyTime = secondsElapsed - 120; // Calculate time past the first minute
+            int penaltyTime = secondsElapsed - 120; // Calculate time past the second minute
             int penaltyIntervals = penaltyTime / 20; // Count 20-second intervals
             int timePenalty = penaltyIntervals * timePenaltyRate; // Apply 5-point penalty for each interval
             score -= timePenalty;
@@ -62,8 +63,15 @@ class GameTimer {
     private int secondsElapsed = 0;     // Track elapsed time in seconds
     private Label timerLabel;           // Label to display elapsed time on the UI
 
-    public GameTimer(Label timerLabel) {
-        this.timerLabel = timerLabel;
+    public GameTimer(Pane root) {
+        // Initialize and configure the timer label
+        timerLabel = new Label("Time: 00:00");
+        timerLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: black;");  // Style of the timer text
+        timerLabel.setLayoutX(10);  // Positioning the label at top-left corner
+        timerLabel.setLayoutY(10);
+
+        // Add the timer label to the root pane of the game
+        root.getChildren().add(timerLabel);
     }
 
     // Start the timer
