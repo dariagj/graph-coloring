@@ -1,12 +1,6 @@
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 
-import javafx.animation.KeyFrame;
-import javafx.animation.Timeline;
-import javafx.scene.control.Label;
-import javafx.scene.layout.Pane;
-import javafx.util.Duration;
-
 class ScoreManager {
     private int score;
     private int colorConflictPenalty = 5; //Penalty for conflicting colors
@@ -54,52 +48,5 @@ class ScoreManager {
     // Method to reset the score for new game rounds
     public void resetScore() {
         score = 100;
-    }
-}
-
-
-class GameTimer {
-    private Timeline timeline;          // Timeline for updating the timer
-    private int secondsElapsed = 0;     // Track elapsed time in seconds
-    private Label timerLabel;           // Label to display elapsed time on the UI
-
-    public GameTimer(Pane root) {
-        // Initialize and configure the timer label
-        timerLabel = new Label("Time: 00:00");
-        timerLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: black;");  // Style of the timer text
-        timerLabel.setLayoutX(10);  // Positioning the label at top-left corner
-        timerLabel.setLayoutY(10);
-
-        // Add the timer label to the root pane of the game
-        root.getChildren().add(timerLabel);
-    }
-
-    // Start the timer
-    public void start() {
-        timeline = new Timeline(new KeyFrame(Duration.seconds(1), e -> {
-            secondsElapsed++;       // Increment elapsed time
-            updateTimerLabel();     // Update the displayed time
-        }));
-        timeline.setCycleCount(Timeline.INDEFINITE);  // Repeat indefinitely until stopped
-        timeline.play();
-    }
-
-    // Stop the timer
-    public void stop() {
-        if (timeline != null) {
-            timeline.stop();
-        }
-    }
-
-    // Update the timer label display
-    private void updateTimerLabel() {
-        int minutes = secondsElapsed / 60;
-        int seconds = secondsElapsed % 60;
-        timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
-    }
-
-    // Get the total time elapsed in seconds
-    public int getSecondsElapsed() {
-        return secondsElapsed;
     }
 }

@@ -1,7 +1,19 @@
 import javafx.application.Application;
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.GridPane;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
+import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
@@ -9,83 +21,237 @@ import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStreamWriter;
+import java.net.HttpURLConnection;
+import java.io.*;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.net.URI;
+import java.net.URISyntaxException;
+
+import java.util.*;
 
 public class App extends Application {
 
-    // List of vertices
     private List<Integer> vertices = new ArrayList<>();
-
-    // Every little thing on the screen, except the window itself
-    private Pane content;
-
-    // for clarity
-    private final static int CIRCLE_RADIUS = 25;
+    private Map<Integer, Node> nodeMap = new HashMap<>();
+    private List<Edge> edges = new ArrayList<>();
+    private Graph graph;
+    private final static int CIRCLE_RADIUS = 17;
+    private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
 
     @Override
     public void start(Stage stage) {
-        //stage.setScene(new Scene(createContent(), 2560, 1440));
-        stage.setScene(new Scene(menuRandomGraph(), 1000, 800));
-        stage.setFullScreen(false);
-        stage.setTitle("Graph Coloring Demo");
+
+        //Graph graph = new Graph(3,5);
+        //graph.generateRandomConnectedGraph();
+
+        //Graph graph = getGraphFromFile("graph20_2022.txt");
+
+        BorderPane root = new BorderPane();
+        Pane graphPane = new Pane();
+        setupRandomSelectMenu(root, graphPane);
+
+        stage.setScene(new Scene(root, 1000, 800));
+        stage.setTitle("Graph Visualization");
         stage.show();
     }
+    public Graph getGraphFromFile(String file) {
+        ReadGraph graphReader = new ReadGraph();
+        return graphReader.getGraph(file);
+    }
 
-    private Parent displayGraph() {
-        content = new Pane();
-        /*// Example graph creation logic (replace with your actual graph input methods)
-        for (int i = 0; i < 5; i++) {
-            Pane node1 = createNode(100 + i * 300, 100 + Math.random() * 800, i);
-            if (i > 0) {
-                Pane node2 = (Pane) content.lookup("#node" + (i - 1));
-                Line connectingLine = connectNode(node1, node2);
-                content.getChildren().add(connectingLine);
-            }
-            content.getChildren().add(node1);
-        }
-        */
+    public Pane displayGraph(Graph graph) {
+        Pane content = new Pane();
 
-        //changing something 
-        ReadGraph readr = new ReadGraph("graph04_2022.txt");
-        ColEdge[] e = readr.getEdgeList();
-        for(ColEdge edge : e) {
-            // System.out.println(edge.u + " " + edge.v);
-            Pane startNode, endNode;
-            if(vertices.contains(edge.u)) {
-                startNode = (Pane) content.lookup("#node" + edge.u);
-            } else {
-                startNode = createNode(100+Math.random()*800, 100+Math.random()*600, edge.u);
-                content.getChildren().add(startNode);
+        // Added a Set to check for duplicate edges
+        Set<Edge> edgeSet = new HashSet<>();
+
+        for (ColEdge edge : graph.getEdges()) {
+            Node sourceNode = nodeMap.computeIfAbsent(edge.u, Node::new);
+            Node targetNode = nodeMap.computeIfAbsent(edge.v, Node::new);
+            sourceNode.adjacents.add(targetNode);
+            targetNode.adjacents.add(sourceNode);
+
+            Edge newEdge = new Edge(sourceNode, targetNode);
+            if (!edgeSet.contains(newEdge)) {
+                edges.add(newEdge);
+                edgeSet.add(newEdge);
             }
-            
-            if(vertices.contains(edge.v)) {
-                endNode = (Pane) content.lookup("#node" + edge.v);
-            } else {
-                endNode = createNode(100+Math.random()*800, 100+Math.random()*600, edge.v);
-                content.getChildren().add(endNode);
-            }
-            
-            Line connectingLine = connectNode(startNode, endNode);
-            // System.out.println("TEST");
-            content.getChildren().add(connectingLine);
-            connectingLine.toBack();
         }
-        // Pane node6 = createNode(200, 300, 6);
-        // Pane node7 = createNode(150, 250, 7);
-        // Line line = connectNode(node6, node7);
-        // Pane node
-        // content.getChildren().addAll(node6, node7, line);
+
+        List<Set<Node>> components = detectComponents();
+        layoutComponents(components, 1000, 800);
+
+        for (Node node : nodeMap.values()) {
+            Pane paneNode = createNode(node.x, node.y, node.id);
+            content.getChildren().add(paneNode);
+            node.pane = paneNode;
+        }
+
+        for (Edge edge : edges) {
+            Line line = connectNode(edge.source.pane, edge.target.pane);
+            content.getChildren().add(line);
+            line.toBack();
+            edge.line = line;
+        }
+
         return content;
     }
 
-    //put your code here
-    private Parent menuRandomGraph() {
-        return new Pane();
+    // Detect connected components in the graph
+    private List<Set<Node>> detectComponents() {
+        List<Set<Node>> components = new ArrayList<>();
+        Set<Node> visited = new HashSet<>();
+
+        for (Node node : nodeMap.values()) {
+            if (!visited.contains(node)) {
+                Set<Node> component = new HashSet<>();
+                exploreComponent(node, visited, component);
+                components.add(component);
+            }
+        }
+
+        return components;
     }
 
-    private Parent menuSelectGraph() {
-        return new Pane();
+    private void exploreComponent(Node node, Set<Node> visited, Set<Node> component) {
+        Queue<Node> queue = new LinkedList<>();
+        queue.add(node);
+        visited.add(node);
+
+        while (!queue.isEmpty()) {
+            Node current = queue.poll();
+            component.add(current);
+
+            for (Node neighbor : current.adjacents) {
+                if (!visited.contains(neighbor)) {
+                    visited.add(neighbor);
+                    queue.add(neighbor);
+                }
+            }
+        }
+    }
+
+    private void layoutComponents(List<Set<Node>> components, double width, double height) {
+        int numComponents = components.size();
+        int gridSize = (int) Math.ceil(Math.sqrt(numComponents)); // Define a grid for components
+
+        double componentWidth = width / gridSize;
+        double componentHeight = height / gridSize;
+
+        int row = 0;
+        int col = 0;
+
+        for (Set<Node> component : components) {
+            double centerX = componentWidth * col + componentWidth / 2;
+            double centerY = componentHeight * row + componentHeight / 2;
+            layoutComponent(component, centerX, centerY, Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS * 2);
+
+            col++;
+            if (col >= gridSize) {
+                col = 0;
+                row++;
+            }
+        }
+    }
+
+    // Layout each component within a bounded area
+    private void layoutComponent(Set<Node> component, double centerX, double centerY, double radius) {
+        int numNodes = component.size();
+        double angleIncrement = 2 * Math.PI / numNodes;
+
+        // Compute the minimal required radius to prevent overlapping
+        double minRadius = (MIN_DISTANCE / (2 * Math.sin(Math.PI / numNodes)));
+        radius = Math.max(radius, minRadius);
+
+        // Initial circular layout for component nodes
+        int i = 0;
+        for (Node node : component) {
+            node.x = centerX + radius * Math.cos(i * angleIncrement);
+            node.y = centerY + radius * Math.sin(i * angleIncrement);
+            i++;
+        }
+
+        // Apply force-directed layout to spread nodes within the component
+        applyForceDirectedLayout(component, radius, centerX, centerY);
+    }
+
+    private void applyForceDirectedLayout(Set<Node> component, double radius, double centerX, double centerY) {
+        double area = Math.PI * radius * radius;
+        int numNodes = component.size();
+        double k = Math.sqrt(area / numNodes);
+        int iterations = 500;
+        double temperature = radius / 2;
+
+        for (int i = 0; i < iterations; i++) {
+            for (Node v : component) {
+                v.dx = 0;
+                v.dy = 0;
+            }
+
+            // Repulsive forces within component
+            for (Node v : component) {
+                for (Node u : component) {
+                    if (v != u) {
+                        double deltaX = v.x - u.x;
+                        double deltaY = v.y - u.y;
+                        double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
+
+                        double force = (k * k) / distance;
+                        if (distance < MIN_DISTANCE) {
+                            force *= 10;
+                        }
+
+                        v.dx += (deltaX / distance) * force;
+                        v.dy += (deltaY / distance) * force;
+                    }
+                }
+            }
+
+            // Attractive forces between connected nodes
+            for (Edge e : edges) {
+                if (component.contains(e.source) && component.contains(e.target)) {
+                    Node v = e.source;
+                    Node u = e.target;
+                    double deltaX = v.x - u.x;
+                    double deltaY = v.y - u.y;
+                    double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
+                    double force = (distance * distance) / k;
+
+                    double fx = (deltaX / distance) * force;
+                    double fy = (deltaY / distance) * force;
+                    v.dx -= fx;
+                    v.dy -= fy;
+                    u.dx += fx;
+                    u.dy += fy;
+                }
+            }
+
+            // Update positions within bounds of the component's area
+            for (Node v : component) {
+                double dx = v.dx;
+                double dy = v.dy;
+                double displacement = Math.sqrt(dx * dx + dy * dy) + 0.01;
+                double limitedDist = Math.min(displacement, temperature);
+                v.x += (dx / displacement) * limitedDist;
+                v.y += (dy / displacement) * limitedDist;
+
+                // Keep nodes within the component's bounding circle
+                double deltaX = v.x - centerX;
+                double deltaY = v.y - centerY;
+                double distFromCenter = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+                if (distFromCenter > radius) {
+                    v.x = centerX + (v.x - centerX) * radius / distFromCenter;
+                    v.y = centerY + (v.y - centerY) * radius / distFromCenter;
+                }
+            }
+            temperature *= 0.95;
+        }
     }
 
     private Pane createNode(double posX, double posY, int number) {
@@ -93,24 +259,16 @@ public class App extends Application {
         circle.setFill(Color.WHITE);
         circle.setStroke(Color.BLACK);
 
-        //Text nodeText = new Text(String.valueOf(number));
-        //nodeText.setFont(new Font(20));
-
-        // Set the position of the text to be centered inside the circle
-        //nodeText.setLayoutX(-nodeText.getLayoutBounds().getWidth() / 2);
-        //nodeText.setLayoutY(nodeText.getLayoutBounds().getHeight() / 4);
-        //circle.toFront();
-        //Pane node = new Pane(circle, nodeText);
         Pane node = new Pane(circle);
         node.setLayoutX(posX);
         node.setLayoutY(posY);
         node.setId("node" + number);
         vertices.add(number);
-        enableDrag(circle);
+        enableDrag(circle, node);
 
         return node;
     }
-    // Connect two nodes with a line that dynamically updates its position
+
     private Line connectNode(Pane node1, Pane node2) {
         Circle circle1 = (Circle) node1.getChildren().get(0);
         Circle circle2 = (Circle) node2.getChildren().get(0);
@@ -120,66 +278,132 @@ public class App extends Application {
         line.startYProperty().bind(node1.layoutYProperty().add(circle1.translateYProperty()));
         line.endXProperty().bind(node2.layoutXProperty().add(circle2.translateXProperty()));
         line.endYProperty().bind(node2.layoutYProperty().add(circle2.translateYProperty()));
-        
+
         return line;
     }
 
-    /*private Line connectNode(Pane node1, Pane node2) {
-        //get circle from node.
-        Circle circle1 = (Circle) node1.getChildren().get(0);
-        Circle circle2 = (Circle) node2.getChildren().get(0);
-        //index is 0 because we first added the circle, then the text.
-        //to get text, we would do Text text = (Text) node1.getChildren().get(1);
-
-        double x1 = circle1.getCenterX(); double x2 = circle2.getCenterX();
-        double y1 = circle1.getCenterY(); double y2 = circle2.getCenterY();
-        double r1 = circle1.getRadius(); double r2 = circle2.getRadius();
-        
-        //some fancy maths to connect the line in a shortest way between two nodes
-        double deltaX = x2 - x1; double deltaY = y2 - y1; //get center difference vector
-        double len = Math.sqrt(deltaX*deltaX + deltaY*deltaY); //standard length formula
-        //normalize the vector 
-        double dxNormalized = deltaX / len; 
-        double dyNormalized = deltaY / len;
-
-        double posX1 = x1 + dxNormalized * r1;
-        double posY1 = y1 + dyNormalized * r1;
-        double posX2 = x2 - dxNormalized * r2;
-        double posY2 = y2 - dyNormalized * r2;
-
-
-        //Line() takes 4 arguments, beginnning (x, y) coordinates and end (x, y) coordinates
-        //so it starts in the center of first circle and ends in the center of the second circle!
-        return new Line(posX1, posY1, posX2, posY2);
-    }
-        */
-
-    private void enableDrag(Circle circle) {
-        final double[] dragDelta = new double[2];
-        circle.setOnMousePressed(event -> {
-            dragDelta[0] = event.getSceneX();
-            dragDelta[1] = event.getSceneY();
+    private void enableDrag(Circle circle, Pane nodePane) {
+        final Delta dragDelta = new Delta();
+        circle.setOnMousePressed((MouseEvent event) -> {
+            dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
+            dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
+            circle.setCursor(javafx.scene.Cursor.MOVE);
             circle.setStroke(Color.BLUE);
         });
 
-        circle.setOnMouseDragged(event -> {
-            double deltaX = event.getSceneX() - dragDelta[0];
-            double deltaY = event.getSceneY() - dragDelta[1];
-            circle.getParent().setLayoutX(event.getSceneX() - deltaX);
-            circle.getParent().setLayoutY(event.getSceneY() - deltaY);
-            dragDelta[0] = event.getSceneX();
-            dragDelta[1] = event.getSceneY();
+        circle.setOnMouseDragged((MouseEvent event) -> {
+            double newX = event.getSceneX() + dragDelta.x;
+            double newY = event.getSceneY() + dragDelta.y;
+
+            nodePane.setLayoutX(newX);
+            nodePane.setLayoutY(newY);
+            updateEdges();
         });
 
-        circle.setOnMouseReleased(event -> {
+        circle.setOnMouseReleased((MouseEvent event) -> {
+            circle.setCursor(javafx.scene.Cursor.HAND);
             circle.setStroke(Color.BLACK);
         });
+
+        circle.setCursor(javafx.scene.Cursor.HAND);
     }
+
+    private void updateEdges() {
+        for (Edge edge : edges) {
+            Line line = edge.line;
+            line.setStartX(edge.source.pane.getLayoutX() + CIRCLE_RADIUS);
+            line.setStartY(edge.source.pane.getLayoutY() + CIRCLE_RADIUS);
+            line.setEndX(edge.target.pane.getLayoutX() + CIRCLE_RADIUS);
+            line.setEndY(edge.target.pane.getLayoutY() + CIRCLE_RADIUS);
+        }
+    }
+
+    private void setupRandomSelectMenu(BorderPane root, Pane graphPane) {
+        FlowPane menuPane = new FlowPane();
+        menuPane.setAlignment(Pos.CENTER);
+        menuPane.setHgap(10);
+
+        Label verticesLabel = new Label("Number of Vertices:");
+        TextField verticesField = new TextField();
+        verticesField.setPrefWidth(50);
+
+        Label edgesLabel = new Label("Number of Edges:");
+        TextField edgesField = new TextField();
+        edgesField.setPrefWidth(50);
+
+        Button generateButton = new Button("Generate Graph");
+        generateButton.setOnAction(e -> {
+            try {
+                int vertices = Integer.parseInt(verticesField.getText());
+                int edges = Integer.parseInt(edgesField.getText());
+
+                // Validate user input for connected graph requirements
+                if (edges < vertices - 1 || edges > vertices * (vertices - 1) / 2) {
+                    showAlert("Invalid number of edges", "Must be between " +
+                            (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
+                    return;
+                }
+                graphPane.getChildren().clear();
+                // Generate and display the graph
+                graph = new Graph(vertices, edges);
+                graph.generateRandomConnectedGraph();
+                graphPane.getChildren().add(displayGraph(graph));
+                root.setBottom(graphPane);
+                
+            } catch (NumberFormatException ex) {
+                showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
+            }
+        });
+
+        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton);
+        root.setTop(menuPane);
+    }
+
+    // Display an alert for errors or validation messages
+    private void showAlert(String title, String content) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+    
 
     public static void main(String[] args) {
         launch(args);
     }
+
+    class Node {
+        int id;
+        double x, y;
+        double dx, dy;
+        List<Node> adjacents;
+        Pane pane;
+
+        public Node(int id) {
+            this.id = id;
+            adjacents = new ArrayList<>();
+        }
+    }
+
+    class Edge {
+        Node source;
+        Node target;
+        Line line;
+
+        public Edge(Node source, Node target) {
+            // Ensure consistent ordering of nodes for comparison
+            if (source.id < target.id) {
+                this.source = source;
+                this.target = target;
+            } else {
+                this.source = target;
+                this.target = source;
+            }
+        }
+    }
+
+    private class Delta {
+        double x, y;
+    }
 }
-
-
-
