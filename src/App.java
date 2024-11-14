@@ -38,8 +38,8 @@ import java.util.*;
 public class App extends Application {
 
     private List<Integer> vertices = new ArrayList<>();
-    private Map<Integer, Node> nodeMap = new HashMap<>();
-    private List<Edge> edges = new ArrayList<>();
+    private Map<Integer, Node> nodeMap;
+    private List<Edge> edges;
     private Graph graph;
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
@@ -67,6 +67,9 @@ public class App extends Application {
 
     public Pane displayGraph(Graph graph) {
         Pane content = new Pane();
+
+        nodeMap = new HashMap<>();
+        edges = new ArrayList<>();
 
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();

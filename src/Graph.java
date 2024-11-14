@@ -44,7 +44,6 @@ class Graph {
 
             if (v1 != v2 && !edgeExists(v1, v2)) {
                 edges.add(new ColEdge(v1, v2));
-                addEdge(v1, v2);
             }
         }
     }
