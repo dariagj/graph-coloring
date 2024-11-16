@@ -6,6 +6,7 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.ColorPicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.MouseEvent;
@@ -46,9 +47,18 @@ public class App extends Application {
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
 
+    private static final String GRAPH_FOLDER_PATH = "graphs";
+    private Scene mainScene;
+    private Label selectionLabel;
+    private VBox mainVBox;
+    private GridPane gridPane;
+    private boolean graphSelectionVisible = false; // Track if graph selection is visible
+    private boolean isDarkMode = false; // Track dark mode state
+    private Button modeToggleButton; // Dark/light mode button
+
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private ArrayList<Color> usedColors; 
+    private Set<Color> usedColors; 
 
 
     @Override
@@ -63,13 +73,152 @@ public class App extends Application {
         graphPane = new Pane();
         setupRandomSelectMenu(root);
 
-        stage.setScene(new Scene(root, 1000, 800));
+        stage.setScene(showSelectGraph());
         stage.setTitle("Graph Visualization");
         stage.show();
     }
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);
+    }
+
+    private Scene showSelectGraph() {
+        // Create the dark/light mode button
+        modeToggleButton = new Button("Dark Mode");
+        modeToggleButton.setOnAction(e -> {
+            toggleMode();
+            
+        });
+
+        // Create the main scene components
+        Button chooseGraphButton = new Button("Select a graph from file.");
+        chooseGraphButton.setPrefHeight(50);
+        Button randomGraphButton = new Button("Generate a random graph.");
+        randomGraphButton.setPrefHeight(50);
+        selectionLabel = new Label("No graph selected yet.");
+        selectionLabel.setStyle("-fx-font-family: 'Times New Roman'; -fx-font-size: 13px");
+
+        // Button actions
+        chooseGraphButton.setOnAction(e -> {
+            graphSelectionVisible = !graphSelectionVisible; // Toggle visibility
+            updateGraphSelectionVisibility();
+            moveToTop();
+        });
+        randomGraphButton.setOnAction(e -> {
+            selectionLabel.setText("Selected: Random Graph");
+            graphSelectionVisible = false; // Hide graph selection
+            updateGraphSelectionVisibility();
+            moveToTop();
+        });
+
+        // Layout for the main scene
+        HBox buttonBox = new HBox(10, chooseGraphButton, randomGraphButton);
+        buttonBox.setStyle("-fx-padding: 20; -fx-alignment: center; -fx-font-family: 'Times New Roman'; -fx-background-color: #f0bbca; -fx-font-size: 18px");
+        // hot pink Mikulas: #a10d74
+        buttonBox.setAlignment(Pos.CENTER);
+
+        HBox topBar = new HBox(modeToggleButton);
+        topBar.setAlignment(Pos.TOP_RIGHT);
+        topBar.setPadding(new Insets(10));
+
+        mainVBox = new VBox(10, topBar, buttonBox, selectionLabel);
+        mainVBox.setStyle("-fx-padding: 20; -fx-alignment: center");
+        mainVBox.setAlignment(Pos.CENTER);
+
+        mainScene = new Scene(mainVBox, 500, 300);
+        applyCurrentMode(mainScene);
+
+        // Initialize the grid for graph buttons
+        gridPane = new GridPane();
+        gridPane.setHgap(10);
+        gridPane.setVgap(10);
+        gridPane.setPadding(new Insets(10));
+        gridPane.setAlignment(Pos.CENTER);
+        updateGraphSelectionVisibility(); // Update visibility based on initial state
+
+        return mainScene;
+    }
+
+    private void updateGraphSelectionVisibility() {
+        if (graphSelectionVisible) {
+            List<String> graphFiles = getGraphFileNames(GRAPH_FOLDER_PATH);
+            if (graphFiles.isEmpty()) {
+                Label noFilesLabel = new Label("No graph files found in the folder.");
+                VBox noFilesBox = new VBox(noFilesLabel);
+                noFilesBox.setAlignment(Pos.CENTER);
+                gridPane.getChildren().clear();
+                gridPane.add(noFilesBox, 0, 0);
+            } else {
+                gridPane.getChildren().clear(); // Clear previous buttons
+                for (int i = 0; i < graphFiles.size(); i++) {
+                    String fileName = graphFiles.get(i);
+                    Button graphButton = new Button(fileName);
+                    graphButton.setStyle("-fx-padding: 25; -fx-font-family: 'Times New Roman'; -fx-font-size: 18px");
+                    graphButton.setOnAction(e -> {
+                        selectionLabel.setText("Selected: " + fileName);
+                        Graph graph = getGraphFromFile(fileName);
+                        if(mainVBox.getChildren().contains(graphPane)) {
+                            mainVBox.getChildren().remove(graphPane);
+                        }
+                        //WIP 
+                        displayGraph(graph);
+                        mainVBox.getChildren().add(graphPane);
+
+                        graphSelectionVisible = false; // Hide graph selection after selection
+                        updateGraphSelectionVisibility();
+                    });
+                    // Add button to the grid at row (i / 5) and column (i % 5)
+                    gridPane.add(graphButton, i % 5, i / 5);
+                }
+            }
+            mainVBox.getChildren().add(gridPane);
+        } else {
+            mainVBox.getChildren().remove(gridPane);
+        }
+    }
+
+    private List<String> getGraphFileNames(String folderPath) {
+        List<String> fileNames = new ArrayList<>();
+        File folder = new File(folderPath);
+
+        if (folder.isDirectory()) {
+            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt") || name.endsWith(".graph"));
+            if (files != null) {
+                for (File file : files) {
+                    fileNames.add(file.getName());
+                }
+            }
+        }
+        return fileNames;
+    }
+
+    private void moveToTop() {
+        mainVBox.setAlignment(Pos.TOP_CENTER);
+    }
+
+    private void toggleMode() {
+        isDarkMode = !isDarkMode;
+        modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
+        applyCurrentMode(mainScene);
+        applyCurrentMode(gridPane); // Apply mode to gridPane as well
+    }
+
+    private void applyCurrentMode(Scene scene) {
+        if (scene != null) {
+            scene.getRoot().setStyle(isDarkMode ? "-fx-background-color: #333333; -fx-text-fill: white;" : "-fx-background-color: white; -fx-text-fill: black;");
+            selectionLabel.setStyle(isDarkMode ? "-fx-font-family: 'Times New Roman'; -fx-font-size: 13px; -fx-text-fill: white;" : "-fx-font-family: 'Times New Roman'; -fx-font-size: 13px; -fx-text-fill: black;");
+        }
+    }
+
+    private void applyCurrentMode(GridPane gridPane) {
+        if (gridPane != null) {
+            gridPane.setStyle(isDarkMode ? "-fx-background-color: #333333;" : "-fx-background-color: white;");
+            for (var node : gridPane.getChildren()) {
+                if (node instanceof Button) {
+                    node.setStyle(isDarkMode ? "-fx-padding: 25; -fx-font-family: 'Times New Roman'; -fx-font-size: 18px; -fx-text-fill: black;" : "-fx-padding: 25; -fx-font-family: 'Times New Roman'; -fx-font-size: 18px; -fx-text-fill: black;");
+                }
+            }
+        }
     }
 
     public void displayGraph(Graph graph) {
@@ -81,8 +230,10 @@ public class App extends Application {
         Set<Edge> edgeSet = new HashSet<>();
 
         for (ColEdge edge : graph.getEdges()) {
-            Node sourceNode = nodeMap.computeIfAbsent(edge.u, Node::new);
-            Node targetNode = nodeMap.computeIfAbsent(edge.v, Node::new);
+            Node sourceNode = createNode(edge.v);
+            Node targetNode = createNode(edge.u);
+            // Node sourceNode = nodeMap.computeIfAbsent(edge.u, Node::new);
+            // Node targetNode = nodeMap.computeIfAbsent(edge.v, Node::new);
             sourceNode.adjacents.add(targetNode);
             targetNode.adjacents.add(sourceNode);
 
@@ -97,9 +248,10 @@ public class App extends Application {
         layoutComponents(components, 1000, 800);
 
         for (Node node : nodeMap.values()) {
-            Pane paneNode = createNode(node.x, node.y, node.id);
+            Pane paneNode = node.pane;
+            paneNode.setLayoutX(node.x);
+            paneNode.setLayoutY(node.y);
             graphPane.getChildren().add(paneNode);
-            node.pane = paneNode;
         }
 
         for (Edge edge : edges) {
@@ -262,17 +414,20 @@ public class App extends Application {
         }
     }
 
-    private Pane createNode(double posX, double posY, int number) {
+    private Node createNode(int id) {
         Circle circle = new Circle(CIRCLE_RADIUS);
         circle.setFill(Color.WHITE);
         circle.setStroke(Color.BLACK);
 
-        Pane node = new Pane(circle);
-        node.setLayoutX(posX);
-        node.setLayoutY(posY);
-        node.setId("node" + number);
-        vertices.add(number);
-        enableDrag(circle, node);
+        Pane nodePane = new Pane(circle);
+        nodePane.setLayoutX(0);
+        nodePane.setLayoutY(0);
+        nodePane.setId("node" + id);
+        vertices.add(id);
+
+        Node node = nodeMap.computeIfAbsent(id, Node::new);
+        node.pane = nodePane;
+        enableDragAndColoring(circle, node);
 
         return node;
     }
@@ -282,28 +437,40 @@ public class App extends Application {
         Circle circle2 = (Circle) node2.getChildren().get(0);
 
         Line line = new Line();
-        line.startXProperty().bind(node1.layoutXProperty().add(circle1.translateXProperty()));
-        line.startYProperty().bind(node1.layoutYProperty().add(circle1.translateYProperty()));
-        line.endXProperty().bind(node2.layoutXProperty().add(circle2.translateXProperty()));
-        line.endYProperty().bind(node2.layoutYProperty().add(circle2.translateYProperty()));
+        line.setStartX(node1.getLayoutX() + circle1.getTranslateX());
+        line.setStartY(node1.getLayoutY() + circle1.getTranslateY());
+        line.setEndX(node2.getLayoutX() + circle2.getTranslateX());
+        line.setEndY(node2.getLayoutY() + circle2.getTranslateY());
 
         return line;
     }
 
-    private void enableDrag(Circle circle, Pane nodePane) {
+    private void enableDragAndColoring(Circle circle, Node node) {
         final Delta dragDelta = new Delta();
+        Pane nodePane = node.pane;
         circle.setOnMousePressed(event -> {
             if (event.isPrimaryButtonDown()) { // Left click for dragging
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
-
+                
+                // System.err.println(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
-            } else if (event.isSecondaryButtonDown()) { // Right click for coloring
-                Color[] adjacentColors = getAdjacentColors(circle);
 
-                if (colorPalette.isValidMove((Color)circle.getFill(), adjacentColors)) {
-                    circle.setFill(colorPalette.getSelectedColor());
+                // System.out.println(  giveHint(node));
+            } else if (event.isSecondaryButtonDown()) { // Right click for coloring
+                Color[] adjacentColors = getAdjacentColors(node);
+               
+                 if (colorPalette.isValidMove(node.color, adjacentColors)) {
+                    if(node.color == Color.WHITE) {
+                        Color selectedColor = colorPalette.getSelectedColor();
+                        circle.setFill(selectedColor);
+                        node.color = selectedColor;
+                        usedColors.add(selectedColor);
+                    } 
+                    
+        
+
                 } else if (showWarnings) {
                     showWarning("Invalid move! Adjacent nodes cannot share the same color.");
                 }
@@ -331,10 +498,10 @@ public class App extends Application {
     private void updateEdges() {
         for (Edge edge : edges) {
             Line line = edge.line;
-            line.setStartX(edge.source.pane.getLayoutX() + CIRCLE_RADIUS);
-            line.setStartY(edge.source.pane.getLayoutY() + CIRCLE_RADIUS);
-            line.setEndX(edge.target.pane.getLayoutX() + CIRCLE_RADIUS);
-            line.setEndY(edge.target.pane.getLayoutY() + CIRCLE_RADIUS);
+            line.setStartX(edge.source.pane.getLayoutX());
+            line.setStartY(edge.source.pane.getLayoutY());
+            line.setEndX(edge.target.pane.getLayoutX());
+            line.setEndY(edge.target.pane.getLayoutY());
         }
     }
 
@@ -344,6 +511,8 @@ public class App extends Application {
         menuPane.setHgap(10);
 
         colorPalette = new ColorPalette();
+        ColorPicker colorPicker = new ColorPicker();
+
 
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
@@ -377,7 +546,7 @@ public class App extends Application {
             }
         });
 
-        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, colorPalette);
+        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, colorPalette, colorPicker);
         root.setTop(menuPane);
     }
 
@@ -391,18 +560,13 @@ public class App extends Application {
     }
     
 
-    private Color[] getAdjacentColors(Circle circle) {
+    private Color[] getAdjacentColors(Node node) {
         ArrayList<Color> colors = new ArrayList<>();
-        Pane parentPane = (Pane) circle.getParent();
-
-        for(Node node : nodeMap.values()) 
-            if(node.pane == parentPane) 
-                for(Node neighbourNode : node.adjacents) {
-                    Circle otherCircle = (Circle) neighbourNode.pane.getChildren().get(0);
-                    colors.add((Color) otherCircle.getFill());
-                }
+ 
+        for(Node neighbourNode : node.adjacents)
+            colors.add(neighbourNode.color);
+                
         
-        for(Color c : colors) System.out.print(c + " ");
         return colors.toArray(new Color[0]);
     }
 
@@ -425,6 +589,31 @@ public class App extends Application {
     }
 
 
+    //WIP
+    private String giveHint(Node selectedNode) {
+        Set<Color> availableColors = usedColors;
+        Set<Color> unavailableColors = new HashSet<Color>();
+        for(Node neighbour : selectedNode.adjacents) {
+            System.out.println(neighbour.color);
+            if(neighbour.color == Color.WHITE) continue; 
+            boolean hey = availableColors.remove(neighbour.color);
+            boolean hey2 = unavailableColors.add(neighbour.color);
+        }
+        String colors = "";
+        if(!availableColors.isEmpty()) {
+            if(Math.round(Math.random()) == 0) {
+                int randomInt = (int) Math.random()*unavailableColors.size();
+                Color[] UCArray  = unavailableColors.toArray(new Color[unavailableColors.size()]);
+                return "You shouldn't use " + UCArray[randomInt]; 
+                
+            }
+            for(Color color : availableColors) 
+                colors += color.toString() + ", ";
+        
+            return "You can use " + colors.substring(0, colors.length() - 2) + ".";
+        } else return "You should use a new color.";
+        
+    }
     public static void main(String[] args) {
         launch(args);
     }
@@ -440,6 +629,7 @@ public class App extends Application {
         public Node(int id) {
             this.id = id;
             adjacents = new ArrayList<>();
+            this.color = Color.WHITE;
         }
     }
 

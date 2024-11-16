@@ -1,5 +1,6 @@
 import javafx.scene.paint.Color;
 import javafx.scene.layout.VBox;
+import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.control.Label;
@@ -7,22 +8,21 @@ import javafx.geometry.Insets;
 import java.util.Arrays;
 
 public class ColorPalette extends VBox {
-    private static final Color[] BASE_COLORS = {
-        Color.RED,
-        Color.BLUE,
-        Color.GREEN,
-        Color.ORANGE,
-        Color.PURPLE,
-        Color.YELLOW,
-        Color.CYAN,
-        Color.MAGENTA,
-        Color.OLIVE,
-        Color.TEAL
+    private static final Color[]BASE_COLORS = {
+        Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,Color.RED, Color.INDIANRED, Color.CRIMSON, Color.FIREBRICK, Color.DARKRED,Color.ORANGE, Color.DARKORANGE, Color.CORAL, Color.TOMATO, Color.SALMON,Color.MOCCASIN,Color.YELLOW, Color.GOLD, Color.DARKGOLDENROD, Color.GOLDENROD, Color.LIME,Color.SPRINGGREEN, Color.SEAGREEN, Color.FORESTGREEN, Color.DARKSEAGREEN, 
+        Color.PALETURQUOISE, Color.AQUA, Color.AQUAMARINE, Color.MEDIUMAQUAMARINE, Color.DARKTURQUOISE, Color.DEEPSKYBLUE, Color.DODGERBLUE, Color.ROYALBLUE, Color.BLUE,Color.NAVY, Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,Color.BURLYWOOD, Color.TAN, Color.PERU, Color.SANDYBROWN, Color.SIENNA, Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
+
+
+
+
+
+
+
     };
     
     private Color selectedColor;
     private Rectangle[] colorRectangles;
-    private final int NUM_COLORS = 10; 
+    private final int NUM_COLORS = 50; 
     
     public ColorPalette() {
         this.selectedColor = Color.WHITE;
@@ -35,7 +35,9 @@ public class ColorPalette extends VBox {
         titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
         
         // Create color squares container
-        HBox colorContainer = new HBox(5);  // 5 pixels spacing
+        GridPane colorContainer = new GridPane();  // 5 pixels spacing
+        colorContainer.setHgap(3);
+        colorContainer.setVgap(3);
         colorContainer.setPadding(new Insets(5));
         
         // Get available colors and create rectangles
@@ -52,7 +54,7 @@ public class ColorPalette extends VBox {
             rect.setOnMouseClicked(e -> selectColor(availableColors[colorIndex]));
             
             colorRectangles[i] = rect;
-            colorContainer.getChildren().add(rect);
+            colorContainer.add(rect, i%5, i/5);
         }
         
         // Add everything to the palette
@@ -69,7 +71,7 @@ public class ColorPalette extends VBox {
         // Highlight selected color
         for (Rectangle rect : colorRectangles) {
             if (rect.getFill().equals(color)) {
-                rect.setStrokeWidth(3);
+                // rect.setStrokeWidth(3);
                 break;
             }
         }
