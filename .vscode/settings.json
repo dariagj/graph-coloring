@@ -1,29 +1,17 @@
 {
-    "java.project.sourcePaths": ["src"],
-    "java.project.outputPath": "bin",
+    "java.project.sourcePaths": [
+        "src"
+    ],
+    "java.project.outputPath":[
+        "bin"
+    ],
     "java.project.referencedLibraries": {
         "include": [
-            "lib/**/*.jar"
+            "lib/javafx-sdk-17.0.13-win/lib/*.jar",
         ],
         "exclude": [
-            "lib/javafx-sdk-23/lib/javafx.base.jar",
-            "lib/javafx-sdk-23/lib/javafx.controls.jar",
-            "lib/javafx-sdk-23/lib/javafx.fxml.jar",
-            "lib/javafx-sdk-23/lib/javafx.graphics.jar",
-            "lib/javafx-sdk-23/lib/javafx.media.jar",
-            "lib/javafx-sdk-23/lib/javafx.swing.jar",
-            "lib/javafx-sdk-23/lib/javafx.web.jar",
-            "lib/javafx-sdk-23/lib/javafx-swt.jar",
-            
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.base.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.controls.jar",
-            "lib/javafx-sdk-17.0.13/lib/javafx.fxml.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.graphics.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.media.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.swing.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx.web.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx-swt.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/javafx-swt.jar"
+            "lib/javafx-sdk-23/lib/*.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/*.jar"
         ]
     },
     "java.debug.settings.onBuildFailureProceed": true
