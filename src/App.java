@@ -1,4 +1,5 @@
 import javafx.application.Application;
+import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -41,8 +42,14 @@ public class App extends Application {
     private Map<Integer, Node> nodeMap;
     private List<Edge> edges;
     private Graph graph;
+    private Pane graphPane;
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
+
+    private ColorPalette colorPalette;
+    private boolean showWarnings = true; // Set to false if you don't want warning messages
+    private ArrayList<Color> usedColors; 
+
 
     @Override
     public void start(Stage stage) {
@@ -53,8 +60,8 @@ public class App extends Application {
         //Graph graph = getGraphFromFile("graph20_2022.txt");
 
         BorderPane root = new BorderPane();
-        Pane graphPane = new Pane();
-        setupRandomSelectMenu(root, graphPane);
+        graphPane = new Pane();
+        setupRandomSelectMenu(root);
 
         stage.setScene(new Scene(root, 1000, 800));
         stage.setTitle("Graph Visualization");
@@ -65,8 +72,7 @@ public class App extends Application {
         return graphReader.getGraph(file);
     }
 
-    public Pane displayGraph(Graph graph) {
-        Pane content = new Pane();
+    public void displayGraph(Graph graph) {
 
         nodeMap = new HashMap<>();
         edges = new ArrayList<>();
@@ -92,18 +98,17 @@ public class App extends Application {
 
         for (Node node : nodeMap.values()) {
             Pane paneNode = createNode(node.x, node.y, node.id);
-            content.getChildren().add(paneNode);
+            graphPane.getChildren().add(paneNode);
             node.pane = paneNode;
         }
 
         for (Edge edge : edges) {
             Line line = connectNode(edge.source.pane, edge.target.pane);
-            content.getChildren().add(line);
+            graphPane.getChildren().add(line);
             line.toBack();
             edge.line = line;
         }
 
-        return content;
     }
 
     // Detect connected components in the graph
@@ -287,12 +292,24 @@ public class App extends Application {
 
     private void enableDrag(Circle circle, Pane nodePane) {
         final Delta dragDelta = new Delta();
-        circle.setOnMousePressed((MouseEvent event) -> {
-            dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
-            dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
-            circle.setCursor(javafx.scene.Cursor.MOVE);
-            circle.setStroke(Color.BLUE);
+        circle.setOnMousePressed(event -> {
+            if (event.isPrimaryButtonDown()) { // Left click for dragging
+                dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
+                dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
+
+                circle.setStroke(Color.BLUE);
+                circle.setCursor(javafx.scene.Cursor.MOVE);
+            } else if (event.isSecondaryButtonDown()) { // Right click for coloring
+                Color[] adjacentColors = getAdjacentColors(circle);
+
+                if (colorPalette.isValidMove((Color)circle.getFill(), adjacentColors)) {
+                    circle.setFill(colorPalette.getSelectedColor());
+                } else if (showWarnings) {
+                    showWarning("Invalid move! Adjacent nodes cannot share the same color.");
+                }
+            }
         });
+
 
         circle.setOnMouseDragged((MouseEvent event) -> {
             double newX = event.getSceneX() + dragDelta.x;
@@ -321,10 +338,12 @@ public class App extends Application {
         }
     }
 
-    private void setupRandomSelectMenu(BorderPane root, Pane graphPane) {
+    private void setupRandomSelectMenu(BorderPane root) {
         FlowPane menuPane = new FlowPane();
         menuPane.setAlignment(Pos.CENTER);
         menuPane.setHgap(10);
+
+        colorPalette = new ColorPalette();
 
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
@@ -350,7 +369,7 @@ public class App extends Application {
                 // Generate and display the graph
                 graph = new Graph(vertices, edges);
                 graph.generateRandomConnectedGraph();
-                graphPane.getChildren().add(displayGraph(graph));
+                displayGraph(graph);
                 root.setBottom(graphPane);
                 
             } catch (NumberFormatException ex) {
@@ -358,7 +377,7 @@ public class App extends Application {
             }
         });
 
-        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton);
+        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, colorPalette);
         root.setTop(menuPane);
     }
 
@@ -372,6 +391,40 @@ public class App extends Application {
     }
     
 
+    private Color[] getAdjacentColors(Circle circle) {
+        ArrayList<Color> colors = new ArrayList<>();
+        Pane parentPane = (Pane) circle.getParent();
+
+        for(Node node : nodeMap.values()) 
+            if(node.pane == parentPane) 
+                for(Node neighbourNode : node.adjacents) {
+                    Circle otherCircle = (Circle) neighbourNode.pane.getChildren().get(0);
+                    colors.add((Color) otherCircle.getFill());
+                }
+        
+        for(Color c : colors) System.out.print(c + " ");
+        return colors.toArray(new Color[0]);
+    }
+
+    private void showWarning(String message) {
+        Label warning = new Label(message);
+        warning.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #ef5350;");
+        warning.setLayoutX(10);
+        warning.setLayoutY(graphPane.getHeight() - 40);
+
+        graphPane.getChildren().add(warning);
+
+        new Thread(() -> {
+            try {
+                Thread.sleep(3000);
+                Platform.runLater(() -> graphPane.getChildren().remove(warning));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+
     public static void main(String[] args) {
         launch(args);
     }
@@ -382,6 +435,7 @@ public class App extends Application {
         double dx, dy;
         List<Node> adjacents;
         Pane pane;
+        Color color;
 
         public Node(int id) {
             this.id = id;
