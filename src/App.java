@@ -47,7 +47,7 @@ public class App extends Application {
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
 
-    private static final String GRAPH_FOLDER_PATH = "graphs";
+    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private Label selectionLabel;
     private VBox mainVBox;
@@ -153,6 +153,7 @@ public class App extends Application {
                 for (int i = 0; i < graphFiles.size(); i++) {
                     String fileName = graphFiles.get(i);
                     Button graphButton = new Button(fileName);
+                    graphButton.setPrefWidth(150);
                     graphButton.setStyle("-fx-padding: 25; -fx-font-family: 'Times New Roman'; -fx-font-size: 18px");
                     graphButton.setOnAction(e -> {
                         selectionLabel.setText("Selected: " + fileName);
