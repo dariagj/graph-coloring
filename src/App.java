@@ -1,41 +1,22 @@
+import javafx.scene.*;
+import javafx.scene.control.*;
+import javafx.scene.layout.*;
+
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
-import javafx.scene.control.Alert;
-import javafx.scene.control.Button;
-import javafx.scene.control.ColorPicker;
-import javafx.scene.control.Label;
-import javafx.scene.control.TextField;
+
 import javafx.scene.input.MouseEvent;
-import javafx.scene.layout.BorderPane;
-import javafx.scene.layout.FlowPane;
-import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
-import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
-import javafx.scene.text.Font;
-import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.OutputStreamWriter;
-import java.net.HttpURLConnection;
-import java.io.*;
-import java.net.HttpURLConnection;
-import java.net.URL;
-import java.net.URI;
-import java.net.URISyntaxException;
-
 import java.util.*;
+import java.lang.reflect.Modifier;
+import java.lang.reflect.Field;
 
 public class App extends Application {
 
@@ -46,6 +27,7 @@ public class App extends Application {
     private Pane graphPane;
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
+    private Stage primaryStage; 
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
@@ -58,22 +40,21 @@ public class App extends Application {
 
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private Set<Color> usedColors; 
+    private List<Color> usedColors = new ArrayList<>(); 
 
 
     @Override
     public void start(Stage stage) {
-
         //Graph graph = new Graph(3,5);
         //graph.generateRandomConnectedGraph();
-
+        
         //Graph graph = getGraphFromFile("graph04.txt");
-
-        BorderPane root = new BorderPane();
+        
+        this.primaryStage = stage;
         graphPane = new Pane();
-        setupRandomSelectMenu(root);
+        // Scene RandomGraphScene = setupRandomSelect Menu();
 
-        stage.setScene(showSelectGraph());
+        stage.setScene(setupRandomSelectMenu());
         stage.setTitle("Graph Visualization");
         stage.show();
     }
@@ -463,7 +444,7 @@ public class App extends Application {
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
                 
-                // System.err.println(giveHint(node));
+                System.err.println(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
 
@@ -515,13 +496,16 @@ public class App extends Application {
         }
     }
 
-    private void setupRandomSelectMenu(BorderPane root) {
+    private Scene setupRandomSelectMenu() {
+        BorderPane root = new BorderPane();
         FlowPane menuPane = new FlowPane();
         menuPane.setAlignment(Pos.CENTER);
         menuPane.setHgap(10);
 
+        Button backButton = new Button("Back");
+        backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
+
         colorPalette = new ColorPalette();
-        ColorPicker colorPicker = new ColorPicker();
 
 
         Label verticesLabel = new Label("Number of Vertices:");
@@ -556,8 +540,13 @@ public class App extends Application {
             }
         });
 
-        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, colorPalette, colorPicker);
+        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, colorPalette,backButton);
         root.setTop(menuPane);
+        return new Scene(root);
+    }
+    private Scene title() {
+        BorderPane root = new BorderPane();
+        return new Scene(root);
     }
 
     // Display an alert for errors or validation messages
@@ -599,30 +588,53 @@ public class App extends Application {
     }
 
 
-    //WIP
+
     private String giveHint(Node selectedNode) {
-        Set<Color> availableColors = usedColors;
-        Set<Color> unavailableColors = new HashSet<Color>();
+        List<Color> availableColors = usedColors;
+        List<Color> unavailableColors = new ArrayList<Color>();
         for(Node neighbour : selectedNode.adjacents) {
-            System.out.println(neighbour.color);
             if(neighbour.color == Color.WHITE) continue; 
-            boolean hey = availableColors.remove(neighbour.color);
-            boolean hey2 = unavailableColors.add(neighbour.color);
+            if(availableColors.contains(neighbour.color)) availableColors.remove(neighbour.color);
+            if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
         }
         String colors = "";
         if(!availableColors.isEmpty()) {
-            if(Math.round(Math.random()) == 0) {
-                int randomInt = (int) Math.random()*unavailableColors.size();
-                Color[] UCArray  = unavailableColors.toArray(new Color[unavailableColors.size()]);
-                return "You shouldn't use " + UCArray[randomInt]; 
+            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
+                for(Color color : availableColors) 
+                colors += color.toString() + " or ";
+        
+                return "You can use " + colors.substring(0, colors.length() - 4) + ".";
+            }
+            int randomInt = (int) Math.random()*unavailableColors.size();
+            return "You shouldn't use " + unavailableColors.get(randomInt); 
                 
             }
-            for(Color color : availableColors) 
-                colors += color.toString() + ", ";
+        else if(!unavailableColors.isEmpty()) {
+            if(Math.round(Math.random()) == 0) return "You should use a new color";
+            for(Color color : unavailableColors) {
+                colors += getColorName(color) + " or ";
+            }
+            return "You can't use " + colors.substring(0, colors.length()-4); 
+        } 
+        else return "You should use a new color";   
         
-            return "You can use " + colors.substring(0, colors.length() - 2) + ".";
-        } else return "You should use a new color.";
-        
+        }
+
+    private static String getColorName(Color color) {
+        // Use reflection to find the field name corresponding to the color
+        Field[] fields = Color.class.getDeclaredFields();
+        for (Field field : fields) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
+                try {
+                    if (color.equals(field.get(null))) {
+                        return field.getName();
+                    }
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return "Unknown Color";
     }
     public static void main(String[] args) {
         launch(args);
