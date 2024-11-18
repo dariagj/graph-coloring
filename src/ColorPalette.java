@@ -9,15 +9,16 @@ import java.util.Arrays;
 
 public class ColorPalette extends VBox {
     private static final Color[]BASE_COLORS = {
-        Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,Color.RED, Color.INDIANRED, Color.CRIMSON, Color.FIREBRICK, Color.DARKRED,Color.ORANGE, Color.DARKORANGE, Color.CORAL, Color.TOMATO, Color.SALMON,Color.MOCCASIN,Color.YELLOW, Color.GOLD, Color.DARKGOLDENROD, Color.GOLDENROD, Color.LIME,Color.SPRINGGREEN, Color.SEAGREEN, Color.FORESTGREEN, Color.DARKSEAGREEN, 
-        Color.PALETURQUOISE, Color.AQUA, Color.AQUAMARINE, Color.MEDIUMAQUAMARINE, Color.DARKTURQUOISE, Color.DEEPSKYBLUE, Color.DODGERBLUE, Color.ROYALBLUE, Color.BLUE,Color.NAVY, Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,Color.BURLYWOOD, Color.TAN, Color.PERU, Color.SANDYBROWN, Color.SIENNA, Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
-
-
-
-
-
-
-
+        Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,
+        Color.RED, Color.INDIANRED, Color.CRIMSON, Color.FIREBRICK, Color.DARKRED,
+        Color.ORANGE, Color.DARKORANGE, Color.CORAL, Color.TOMATO, Color.SALMON,
+        Color.MOCCASIN,Color.YELLOW, Color.GOLD, Color.DARKGOLDENROD, Color.GOLDENROD, 
+        Color.LIME,Color.SPRINGGREEN, Color.SEAGREEN, Color.FORESTGREEN, Color.DARKSEAGREEN, 
+        Color.PALETURQUOISE, Color.AQUA, Color.AQUAMARINE, Color.MEDIUMAQUAMARINE, Color.DARKTURQUOISE, 
+        Color.DEEPSKYBLUE, Color.DODGERBLUE, Color.ROYALBLUE, Color.BLUE,Color.NAVY, 
+        Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,
+        Color.BURLYWOOD, Color.TAN, Color.PERU, Color.SANDYBROWN, Color.SIENNA, 
+        Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
     };
     
     private Color selectedColor;
