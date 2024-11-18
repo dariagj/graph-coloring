@@ -47,7 +47,7 @@ public class App extends Application {
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
 
-    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private Label selectionLabel;
     private VBox mainVBox;
@@ -190,6 +190,15 @@ public class App extends Application {
                 }
             }
         }
+        fileNames.sort(new Comparator<String>() {
+            @Override
+            public int compare(String str1, String str2) {
+                for(int i = 0; i < str1.length(); i++) {
+                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
+                }
+                return str1.length() >= str2.length() ? 1 : -1;
+            }
+        });
         return fileNames;
     }
 
