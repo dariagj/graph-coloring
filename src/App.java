@@ -67,7 +67,7 @@ public class App extends Application {
         //Graph graph = new Graph(3,5);
         //graph.generateRandomConnectedGraph();
 
-        //Graph graph = getGraphFromFile("graph04_2022.txt");
+        //Graph graph = getGraphFromFile("graph04.txt");
 
         BorderPane root = new BorderPane();
         graphPane = new Pane();
@@ -183,7 +183,7 @@ public class App extends Application {
         File folder = new File(folderPath);
 
         if (folder.isDirectory()) {
-            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt") || name.startsWith("graph"));
+            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
             if (files != null) {
                 for (File file : files) {
                     fileNames.add(file.getName());
