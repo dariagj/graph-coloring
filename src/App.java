@@ -606,7 +606,7 @@ public class App extends Application {
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             }
             int randomInt = (int) Math.random()*unavailableColors.size();
-            return "You shouldn't use " + unavailableColors.get(randomInt); 
+            return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
                 
             }
         else if(!unavailableColors.isEmpty()) {
