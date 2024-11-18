@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "SimpleMenuApp",
+            "request": "launch",
+            "mainClass": "SimpleMenuApp",
+            "projectName": "graph-coloring_d7bd8787"
+        },
+        {
+            "type": "java",
             "name": "SimpleMenuApp for Nisrine",
             "request": "launch",
             "mainClass": "SimpleMenuApp",

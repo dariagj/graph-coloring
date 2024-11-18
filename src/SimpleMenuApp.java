@@ -17,21 +17,48 @@ public class SimpleMenuApp extends Application {
 
     private static final String GRAPH_FOLDER_PATH = "src/graphs";
     private Scene mainScene;
+    private Scene menuScene;
     private Label selectionLabel;
     private VBox mainVBox;
+    private VBox menuVBox;
     private GridPane gridPane;
     private boolean graphSelectionVisible = false; // Track if graph selection is visible
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
+    private Stage primaryStage;
+
+    private int x = 0;
 
     @Override
     public void start(Stage primaryStage) {
+        this.primaryStage = primaryStage;
+
         // Create the dark/light mode button
+
         modeToggleButton = new Button("Dark Mode");
         modeToggleButton.setOnAction(e -> {
             toggleMode();
             
         });
+
+        selectionLabel = new Label("No graph selected yet.");
+        selectionLabel.setStyle("-fx-font-family: 'Times New Roman'; -fx-font-size: 13px");
+
+        //addig the buttons for the 3 different modes
+
+        Button buttonNormal = new Button("Normal mode");
+        Button buttonUndo = new Button("Undo");
+        Button buttonTimer = new Button("Timer");
+        buttonNormal.setOnAction(e ->  { x = 1; primaryStage.setScene(mainScene);});
+        buttonUndo.setOnAction(e -> { x = 2; primaryStage.setScene(mainScene);});
+        buttonTimer.setOnAction(e -> { x = 3; primaryStage.setScene(mainScene);});
+
+        menuVBox = new VBox(10, modeToggleButton, buttonNormal, buttonUndo, buttonTimer);
+        menuVBox.setAlignment(Pos.CENTER);
+        menuVBox.setPadding(new Insets(20));
+        menuScene = new Scene(menuVBox, 500, 300);
+        applyCurrentMode(menuScene);
+
 
         // Create the main scene components
         Button chooseGraphButton = new Button("Select a graph from file.");
@@ -46,12 +73,14 @@ public class SimpleMenuApp extends Application {
             graphSelectionVisible = !graphSelectionVisible; // Toggle visibility
             updateGraphSelectionVisibility();
             moveToTop();
+            System.out.println(x);
         });
         randomGraphButton.setOnAction(e -> {
             selectionLabel.setText("Selected: Random Graph");
             graphSelectionVisible = false; // Hide graph selection
             updateGraphSelectionVisibility();
             moveToTop();
+            System.out.println(x);
         });
 
         // Layout for the main scene
@@ -80,7 +109,7 @@ public class SimpleMenuApp extends Application {
         updateGraphSelectionVisibility(); // Update visibility based on initial state
 
         primaryStage.setTitle("Group 16 graphs");
-        primaryStage.setScene(mainScene);
+        primaryStage.setScene(menuScene);
         primaryStage.show();
     }
 
@@ -99,11 +128,14 @@ public class SimpleMenuApp extends Application {
                     String fileName = graphFiles.get(i);
                     Button graphButton = new Button(fileName);
                     graphButton.setStyle("-fx-padding: 25; -fx-font-family: 'Times New Roman'; -fx-font-size: 18px");
-                    graphButton.setOnAction(e -> {
+
+                    /* graphButton.setOnAction(e -> {
                         selectionLabel.setText("Selected: " + fileName);
                         graphSelectionVisible = false; // Hide graph selection after selection
                         updateGraphSelectionVisibility();
-                    });
+                    }); */
+
+                    graphButton.setOnAction(e -> {Scene newScene = holdValueX(); primaryStage.setScene(newScene);});
                     // Add button to the grid at row (i / 5) and column (i % 5)
                     gridPane.add(graphButton, i % 5, i / 5);
                 }
@@ -137,6 +169,7 @@ public class SimpleMenuApp extends Application {
         isDarkMode = !isDarkMode;
         modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
         applyCurrentMode(mainScene);
+        applyCurrentMode(menuScene);
         applyCurrentMode(gridPane); // Apply mode to gridPane as well
     }
 
@@ -157,6 +190,16 @@ public class SimpleMenuApp extends Application {
             }
         }
     }
+
+    //depending on the value of x go to a different mode
+    
+    private Scene holdValueX() {
+        Label label = new Label("mode: " + x);
+        label.setStyle("-fx-font-family: 'Times New Roman'; -fx-font-size: 20px;");
+        VBox layout = new VBox(20, label);
+        layout.setAlignment(Pos.CENTER);
+        return new Scene(layout, 500, 300);
+    } 
 
     public static void main(String[] args) {
         launch(args);
