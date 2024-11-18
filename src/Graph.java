@@ -8,7 +8,7 @@ class Graph {
     private ArrayList<ColEdge> edges;
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
-    public ReadGraphTimer timer;
+    private ReadGraphTimer timer;
     private int chromaticNumber;
 
 
