@@ -601,7 +601,7 @@ public class App extends Application {
         if(!availableColors.isEmpty()) {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
                 for(Color color : availableColors) 
-                colors += color.toString() + " or ";
+                colors += getColorName(color) + " or ";
         
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             }
