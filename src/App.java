@@ -41,7 +41,7 @@ public class App extends Application {
 
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private List<Color> usedColors = new ArrayList<>(); 
+    private List<Color> usedColors; 
 
 
     @Override
@@ -68,8 +68,6 @@ public class App extends Application {
     }
 
     private Scene showSelectGraph() {
-        BorderPane root = new BorderPane();
-
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
         modeToggleButton.setOnAction(e -> {
@@ -275,6 +273,7 @@ public class App extends Application {
     public void displayGraph(Graph graph) {
 
         graphPane.getChildren().clear();
+        usedColors = new ArrayList<Color>();
         nodeMap = new HashMap<>();
         edges = new ArrayList<>();
 
@@ -590,7 +589,6 @@ public class App extends Application {
                             (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
                     return;
                 }
-                // graphPane.getChildren().clear(); => wrote it in display graph
                 // Generate and display the graph
                 graph = new Graph(vertices, edges);
                 graph.generateRandomConnectedGraph();
@@ -664,12 +662,11 @@ public class App extends Application {
             if(availableColors.contains(neighbour.color)) availableColors.remove(neighbour.color);
             if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
         }
-
         String colors = "";
         if(!availableColors.isEmpty()) {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
                 for(Color color : availableColors) 
-                    if (!availableColors.contains(color)) colors += getColorName(color) + " or ";
+                    colors += getColorName(color) + " or ";
         
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             } 
