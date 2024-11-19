@@ -57,7 +57,7 @@ public class App extends Application {
         graphPane = new Pane();
         // Scene RandomGraphScene = setupRandomSelect Menu();
 
-        stage.setScene(setupRandomSelectMenu());
+        stage.setScene(showSelectGraph());
         stage.setTitle("Random Graph Visualization");
         stage.show();
     }
