@@ -12,11 +12,14 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
+import javafx.scene.text.TextAlignment;
 import javafx.stage.Stage;
 
 import java.io.File;
 import java.util.*;
+
 import java.lang.reflect.Modifier;
+import java.net.URL;
 import java.lang.reflect.Field;
 
 public class App extends Application {
@@ -57,11 +60,74 @@ public class App extends Application {
         graphPane = new Pane();
         // Scene RandomGraphScene = setupRandomSelect Menu();
 
-        stage.setScene(showSelectGraph());
+        stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
     }
+    private Scene createKingdomsScene() {
+        // Root layout
+        StackPane root = new StackPane();
     
+        // Set background image
+        Pane backgroundPane = new Pane();
+        URL imagePath = getClass().getResource("/images/Background_option_1.png");
+        if (imagePath == null) {
+            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
+            return new Scene(new Label("Background image not found"), 800, 600);
+        }
+    
+        backgroundPane.setStyle("-fx-background-image: url('" +
+                imagePath.toExternalForm() + "'); " +
+                "-fx-background-size: 100% 100%; " +
+                "-fx-background-position: center;");
+    
+        // Add title
+        Label titleLabel = new Label("KINGDOMS\nOF\nCHROMATICA");
+        titleLabel.setFont(Font.font("Arial Black", 60));
+        titleLabel.setStyle(
+                "-fx-text-fill: black; " +
+                "-fx-effect: dropshadow(gaussian, white, 3, 1, 0, 0);"); // White outline with black text
+        titleLabel.setAlignment(Pos.CENTER);
+        titleLabel.setWrapText(true);
+        titleLabel.setTextAlignment(TextAlignment.CENTER);
+    
+        // Create a StackPane to hold the title label with padding and background
+        StackPane titleStack = new StackPane();
+        titleStack.setAlignment(Pos.CENTER);
+        titleStack.setPadding(new Insets(20)); // Equal padding on all sides
+        titleStack.setStyle("-fx-background-color: rgba(128, 0, 128, 0.6); -fx-background-radius: 10");
+        titleStack.getChildren().add(titleLabel);
+    
+        // Prevent the titleStack from stretching horizontally
+        titleStack.setMaxWidth(Region.USE_PREF_SIZE);
+        titleStack.setPrefWidth(Region.USE_COMPUTED_SIZE);
+    
+        // Wrap titleStack in an HBox to center it and prevent stretching
+        HBox titleContainer = new HBox(titleStack);
+        titleContainer.setAlignment(Pos.CENTER);
+    
+        // Add play button
+        Button playButton = new Button("PLAY");
+        playButton.setFont(Font.font("Arial Black", 35));
+        playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10; -fx-padding: 10 40 10 40;"); // Opacity set to 0.6
+        playButton.setOnMouseEntered(event -> playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); -fx-text-fill: black; -fx-background-radius: 10;")); // Slightly darker green with same opacity
+        playButton.setOnMouseExited(event -> playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10;"));
+        playButton.setOnAction(event -> {
+            System.out.println("Play button clicked!");
+            // Change to the scene created by showSelectGraph
+            Stage stage = (Stage) playButton.getScene().getWindow();
+            stage.setScene(showSelectGraph());
+        });
+    
+        // Center layout for title and button
+        VBox centerLayout = new VBox(30, titleContainer, playButton); // Adjust spacing between title and button
+        centerLayout.setAlignment(Pos.CENTER);
+    
+        // Add components to root
+        root.getChildren().addAll(backgroundPane, centerLayout);
+    
+        return new Scene(root, 1024, 768);
+    }
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);
