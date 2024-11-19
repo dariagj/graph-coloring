@@ -1,53 +1,75 @@
+// import java.awt.Color;
 import javafx.scene.paint.Color;
+import javafx.scene.text.Font;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.GridPane;
-import javafx.scene.layout.HBox;
 import javafx.scene.shape.Rectangle;
 import javafx.scene.control.Label;
 import javafx.geometry.Insets;
 import java.util.Arrays;
 
+
 public class ColorPalette extends VBox {
-    private static final Color[]BASE_COLORS = {
+    private static final Color[] BASE_COLORS = {
         Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,
         Color.RED, Color.INDIANRED, Color.CRIMSON, Color.FIREBRICK, Color.DARKRED,
         Color.ORANGE, Color.DARKORANGE, Color.CORAL, Color.TOMATO, Color.SALMON,
-        Color.MOCCASIN,Color.YELLOW, Color.GOLD, Color.DARKGOLDENROD, Color.GOLDENROD, 
-        Color.LIME,Color.SPRINGGREEN, Color.SEAGREEN, Color.FORESTGREEN, Color.DARKSEAGREEN, 
-        Color.PALETURQUOISE, Color.AQUA, Color.AQUAMARINE, Color.MEDIUMAQUAMARINE, Color.DARKTURQUOISE, 
+        Color.BURLYWOOD, Color.TAN, Color.SANDYBROWN, Color.PERU, Color.SIENNA,
+        Color.MOCCASIN,Color.YELLOW, Color.GOLD, Color.GOLDENROD, Color.DARKGOLDENROD,
+        Color.LIME, Color.SPRINGGREEN, Color.DARKSEAGREEN, Color.SEAGREEN, Color.FORESTGREEN, 
+        Color.PALETURQUOISE, Color.AQUAMARINE, Color.AQUA, Color.MEDIUMAQUAMARINE, Color.DARKTURQUOISE, 
         Color.DEEPSKYBLUE, Color.DODGERBLUE, Color.ROYALBLUE, Color.BLUE,Color.NAVY, 
         Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,
-        Color.BURLYWOOD, Color.TAN, Color.PERU, Color.SANDYBROWN, Color.SIENNA, 
         Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
     };
-    
+
     private Color selectedColor;
     private Rectangle[] colorRectangles;
     private final int NUM_COLORS = 50; 
+    private boolean isDarkMode = false;
     
     public ColorPalette() {
         this.selectedColor = Color.WHITE;
         setupPalette();
     }
-    
+
     private void setupPalette() {
+        Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12);
+
         // Create title label
-        Label titleLabel = new Label("Color Palette");
-        titleLabel.setStyle("-fx-font-weight: bold; -fx-font-size: 14px;");
+        Label titleLabel = new Label("COLORS");
+        titleLabel.setStyle("-fx-text-stroke: #FFFFFF; -fx-text-stroke-weight: 2; -fx-alignment: center");
+        titleLabel.setLayoutX(90);
+        titleLabel.setLayoutY(157);
+        titleLabel.setMaxSize(280, 65);
+        
+        // Create color picker button
+        VBox buttonContainer = new VBox(5);
+        buttonContainer.setPadding(new Insets(5));
+        
+        Label pickColorLabel = new Label("PICK COLOR");
+        pickColorLabel.setStyle("-fx-padding: 10; -fx-background-color: #E8E8E8; -fx-background-radius: 5; -fx-alignment: center");
+        pickColorLabel.setMaxSize(250, 35);
+        pickColorLabel.setLayoutY(244);
         
         // Create color squares container
-        GridPane colorContainer = new GridPane();  // 5 pixels spacing
-        colorContainer.setHgap(3);
-        colorContainer.setVgap(3);
-        colorContainer.setPadding(new Insets(5));
-        
+        GridPane colorContainer = new GridPane();
+        colorContainer.setStyle("-fx-background-color: #E8E8E8; -fx-padding: 18 17 32 13; -fx-background-radius: 5;");
+        colorContainer.setHgap(10);
+        colorContainer.setVgap(16);
+        colorContainer.setLayoutX(104);
+        colorContainer.setLayoutY(301);
+        colorContainer.setMaxSize(250, 486);
+                    
         // Get available colors and create rectangles
         Color[] availableColors = getAvailableColors();
         colorRectangles = new Rectangle[availableColors.length];
         
         for (int i = 0; i < availableColors.length; i++) {
-            Rectangle rect = new Rectangle(30, 30, availableColors[i]);
-            rect.setStroke(Color.BLACK);
+            Rectangle rect = new Rectangle(35, 30, availableColors[i]);
+            rect.setArcHeight(5);
+            rect.setArcWidth(5);
+            rect.setStroke(Color.GRAY);
             rect.setStrokeWidth(1);
             
             // Add click handler
@@ -55,12 +77,21 @@ public class ColorPalette extends VBox {
             rect.setOnMouseClicked(e -> selectColor(availableColors[colorIndex]));
             
             colorRectangles[i] = rect;
-            colorContainer.add(rect, i%5, i/5);
+            colorContainer.add(rect, i % 5, i / 5);
         }
         
+        buttonContainer.getChildren().addAll(pickColorLabel, colorContainer);
+        
         // Add everything to the palette
-        this.getChildren().addAll(titleLabel, colorContainer);
-        this.setStyle("-fx-background-color: white; -fx-padding: 10; -fx-border-color: gray; -fx-border-width: 1;");
+        this.getChildren().addAll(titleLabel, buttonContainer);
+        this.setStyle("-fx-background-color: #07A0AB; -fx-padding: 10; -fx-background-radius: 20;");
+        this.setMaxSize(280, 700);
+        this.setLayoutX(90); 
+        this.setLayoutY(140);
+        
+        String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
+        // Add the selected stylesheet
+        this.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
     }
     
     private void selectColor(Color color) {
@@ -93,4 +124,3 @@ public class ColorPalette extends VBox {
         return !Arrays.asList(adjacentColors).contains(selectedColor);
     }
 }
-

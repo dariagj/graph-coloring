@@ -5,14 +5,12 @@
 
 .button-box {
     -fx-padding: 20;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 18px;
 }
 
 .main-button {
     -fx-background-color: #333333;
     -fx-text-fill: #FFFFFF;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 18px;
     -fx-padding: 10px 20px;
     -fx-border-color: transparent;
@@ -27,7 +25,6 @@
 .graph-select-button {
     -fx-background-color: #333333;
     -fx-text-fill: #FFFFFF;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 18px;
     -fx-padding: 10px;
     -fx-border-color: transparent;
@@ -52,13 +49,11 @@
 
 .label {
     -fx-text-fill: #FFFFFF;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 13px;
 }
 
 .selection-label {
     -fx-text-fill: #FFFFFF;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 16px;
 }
 
@@ -91,7 +86,6 @@
 
 .node-text {
     -fx-fill: #FFFFFF;
-    -fx-font-family: 'Times New Roman';
     -fx-font-size: 12px;
 }
 
@@ -106,4 +100,8 @@
     -fx-border-color: #ef5350;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 12px;
+}
+
+* {
+    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
 }
