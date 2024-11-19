@@ -1,2 +1,4 @@
 bin/*
 src/*.class
+!bin/*.css
+!bin/images

@@ -1,0 +1,107 @@
+.root {
+    -fx-background-color: #1E1E1E;
+    -fx-text-fill: #FFFFFF;
+}
+
+.button-box {
+    -fx-padding: 20;
+    -fx-font-size: 18px;
+}
+
+.main-button {
+    -fx-background-color: #333333;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-padding: 10px 20px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.main-button:hover {
+    -fx-background-color: #444444;
+}
+
+.graph-select-button {
+    -fx-background-color: #333333;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-padding: 10px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.graph-select-button:hover {
+    -fx-background-color: #444444;
+}
+
+.mode-toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-padding: 5px 10px;
+}
+
+.mode-toggle-button:hover {
+    -fx-background-color: #444444;
+}
+
+.label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 13px;
+}
+
+.selection-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 16px;
+}
+
+.text-field {
+    -fx-background-color: #2D2D2D;
+    -fx-text-fill: #FFFFFF;
+    -fx-padding: 5px;
+    -fx-border-color: #555555;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.text-field:focused {
+    -fx-border-color: #FFFFFF;
+}
+
+.graph-node {
+    -fx-fill: #2D2D2D;
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 2;
+}
+
+.graph-node:hover {
+    -fx-stroke: #FF5555;
+}
+
+.node-selected {
+    -fx-stroke: #00FFFF;
+}
+
+.node-text {
+    -fx-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
+.graph-edge {
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 1.5;
+}
+
+.warning-label {
+    -fx-background-color: #4e0000;
+    -fx-padding: 5px;
+    -fx-border-color: #ef5350;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
+* {
+    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
+}
