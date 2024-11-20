@@ -573,19 +573,22 @@ public class App extends Application {
                 System.err.println(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
+                
 
                 // System.out.println(  giveHint(node));
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
-               
-                 if (colorPalette.isValidMove(node.color, adjacentColors)) {
+                
+                if(colorPalette.getSelectedColor() == Color.WHITE) {
+                    showWarning("Choose a color.");
+                } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
-                        usedColors.add(selectedColor);
+                        if (!usedColors.contains(selectedColor))
+                            usedColors.add(selectedColor);                        
                     }       
-
                 } else if (showWarnings) {
                     showWarning("Invalid move! Adjacent nodes cannot share the same color.");
                 }
@@ -734,20 +737,23 @@ public class App extends Application {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
                 for(Color color : availableColors) 
                     colors += getColorName(color) + " or ";
-        
+                showHint("You can use " + colors.substring(0, colors.length() - 4) + ".");
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             } 
 
             int randomInt = (int) Math.random()*unavailableColors.size();
+            showHint("You shouldn't use " + getColorName(unavailableColors.get(randomInt)) + ".");
             return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
         } else if(!unavailableColors.isEmpty()){
             if(Math.round(Math.random()) == 0) return "You should use a new color";
             for(Color color : unavailableColors) {
                 colors += getColorName(color) + " or ";
             }
+            showHint("You can't use " + colors.substring(0, colors.length()-4) + ".");
             return "You can't use " + colors.substring(0, colors.length()-4); 
         } 
 
+        showHint("You should use a new color");
         return "You should use a new color";  
     }
 
@@ -767,6 +773,25 @@ public class App extends Application {
         }
         return "Unknown Color";
     }
+
+    private void showHint(String message) {
+        Label hint = new Label(message);
+        hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
+        hint.setLayoutX(225);
+        hint.setLayoutY(350);
+
+        graphPane.getChildren().add(hint);
+
+        new Thread(() -> {
+            try {
+                Thread.sleep(1200);
+                Platform.runLater(() -> graphPane.getChildren().remove(hint));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
     public static void main(String[] args) {      
         launch(args);
     }
