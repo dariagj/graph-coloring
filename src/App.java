@@ -720,14 +720,15 @@ public class App extends Application {
     }
 
     private String giveHint(Node selectedNode) {
-        List<Color> availableColors = usedColors;
+        List<Color> availableColors = new ArrayList<>(usedColors); // proper copy, not same reference
         List<Color> unavailableColors = new ArrayList<Color>();    
 
         for(Node neighbour : selectedNode.adjacents) {
             if(neighbour.color == Color.WHITE) continue; 
-            if(availableColors.contains(neighbour.color)) availableColors.remove(neighbour.color);
             if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
         }
+        availableColors.removeIf(unavailableColors::contains); // remove color only if it's in the unavailable list
+
         String colors = "";
         if(!availableColors.isEmpty()) {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
