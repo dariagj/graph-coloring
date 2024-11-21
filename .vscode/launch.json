@@ -11,7 +11,6 @@
             "mainClass": "RandomGraphGenerator",
             "projectName": "graph-coloring-1_34efc254",
             "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml"
-      
         },
         {
             "type": "java",

@@ -137,8 +137,7 @@ public class App extends Application {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
         modeToggleButton.setOnAction(e -> {
-            toggleMode();
-            
+            toggleMode();            
         });
 
         // Create the main scene components
@@ -216,9 +215,11 @@ public class App extends Application {
                             mainVBox.getChildren().remove(graphPane);
                         }
                         //WIP 
-                        displayGraph(graph);
-            
                         mainVBox.getChildren().add(graphPane);
+                        colorPalette = new ColorPalette();
+                        colorPalette.setAlignment(Pos.TOP_RIGHT);
+                        mainVBox.getChildren().add(colorPalette);
+                        displayGraph(graph);
 
                         graphSelectionVisible = false; // Hide graph selection after selection
                         updateGraphSelectionVisibility();
@@ -227,7 +228,7 @@ public class App extends Application {
                     gridPane.add(graphButton, i % 5, i / 5);
                 }
             }
-            mainVBox.getChildren().add(gridPane);
+            mainVBox.getChildren().add(gridPane);            
         } else {
             mainVBox.getChildren().remove(gridPane);
         }
@@ -544,7 +545,7 @@ public class App extends Application {
 
         Node node = nodeMap.computeIfAbsent(id, Node::new);
         node.pane = nodePane;
-        enableDragAndColoring(circle, node);
+        giDragAndColoring(circle, node);
 
         return node;
     }
@@ -672,6 +673,7 @@ public class App extends Application {
         menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, backButton, modeToggleButton);
         root.setTop(menuPane);
         root.setLeft(colorPalette);
+        root.setPrefSize(1000, 700);
 
         // mainScene = new Scene(mainVBox, 500, 700);
         // applyCurrentMode(mainScene);
