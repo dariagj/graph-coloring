@@ -46,7 +46,8 @@ public class App extends Application {
 
     private Scene menuScene;
     private VBox menuVBox;
-    private BorderPane gameWindow;
+    private StackPane centerPane;
+    private int currentNodeNumber = 1;
     enum Mode {
         NORMAL_MODE,
         RANDOM_ORDER,
@@ -278,7 +279,7 @@ public class App extends Application {
     }
 
     private Scene gameScene(Graph graph) {
-        gameWindow = new BorderPane();
+        BorderPane gameWindow = new BorderPane();
 
         colorPalette = new ColorPalette();
         colorPalette.setAlignment(Pos.TOP_RIGHT);
@@ -307,7 +308,10 @@ public class App extends Application {
         boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
         Pane graphPane = createGraphPane(graph, enableComputerOrder, 600, 400);
         // gameWindow.getChildren().add(graphPane);
-        gameWindow.setCenter(graphPane);
+        centerPane = new StackPane();
+        centerPane.getChildren().add(graphPane);
+
+        gameWindow.setCenter(centerPane);
         gameWindow.setPrefSize(700, 1000);
 
         return new Scene(gameWindow);
@@ -324,7 +328,6 @@ public class App extends Application {
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();
 
-        System.out.println("test");
         for (ColEdge edge : graph.getEdges()) {
             Node sourceNode = createNode(edge.v);
             Node targetNode = createNode(edge.u);
@@ -368,7 +371,6 @@ public class App extends Application {
                 i++;
             }
             graphPane.getChildren().add(paneNode);
-            System.out.println("test");
         }
 
         for (Edge edge : edges) {
@@ -583,11 +585,16 @@ public class App extends Application {
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
                     showWarning("Choose a color.");
-                } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
+                } 
+                else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
+                    showWarning("You need to color node " + currentNodeNumber);
+                }
+                else if (colorPalette.isValidMove(node.color, adjacentColors)) {
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
+                        currentNodeNumber++;
                         if (!usedColors.contains(selectedColor))
                             usedColors.add(selectedColor);                        
                     }       
@@ -613,6 +620,9 @@ public class App extends Application {
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
+    private boolean orderMatters() {
+        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
+    }
 
     private void updateEdges() {
         for (Edge edge : edges) {
@@ -637,8 +647,6 @@ public class App extends Application {
         modeToggleButton.setOnAction(e -> {
             toggleMode();            
         });
-
-        colorPalette = new ColorPalette();
 
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
@@ -673,7 +681,6 @@ public class App extends Application {
 
         menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, backButton, modeToggleButton);
         root.setTop(menuPane);
-        root.setLeft(colorPalette);
         root.setPrefSize(1000, 700);
 
         // mainScene = new Scene(mainVBox, 500, 700);
@@ -710,15 +717,13 @@ public class App extends Application {
     private void showWarning(String message) {
         Label warning = new Label(message);
         warning.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #ef5350; -fx-font-size: 24");
-        warning.setLayoutX(225);
-        warning.setLayoutY(350);
-
-        gameWindow.getChildren().add(warning);
+       
+        centerPane.getChildren().add(warning);
 
         new Thread(() -> {
             try {
                 Thread.sleep(3000);
-                Platform.runLater(() -> gameWindow.getChildren().remove(warning));
+                Platform.runLater(() -> centerPane.getChildren().remove(warning));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
@@ -783,12 +788,12 @@ public class App extends Application {
         hint.setLayoutX(225);
         hint.setLayoutY(350);
 
-        gameWindow.getChildren().add(hint);
+        centerPane.getChildren().add(hint);
 
         new Thread(() -> {
             try {
                 Thread.sleep(1200);
-                Platform.runLater(() -> gameWindow.getChildren().remove(hint));
+                Platform.runLater(() -> centerPane.getChildren().remove(hint));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
