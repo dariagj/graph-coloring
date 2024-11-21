@@ -46,6 +46,9 @@ public class App extends Application {
     private boolean showWarnings = true; // Set to false if you don't want warning messages
     private List<Color> usedColors; 
 
+    private Scene menuScene;
+    private VBox menuVBox;
+    private int x = 0;
 
     @Override
     public void start(Stage stage) {
@@ -64,6 +67,7 @@ public class App extends Application {
         stage.setTitle("Random Graph Visualization");
         stage.show();
     }
+
     private Scene createKingdomsScene() {
         // Root layout
         StackPane root = new StackPane();
@@ -83,7 +87,7 @@ public class App extends Application {
     
         // Add title
         Label titleLabel = new Label("KINGDOMS\nOF\nCHROMATICA");
-        titleLabel.setFont(Font.font("Arial Black", 60));
+        titleLabel.setFont(Font.font("Luckiest Guy", 60));
         titleLabel.setStyle(
                 "-fx-text-fill: black; " +
                 "-fx-effect: dropshadow(gaussian, white, 3, 1, 0, 0);"); // White outline with black text
@@ -108,15 +112,14 @@ public class App extends Application {
     
         // Add play button
         Button playButton = new Button("PLAY");
-        playButton.setFont(Font.font("Arial Black", 35));
+        playButton.setFont(Font.font("Luckiest Guy", 35));
         playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10; -fx-padding: 10 40 10 40;"); // Opacity set to 0.6
         playButton.setOnMouseEntered(event -> playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); -fx-text-fill: black; -fx-background-radius: 10;")); // Slightly darker green with same opacity
         playButton.setOnMouseExited(event -> playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10;"));
         playButton.setOnAction(event -> {
             System.out.println("Play button clicked!");
-            // Change to the scene created by showSelectGraph
-            Stage stage = (Stage) playButton.getScene().getWindow();
-            stage.setScene(showSelectGraph());
+            // Change to the scene for the menus
+            primaryStage.setScene(gameModes());
         });
     
         // Center layout for title and button
@@ -128,6 +131,39 @@ public class App extends Application {
     
         return new Scene(root, 1024, 768);
     }
+
+    public Scene gameModes() {
+        // Create the dark/light mode button
+        modeToggleButton = new Button("Dark Mode");
+        modeToggleButton.setOnAction(e -> {
+            toggleMode();            
+        });
+
+        Button buttonNormal = new Button("Normal mode");
+        Button buttonUndo = new Button("Undo");
+        Button buttonTimer = new Button("Timer");
+        buttonNormal.setOnAction(e ->  { 
+            x = 1; 
+            primaryStage.setScene(showSelectGraph());
+        });
+        buttonUndo.setOnAction(e -> { 
+            x = 2; 
+            primaryStage.setScene(showSelectGraph());
+        });
+        buttonTimer.setOnAction(e -> { 
+            x = 3; 
+            primaryStage.setScene(showSelectGraph());
+        });
+
+        menuVBox = new VBox(10, buttonTimer, buttonNormal, buttonUndo, modeToggleButton);
+        menuVBox.setAlignment(Pos.CENTER);
+        menuVBox.setPadding(new Insets(20));
+
+        menuScene = new Scene(menuVBox, 1000, 700);
+        applyCurrentMode(menuScene);
+        return menuScene;
+    }
+
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);
@@ -186,8 +222,7 @@ public class App extends Application {
 
         mainScene = new Scene(mainVBox, 1000, 700);
         applyCurrentMode(mainScene);
-
-        // applyCurrentMode(gridPane);
+        applyCurrentMode(gridPane);
 
         return mainScene;
     }
@@ -545,7 +580,7 @@ public class App extends Application {
 
         Node node = nodeMap.computeIfAbsent(id, Node::new);
         node.pane = nodePane;
-        giDragAndColoring(circle, node);
+        enableDragAndColoring(circle, node);
 
         return node;
     }
@@ -747,7 +782,10 @@ public class App extends Application {
             showHint("You shouldn't use " + getColorName(unavailableColors.get(randomInt)) + ".");
             return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
         } else if(!unavailableColors.isEmpty()){
-            if(Math.round(Math.random()) == 0) return "You should use a new color";
+            if(Math.round(Math.random()) == 0) {
+                showHint("You should use a new color");
+                return "You should use a new color";
+            }
             for(Color color : unavailableColors) {
                 colors += getColorName(color) + " or ";
             }
