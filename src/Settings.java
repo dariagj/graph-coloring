@@ -1,4 +1,5 @@
 import javafx.application.Application;
+import java.net.URL;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -9,15 +10,20 @@ import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
 
+
 public class Settings extends Application {
 
     private boolean isDarkMode = false; // Flag to track the theme mode
+    private MediaPlayer mediaPlayer;
+    private boolean isMusicPlaying = false;
 
     @Override
     public void start(Stage primaryStage) {
@@ -41,6 +47,22 @@ public class Settings extends Application {
         primaryStage.setScene(scene);
         primaryStage.setTitle("Group 16");
         primaryStage.show();
+
+        //For debugging it couldn't find the mp3 file in recources file only when I moved it to the src file
+    //     URL resourceUrl = getClass().getResource("/background.music.mp3");
+    // if (resourceUrl == null) {
+    //     System.out.println("Resource not found: /background.music.mp3");
+    // } else {
+    //     System.out.println("Resource found: " + resourceUrl.toExternalForm());
+    // }
+
+        // Initialize MediaPlayer
+        String musicFile = "background.music.mp3"; // Simplified path since it's in the bin
+        Media media = new Media(getClass().getResource(musicFile).toExternalForm());
+        mediaPlayer = new MediaPlayer(media);
+        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); // Loop the music
+
+
     }
 
     // Method to display the settings popup
@@ -181,13 +203,35 @@ public class Settings extends Application {
 
     // Create toggle switches
     private HBox createToggle(String labelText) {
-        Label label = new Label(labelText);
-        label.setFont(Font.font("Arial Black", 22));
-        label.setTextFill(Color.BLACK);
+    Label label = new Label(labelText);
+    label.setFont(Font.font("Arial Black", 22));
+    label.setTextFill(Color.BLACK);
 
-        ToggleButton toggleButton = new ToggleButton("ON");
-        toggleButton.setFont(Font.font("Arial Black", 22));
-        toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white; -fx-border-radius: 15; -fx-background-radius: 15;");
+    ToggleButton toggleButton = new ToggleButton("ON");
+    toggleButton.setFont(Font.font("Arial Black", 22));
+    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white; -fx-border-radius: 15; -fx-background-radius: 15;");
+
+    // Check if the toggle is for music control
+    if (labelText.equalsIgnoreCase("MUSIC")) {
+        toggleButton.setOnAction(e -> {
+            if (toggleButton.isSelected()) {
+                toggleButton.setText("OFF");
+                toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                if (mediaPlayer != null) {
+                    mediaPlayer.play();
+                    isMusicPlaying = true;
+                }
+            } else {
+                toggleButton.setText("ON");
+                toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                if (mediaPlayer != null) {
+                    mediaPlayer.pause();
+                    isMusicPlaying = false;
+                }
+            }
+        });
+    } else {
+        // Existing toggle button behavior for other settings
         toggleButton.setOnAction(e -> {
             if (toggleButton.isSelected()) {
                 toggleButton.setText("OFF");
@@ -197,13 +241,28 @@ public class Settings extends Application {
                 toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
             }
         });
-
-        HBox toggleBox = new HBox(10, label, toggleButton);
-        toggleBox.setAlignment(Pos.CENTER);
-        return toggleBox;
     }
+
+    HBox toggleBox = new HBox(10, label, toggleButton);
+    toggleBox.setAlignment(Pos.CENTER);
+    return toggleBox;
+    }
+
+    @Override
+    public void stop() {
+        if (mediaPlayer != null) {
+            mediaPlayer.stop();
+        }
+    }
+
 
     public static void main(String[] args) {
         launch(args);
     }
 }
+
+
+
+// Okay so innitially it only ran with the command: java --module-path "C:\Users\nisri\Downloads\graph-coloring-1\lib\javafx-sdk-17.0.13-win\lib" --add-modules javafx.controls,javafx.media -cp bin Settings
+// But I changed the launch.json adding javafx.media and cwd to direct it to bin for the music. It now works with the button as well.
+// For launch.json:  "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media", "cwd": "${workspaceFolder}/bin"

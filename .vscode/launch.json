@@ -10,7 +10,8 @@
             "request": "launch",
             "mainClass": "Settings",
             "projectName": "graph-coloring-1_77973de5",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml"
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media",
+            "cwd": "${workspaceFolder}/bin"
         },
         {
             "type": "java",
