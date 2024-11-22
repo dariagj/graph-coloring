@@ -132,7 +132,7 @@ public class App extends Application {
         return new Scene(root, 1024, 768);
     }
 
-    public Scene gameModes() {
+    public Scene gameModes() { 
         // Toggle switch for light/dark mode
         Label sunIcon = new Label("☀️");
         Label moonIcon = new Label("🌙");
@@ -145,12 +145,15 @@ public class App extends Application {
         toggleContainer.setPadding(new Insets(10));
         toggleSwitch.setOnMouseClicked(e -> toggleMode());
         applyToggleStyle(toggleSwitch);
-    
+        
         // Title
         Label titleLabel = new Label("PICK GAME MODE");
         titleLabel.getStyleClass().add("title");
-        titleLabel.setAlignment(Pos.CENTER);
-    
+        
+        // Center the title within the layout
+        VBox titleBox = new VBox(titleLabel);
+        titleBox.setAlignment(Pos.CENTER);
+        
         // Buttons with specific colors and styles
         Button buttonNormal = new Button("TO THE BITTER END");
         buttonNormal.getStyleClass().addAll("game-button", "purple");
@@ -189,7 +192,6 @@ public class App extends Application {
         gridPane.setAlignment(Pos.CENTER);
         gridPane.setHgap(40);
         gridPane.setVgap(40);
-    
         gridPane.add(buttonNormal, 0, 0);
         gridPane.add(buttonUndo, 1, 0);
         gridPane.add(buttonRandomOrder, 0, 1);
@@ -198,7 +200,7 @@ public class App extends Application {
         // Combine all elements
         BorderPane root = new BorderPane();
         root.setTop(toggleContainer);
-        root.setCenter(new VBox(30, titleLabel, gridPane));
+        root.setCenter(new VBox(30, titleBox, gridPane));
         BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
     
         menuScene = new Scene(root, 1000, 700);
@@ -208,7 +210,7 @@ public class App extends Application {
     
         return menuScene;
     }
-
+    
     private void applyToggleStyle(Region toggleSwitch) {
         // Default appearance of the switch
         toggleSwitch.setStyle(
@@ -219,38 +221,11 @@ public class App extends Application {
     
         // Add mouse click behavior to toggle the appearance
         toggleSwitch.setOnMouseClicked(e -> {
-            if (isDarkMode) {
-                toggleSwitch.setStyle(
-                    "-fx-background-color: #555;" +    // Dark gray for dark mode
-                    "-fx-background-radius: 15;" +
-                    "-fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.3), 4, 0.5, 0, 0);"
-                );
-            } else {
-                toggleSwitch.setStyle(
-                    "-fx-background-color: #ddd;" +    // Light gray for light mode
-                    "-fx-background-radius: 15;" +
-                    "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);"
-                );
-            }
+            toggleMode(); // Trigger mode change on click
         });
     }
     
-    
-    private void toggleMode() {
-        isDarkMode = !isDarkMode;
-        applyCurrentMode(menuScene);
-    }
-    
-    private void applyCurrentMode(Scene scene) {
-        if (isDarkMode) {
-            scene.getRoot().getStyleClass().remove("light");
-            scene.getRoot().getStyleClass().add("dark");
-        } else {
-            scene.getRoot().getStyleClass().remove("dark");
-            scene.getRoot().getStyleClass().add("light");
-        }
-    }
-
+   
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);

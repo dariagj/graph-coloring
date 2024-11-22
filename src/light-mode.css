@@ -149,6 +149,35 @@
     -fx-text-alignment: center;
 }
 
+/* Toggle Switch Styling */
+.mode-toggle {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.mode-toggle > .region {
+    -fx-background-radius: 15px;
+    -fx-background-color: #ddd;
+}
+
+.root.dark .mode-toggle > .region {
+    -fx-background-color: #555;
+}
+
+/* Switch Styling */
+.region {
+    -fx-background-color: #ddd;
+    -fx-background-radius: 15px;
+    -fx-effect: dropshadow(one-pass-box, black, 2, 0, 0, 0);
+    -fx-cursor: pointer;
+    -fx-pref-width: 50px;
+    -fx-pref-height: 25px;
+}
+
+.region:active {
+    -fx-background-color: #aaa;
+}
+
 .dark .title {
     -fx-text-fill: white;
 }
