@@ -139,6 +139,10 @@ public class App extends Application {
         Region toggleSwitch = new Region();
         toggleSwitch.setPrefSize(50, 25);
         toggleSwitch.setStyle("-fx-background-radius: 15px;");
+        Region handle = new Region();
+        handle.setPrefSize(18, 18);
+        handle.setStyle("-fx-background-radius: 50%; -fx-background-color: white;");
+        handle.setTranslateX(2);
         HBox toggleContainer = new HBox(moonIcon, toggleSwitch, sunIcon);
         toggleContainer.setSpacing(10);
         toggleContainer.setAlignment(Pos.TOP_RIGHT);
@@ -226,9 +230,16 @@ public class App extends Application {
         });
     }
     private void toggleModes() {
+        Region handle = new Region();
         isDarkMode = !isDarkMode;
-        applyCurrentMode(menuScene);
+    if (isDarkMode) {
+        handle.setTranslateX(20); // Move handle to the right for dark mode
+    } else {
+        handle.setTranslateX(2);  // Move handle to the left for light mode
     }
+    applyCurrentMode(menuScene);
+}
+    
     
     private void applyCurrentModes(Scene scene) {
         Region toggleSwitch = new Region();
