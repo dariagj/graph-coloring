@@ -33,7 +33,7 @@ public class App extends Application {
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private Label selectionLabel;
     private VBox mainVBox;
@@ -133,36 +133,97 @@ public class App extends Application {
     }
 
     public Scene gameModes() {
-        // Create the dark/light mode button
-        modeToggleButton = new Button("Dark Mode");
-        modeToggleButton.setOnAction(e -> {
-            toggleMode();            
-        });
-
-        Button buttonNormal = new Button("To the bitter end");
-        Button buttonRandomOrder = new Button("Random order");
-        Button buttonUndo = new Button("I changed my mind");
-        buttonNormal.setOnAction(e ->  { 
+        // Toggle switch for light/dark mode
+        Label sunIcon = new Label("☀️");
+        Label moonIcon = new Label("🌙");
+        Region toggleSwitch = new Region();
+        toggleSwitch.setPrefSize(50, 25);
+        toggleSwitch.setStyle("-fx-background-radius: 15px;");
+        HBox toggleContainer = new HBox(moonIcon, toggleSwitch, sunIcon);
+        toggleContainer.setSpacing(10);
+        toggleContainer.setAlignment(Pos.TOP_RIGHT);
+        toggleContainer.setPadding(new Insets(10));
+        toggleSwitch.setOnMouseClicked(e -> toggleMode());
+        // applyToggleStyle(toggleSwitch);
+    
+        // Title
+        Label titleLabel = new Label("PICK GAME MODE");
+        titleLabel.getStyleClass().add("title");
+    
+        // Buttons with specific colors and styles
+        Button buttonNormal = new Button("TO THE BITTER END");
+        buttonNormal.getStyleClass().addAll("game-button", "purple");
+    
+        Button buttonUndo = new Button("I CHANGED MY MIND");
+        buttonUndo.getStyleClass().addAll("game-button", "green");
+    
+        Button buttonRandomOrder = new Button("RANDOM ORDER");
+        buttonRandomOrder.getStyleClass().addAll("game-button", "brown");
+    
+        Button buttonRandomMode = new Button("RANDOM MODE");
+        buttonRandomMode.getStyleClass().addAll("game-button", "blue");
+    
+        // Set button actions
+        buttonNormal.setOnAction(e -> {
             currentMode = Mode.NORMAL_MODE;
             primaryStage.setScene(showSelectGraph());
         });
-        buttonRandomOrder.setOnAction(e -> { 
+    
+        buttonUndo.setOnAction(e -> {
+            currentMode = Mode.RANDOM_ORDER_UNDO;
+            primaryStage.setScene(showSelectGraph());
+        });
+    
+        buttonRandomOrder.setOnAction(e -> {
             currentMode = Mode.RANDOM_ORDER;
             primaryStage.setScene(showSelectGraph());
         });
-        buttonUndo.setOnAction(e -> { 
-            currentMode = Mode.RANDOM_ORDER_UNDO; 
-            primaryStage.setScene(showSelectGraph());
-        });
-
-        menuVBox = new VBox(10, buttonRandomOrder, buttonUndo, buttonNormal, modeToggleButton);
-        menuVBox.setAlignment(Pos.CENTER);
-        menuVBox.setPadding(new Insets(20));
-
-        menuScene = new Scene(menuVBox, 1000, 700);
+    
+        // buttonRandomMode.setOnAction(e -> {
+        //     currentMode = Mode.RANDOM_MODE;
+        //     primaryStage.setScene(showSelectGraph());
+        // });
+    
+        // Buttons arranged in a grid
+        GridPane gridPane = new GridPane();
+        gridPane.setAlignment(Pos.CENTER);
+        gridPane.setHgap(40);
+        gridPane.setVgap(40);
+    
+        gridPane.add(buttonNormal, 0, 0);
+        gridPane.add(buttonUndo, 1, 0);
+        gridPane.add(buttonRandomOrder, 0, 1);
+        gridPane.add(buttonRandomMode, 1, 1);
+    
+        // Combine all elements
+        BorderPane root = new BorderPane();
+        root.setTop(toggleContainer);
+        root.setCenter(new VBox(30, titleLabel, gridPane));
+        BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
+    
+        menuScene = new Scene(root, 1000, 700);
+        menuScene.getStylesheets().add(getClass().getResource("light-mode.css").toExternalForm());
+    
         applyCurrentMode(menuScene);
+    
         return menuScene;
     }
+    
+    private void toggleMode() {
+        isDarkMode = !isDarkMode;
+        applyCurrentMode(menuScene);
+    }
+    
+    private void applyCurrentMode(Scene scene) {
+        if (isDarkMode) {
+            scene.getRoot().getStyleClass().remove("light");
+            scene.getRoot().getStyleClass().add("dark");
+        } else {
+            scene.getRoot().getStyleClass().remove("dark");
+            scene.getRoot().getStyleClass().add("light");
+        }
+    }
+    
 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
@@ -620,7 +681,6 @@ public class App extends Application {
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
-
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
     }
@@ -723,7 +783,7 @@ public class App extends Application {
 
         new Thread(() -> {
             try {
-                Thread.sleep(2000);
+                Thread.sleep(3000);
                 Platform.runLater(() -> centerPane.getChildren().remove(warning));
             } catch (InterruptedException e) {
                 e.printStackTrace();
@@ -743,23 +803,26 @@ public class App extends Application {
 
         String colors = "";
         if(!availableColors.isEmpty()) {
-            if (Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
+            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
                 for(Color color : availableColors) 
                     colors += getColorName(color) + " or ";
+
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             } 
 
             int randomInt = (int) Math.random()*unavailableColors.size();
-            return "You shouldn't use " + getColorName(unavailableColors.get(randomInt));
-        } else if (!unavailableColors.isEmpty()){
-            if (Math.round(Math.random()) == 0)
+            return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
+        } else if(!unavailableColors.isEmpty()){
+            if(Math.round(Math.random()) == 0) {
                 return "You should use a new color";
-
-            for (Color color : unavailableColors)
+            }
+            for(Color color : unavailableColors) {
                 colors += getColorName(color) + " or ";
+            }
             return "You can't use " + colors.substring(0, colors.length()-4); 
         } 
 
+        showHint("You should use a new color");
         return "You should use a new color";  
     }
 
@@ -780,23 +843,23 @@ public class App extends Application {
         return "Unknown Color";
     }
 
-    // private void showHint(String message) {
-    //     Label hint = new Label(message);
-    //     hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
-    //     hint.setLayoutX(225);
-    //     hint.setLayoutY(350);
+    private void showHint(String message) {
+        Label hint = new Label(message);
+        hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
+        hint.setLayoutX(225);
+        hint.setLayoutY(350);
 
-    //     centerPane.getChildren().add(hint);
+        centerPane.getChildren().add(hint);
 
-    //     new Thread(() -> {
-    //         try {
-    //             Thread.sleep(1200);
-    //             Platform.runLater(() -> centerPane.getChildren().remove(hint));
-    //         } catch (InterruptedException e) {
-    //             e.printStackTrace();
-    //         }
-    //     }).start();
-    // }
+        new Thread(() -> {
+            try {
+                Thread.sleep(1200);
+                Platform.runLater(() -> centerPane.getChildren().remove(hint));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
 
     private void toggleMode() {
         isDarkMode = !isDarkMode;
