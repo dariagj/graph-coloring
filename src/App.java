@@ -207,6 +207,33 @@ public class App extends Application {
     
         return menuScene;
     }
+
+    private void applyToggleStyle(Region toggleSwitch) {
+        // Default appearance of the switch
+        toggleSwitch.setStyle(
+            "-fx-background-color: #ddd;" +        // Light gray background
+            "-fx-background-radius: 15;" +        // Rounded corners
+            "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);"
+        );
+    
+        // Add mouse click behavior to toggle the appearance
+        toggleSwitch.setOnMouseClicked(e -> {
+            if (isDarkMode) {
+                toggleSwitch.setStyle(
+                    "-fx-background-color: #555;" +    // Dark gray for dark mode
+                    "-fx-background-radius: 15;" +
+                    "-fx-effect: dropshadow(gaussian, rgba(255, 255, 255, 0.3), 4, 0.5, 0, 0);"
+                );
+            } else {
+                toggleSwitch.setStyle(
+                    "-fx-background-color: #ddd;" +    // Light gray for light mode
+                    "-fx-background-radius: 15;" +
+                    "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);"
+                );
+            }
+        });
+    }
+    
     
     private void toggleMode() {
         isDarkMode = !isDarkMode;
