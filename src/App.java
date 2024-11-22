@@ -149,6 +149,7 @@ public class App extends Application {
         // Title
         Label titleLabel = new Label("PICK GAME MODE");
         titleLabel.getStyleClass().add("title");
+        titleLabel.setAlignment(Pos.CENTER);
     
         // Buttons with specific colors and styles
         Button buttonNormal = new Button("TO THE BITTER END");
