@@ -149,6 +149,7 @@ public class App extends Application {
         // Title
         Label titleLabel = new Label("PICK GAME MODE");
         titleLabel.getStyleClass().add("title");
+        titleLabel.setStyle("-fx-font-family: 'Impact'; -fx-font-size: 65px;");
         
         // Center the title within the layout
         VBox titleBox = new VBox(titleLabel);
@@ -221,15 +222,16 @@ public class App extends Application {
     
         // Add mouse click behavior to toggle the appearance
         toggleSwitch.setOnMouseClicked(e -> {
-            toggleMode(); // Trigger mode change on click
+            toggleModes(); // Trigger mode change on click
         });
     }
-    private void toggleMode() {
+    private void toggleModes() {
         isDarkMode = !isDarkMode;
         applyCurrentMode(menuScene);
     }
     
-    private void applyCurrentMode(Scene scene) {
+    private void applyCurrentModes(Scene scene) {
+        Region toggleSwitch = new Region();
         if (isDarkMode) {
             scene.getRoot().getStyleClass().remove("light");
             scene.getRoot().getStyleClass().add("dark");

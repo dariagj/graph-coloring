@@ -180,6 +180,7 @@
 
 .dark .title {
     -fx-text-fill: white;
+    -fx-font-size: 65px;
 }
 
 /* Button Styling */
