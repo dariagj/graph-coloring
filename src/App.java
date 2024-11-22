@@ -179,10 +179,10 @@ public class App extends Application {
             primaryStage.setScene(showSelectGraph());
         });
     
-        // buttonRandomMode.setOnAction(e -> {
-        //     currentMode = Mode.RANDOM_MODE;
-        //     primaryStage.setScene(showSelectGraph());
-        // });
+        buttonRandomMode.setOnAction(e -> {
+            // currentMode = Mode.RANDOM_MODE;
+            primaryStage.setScene(showSelectGraph());
+        });
     
         // Buttons arranged in a grid
         GridPane gridPane = new GridPane();
@@ -223,7 +223,6 @@ public class App extends Application {
             scene.getRoot().getStyleClass().add("light");
         }
     }
-    
 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();

@@ -126,6 +126,107 @@
     -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
 }
 
+
+/*Game Modes styling*/
+/* General Styling */
+.root {
+    -fx-font-family: 'Comic Sans MS', sans-serif;
+}
+
+.root.light {
+    -fx-background-color: #ffffff;
+}
+
+.root.dark {
+    -fx-background-color: #000000;
+}
+
+/* Title Styling */
+.title {
+    -fx-font-size: 60px;
+    -fx-text-fill: black;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+    -fx-text-alignment: center;
+}
+
+.dark .title {
+    -fx-text-fill: white;
+}
+
+/* Button Styling */
+.game-button {
+    -fx-pref-width: 250px;
+    -fx-pref-height: 100px;
+    -fx-font-size: 40px; /* Fat text slightly smaller than title */
+    -fx-background-radius: 20px;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+/* Specific Colors for Buttons */
+.game-button.purple {
+    -fx-background-color: #a34cff;
+}
+
+.game-button.green {
+    -fx-background-color: #1abc9c;
+}
+
+.game-button.brown {
+    -fx-background-color: #cc7000;
+}
+
+.game-button.blue {
+    -fx-background-color: #3498db;
+}
+
+.dark .game-button.purple {
+    -fx-background-color: #8e44ad;
+}
+
+.dark .game-button.green {
+    -fx-background-color: #27ae60;
+}
+
+.dark .game-button.brown {
+    -fx-background-color: #8b4513;
+}
+
+.dark .game-button.blue {
+    -fx-background-color: #2980b9;
+}
+
+/* Toggle Switch Styling */
+.mode-toggle {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.mode-toggle > .region {
+    -fx-background-radius: 15px;
+    -fx-background-color: #ddd;
+}
+
+.root.dark .mode-toggle > .region {
+    -fx-background-color: #555;
+}
+
+/* Switch Styling */
+.region {
+    -fx-background-color: #ddd;
+    -fx-background-radius: 15px;
+    -fx-effect: dropshadow(one-pass-box, black, 2, 0, 0, 0);
+    -fx-cursor: pointer;
+    -fx-pref-width: 50px;
+    -fx-pref-height: 25px;
+}
+
+.region:active {
+    -fx-background-color: #aaa;
+}
+
 /*
 
 /* Root Container 
