@@ -155,9 +155,9 @@
 
 /* Button Styling */
 .game-button {
-    -fx-pref-width: 250px;
-    -fx-pref-height: 100px;
-    -fx-font-size: 40px; /* Fat text slightly smaller than title */
+    -fx-pref-width: 3000px;
+    -fx-pref-height: 150px;
+    -fx-font-size: 30px;
     -fx-background-radius: 20px;
     -fx-border-width: 0;
     -fx-cursor: hand;
