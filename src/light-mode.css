@@ -155,7 +155,7 @@
 
 /* Button Styling */
 .game-button {
-    -fx-pref-width: 3000px;
+    -fx-pref-width: 300px;
     -fx-pref-height: 150px;
     -fx-font-size: 30px;
     -fx-background-radius: 20px;

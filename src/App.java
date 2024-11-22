@@ -144,7 +144,7 @@ public class App extends Application {
         toggleContainer.setAlignment(Pos.TOP_RIGHT);
         toggleContainer.setPadding(new Insets(10));
         toggleSwitch.setOnMouseClicked(e -> toggleMode());
-        // applyToggleStyle(toggleSwitch);
+        applyToggleStyle(toggleSwitch);
     
         // Title
         Label titleLabel = new Label("PICK GAME MODE");
@@ -180,7 +180,6 @@ public class App extends Application {
         });
     
         buttonRandomMode.setOnAction(e -> {
-            // currentMode = Mode.RANDOM_MODE;
             primaryStage.setScene(showSelectGraph());
         });
     
