@@ -224,8 +224,26 @@ public class App extends Application {
             toggleMode(); // Trigger mode change on click
         });
     }
+    private void toggleMode() {
+        isDarkMode = !isDarkMode;
+        applyCurrentMode(menuScene);
+    }
     
-   
+    private void applyCurrentMode(Scene scene) {
+        if (isDarkMode) {
+            scene.getRoot().getStyleClass().remove("light");
+            scene.getRoot().getStyleClass().add("dark");
+            // Change the toggle switch position to indicate dark mode
+            toggleSwitch.setStyle("-fx-background-color: #444;");
+        } else {
+            scene.getRoot().getStyleClass().remove("dark");
+            scene.getRoot().getStyleClass().add("light");
+            // Change the toggle switch position to indicate light mode
+            toggleSwitch.setStyle("-fx-background-color: #ddd;");
+        }
+    }
+    
+
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);
