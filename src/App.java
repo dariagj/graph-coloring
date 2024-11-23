@@ -106,7 +106,7 @@ public class App extends Application {
         URL imagePath = getClass().getResource("/images/Background_option_1.png");
         if (imagePath == null) {
             System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
-            return new Scene(new Label("Background image not found"), 1024, 768);
+            return new Scene(new Label("Background image not found"), 1440, 850);
         }
     
         backgroundPane.setStyle("-fx-background-image: url('" +
@@ -117,7 +117,6 @@ public class App extends Application {
         Label kingdomTitle = new Label("KINGDOMS\nOF\nCHROMATICA");
         kingdomTitle.setId("kingdom-title");
 
-    
         // Create a StackPane to hold the title label with padding and background
         StackPane kingdomTitleStack = new StackPane();
         kingdomTitleStack.setId("kingdom-title-stack");
@@ -145,13 +144,11 @@ public class App extends Application {
         // Center layout for title and button
         VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
         centerLayout.setAlignment(Pos.CENTER);
-
-
     
         // Add components to root
         root.getChildren().addAll(backgroundPane, centerLayout);
         
-        return createSceneWithStyles(root, 1024, 768);
+        return createSceneWithStyles(root, 1440, 850);
     }
 
     private void toggleDarkMode(Scene scene) {
@@ -246,7 +243,7 @@ public class App extends Application {
         root.setCenter(new VBox(30, titleBox, modesPane));
         BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
     
-        menuScene = createSceneWithStyles(root, 1024, 768);
+        menuScene = createSceneWithStyles(root, 1440, 850);
 
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, menuScene); // Trigger mode change on click
@@ -328,6 +325,7 @@ public class App extends Application {
         // Show the popup
         popupStage.show();
     }
+
     private HBox createToggle(String labelText) {
         Label toggleText = new Label(labelText);
         toggleText.getStyleClass().add("toggle-button-label");
@@ -367,19 +365,18 @@ public class App extends Application {
             });
         }
         HBox toggleBox = new HBox(10, toggleText, toggleButton);
-    toggleBox.setAlignment(Pos.CENTER);
-    return toggleBox;
+        toggleBox.setAlignment(Pos.CENTER);
+        return toggleBox;
     }
+
     private void moveToggleAndApply(Region handle, Scene scene) {
         toggleDarkMode(scene);
         if (isDarkMode) {
-            handle.setTranslateX(20); // Move handle to the right for dark mode
+            handle.setTranslateX(0); // Move handle to the left for dark mode
         } else {
-            handle.setTranslateX(2);  // Move handle to the left for light mode
+            handle.setTranslateX(5);  // Move handle to the right for light mode
         }
-    
-}
-    
+    }
 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
@@ -397,7 +394,6 @@ public class App extends Application {
         randomGraphButton.setPrefHeight(50);
         Button backButton = new Button("Back");
         backButton.setPrefHeight(50);
-        
         
         // Button actions
         chooseGraphButton.setOnAction(e -> {
@@ -433,8 +429,7 @@ public class App extends Application {
         backButton.setTranslateX(950);
                 
         // Initialize the grid for graph buttons
-
-        mainScene = createSceneWithStyles(root, 1024, 768);
+        mainScene = createSceneWithStyles(root, 1440, 850);
 
         modeToggleButton.setOnAction(e -> {
             toggleDarkMode(mainScene);            
@@ -457,10 +452,10 @@ public class App extends Application {
         settingsPane.getChildren().add(settingsIcon);
         return settingsPane;
     }
+
     private Scene fileSelectionScene() {
         GridPane filesGrid = new GridPane();
         filesGrid.setId("files-grid");
-
 
         List<String> graphFiles = getGraphFileNames(GRAPH_FOLDER_PATH);
         if (graphFiles.isEmpty()) {
@@ -484,7 +479,7 @@ public class App extends Application {
                 filesGrid.add(fileButton, i % 5, i / 5);
             }
         }          
-        return createSceneWithStyles(filesGrid, 1000, 700);
+        return createSceneWithStyles(filesGrid, 1440, 850);
     }
     
 
@@ -500,6 +495,7 @@ public class App extends Application {
                 }
             }
         }
+
         fileNames.sort(new Comparator<String>() {
             @Override
             public int compare(String str1, String str2) {
@@ -509,6 +505,7 @@ public class App extends Application {
                 return str1.length() >= str2.length() ? 1 : -1;
             }
         });
+
         return fileNames;
     }
 
@@ -527,8 +524,6 @@ public class App extends Application {
         gameWindow.getChildren().add(timerPane);
 
         // check if current scene requires computer order
-        
-
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new Button("UNDO");
             undoButton.setOnAction(e -> {
@@ -546,7 +541,7 @@ public class App extends Application {
         centerPane.getChildren().add(graphPane);
 
         gameWindow.setCenter(centerPane);
-        Scene gameScene = createSceneWithStyles(gameWindow, 1024, 768);
+        Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
 
         return gameScene;
     }
@@ -616,7 +611,6 @@ public class App extends Application {
         }
 
         return graphPane;
-
     }
 
     // Detect connected components in the graph
@@ -811,19 +805,15 @@ public class App extends Application {
                 showHint(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
-                
 
-                // System.out.println(  giveHint(node));
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
                     showWarning("Choose a color.");
-                } 
-                else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
+                } else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
                     showWarning("You need to color node " + currentNodeNumber);
-                }
-                else if (colorPalette.isValidMove(node.color, adjacentColors)) {
+                } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
@@ -854,6 +844,7 @@ public class App extends Application {
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
+
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
     }
@@ -924,11 +915,6 @@ public class App extends Application {
         return new Scene(root);
     }
     
-    private Scene title() {
-        BorderPane root = new BorderPane();
-        return new Scene(root);
-    }
-
     // Display an alert for errors or validation messages
     private void showAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -944,7 +930,6 @@ public class App extends Application {
         for(Node neighbourNode : node.adjacents)
             colors.add(neighbourNode.color);
                 
-        
         return colors.toArray(new Color[0]);
     }
 
@@ -995,7 +980,6 @@ public class App extends Application {
             return "You can't use " + colors.substring(0, colors.length()-4); 
         } 
 
-        showHint("You should use a new color");
         return "You should use a new color";  
     }
 
