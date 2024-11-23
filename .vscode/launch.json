@@ -6,6 +6,14 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Settings",
+            "request": "launch",
+            "mainClass": "Settings",
+            "projectName": "graph-coloring_80538dfe",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
+        },
+        {
+            "type": "java",
             "name": "App",
             "request": "launch",
             "mainClass": "App",
@@ -105,7 +113,7 @@
             "args": [
                 "2"
             ],
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml"
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",

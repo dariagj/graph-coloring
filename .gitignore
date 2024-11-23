@@ -1,4 +1,3 @@
-bin/*
+bin/*.class
 src/*.class
-!bin/*.css
-!bin/images
+bin/graphs

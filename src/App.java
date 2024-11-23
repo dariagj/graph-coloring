@@ -1,7 +1,10 @@
 import javafx.scene.*;
 import javafx.scene.control.*;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.*;
-
+import javafx.scene.media.Media;
+import javafx.scene.media.MediaPlayer;
 import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.geometry.Insets;
@@ -14,7 +17,9 @@ import javafx.scene.shape.Line;
 import javafx.scene.text.Font;
 import javafx.scene.text.Text;
 import javafx.scene.text.TextAlignment;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
+import javafx.stage.StageStyle;
 
 import java.io.File;
 import java.util.*;
@@ -35,7 +40,6 @@ public class App extends Application {
 
     private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
-    private Label selectionLabel;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
@@ -49,23 +53,48 @@ public class App extends Application {
     private StackPane centerPane;
     private int currentNodeNumber = 1;
     enum Mode {
+        NO_MODE_SELECTED,
         NORMAL_MODE,
         RANDOM_ORDER,
         RANDOM_ORDER_UNDO
     }
     Mode currentMode;
+    private MediaPlayer mediaPlayer;
+    private boolean isMusicPlaying = false;
+
+    final String lightMode = getClass().getResource("/styles/light-mode.css").toExternalForm();
+    final String darkMode = getClass().getResource("/styles/dark-mode.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
         Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12);
         
-       
         this.primaryStage = stage;
-        // Scene RandomGraphScene = setupRandomSelect Menu();
 
         stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
+
+        String musicFile = "background.music.mp3"; // Simplified path since it's in the bin
+        Media media = new Media(getClass().getResource(musicFile).toExternalForm());
+        mediaPlayer = new MediaPlayer(media);
+        mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
+    }
+
+    private Scene createSceneWithStyles(Parent root) {
+        Scene scene = new Scene(root);
+        String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
+        scene.getStylesheets().add(generalStyles);
+        applyCurrentMode(scene);
+        return scene;
+    }
+
+    private Scene createSceneWithStyles(Parent root, double width, double height) {
+        Scene scene = new Scene(root, width, height);
+        String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
+        scene.getStylesheets().add(generalStyles);
+        applyCurrentMode(scene);
+        return scene;
     }
 
     private Scene createKingdomsScene() {
@@ -74,6 +103,7 @@ public class App extends Application {
     
         // Set background image
         Pane backgroundPane = new Pane();
+        backgroundPane.setId("kingdoms-background");
         URL imagePath = getClass().getResource("/images/Background_option_1.png");
         if (imagePath == null) {
             System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
@@ -81,55 +111,63 @@ public class App extends Application {
         }
     
         backgroundPane.setStyle("-fx-background-image: url('" +
-                imagePath.toExternalForm() + "'); " +
-                "-fx-background-size: 100% 100%; " +
-                "-fx-background-position: center;");
+                imagePath.toExternalForm() + "'); "
+            );
     
         // Add title
-        Label titleLabel = new Label("KINGDOMS\nOF\nCHROMATICA");
-        titleLabel.setFont(Font.font("Luckiest Guy", 60));
-        titleLabel.setStyle(
-                "-fx-text-fill: black; " +
-                "-fx-effect: dropshadow(gaussian, white, 3, 1, 0, 0);"); // White outline with black text
-        titleLabel.setAlignment(Pos.CENTER);
-        titleLabel.setWrapText(true);
-        titleLabel.setTextAlignment(TextAlignment.CENTER);
+        Label kingdomTitle = new Label("KINGDOMS\nOF\nCHROMATICA");
+        kingdomTitle.setId("kingdom-title");
+
     
         // Create a StackPane to hold the title label with padding and background
-        StackPane titleStack = new StackPane();
-        titleStack.setAlignment(Pos.CENTER);
-        titleStack.setPadding(new Insets(20)); // Equal padding on all sides
-        titleStack.setStyle("-fx-background-color: rgba(128, 0, 128, 0.6); -fx-background-radius: 10");
-        titleStack.getChildren().add(titleLabel);
-    
-        // Prevent the titleStack from stretching horizontally
-        titleStack.setMaxWidth(Region.USE_PREF_SIZE);
-        titleStack.setPrefWidth(Region.USE_COMPUTED_SIZE);
-    
-        // Wrap titleStack in an HBox to center it and prevent stretching
-        HBox titleContainer = new HBox(titleStack);
+        StackPane kingdomTitleStack = new StackPane();
+        kingdomTitleStack.setId("kingdom-title-stack");
+
+        kingdomTitleStack.getChildren().add(kingdomTitle);
+
+        // Wrap kingdomTitleStack in an HBox to center it and prevent stretching
+        HBox titleContainer = new HBox(kingdomTitleStack);
         titleContainer.setAlignment(Pos.CENTER);
     
         // Add play button
         Button playButton = new Button("PLAY");
-        playButton.setFont(Font.font("Luckiest Guy", 35));
-        playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10; -fx-padding: 10 40 10 40;"); // Opacity set to 0.6
-        playButton.setOnMouseEntered(event -> playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); -fx-text-fill: black; -fx-background-radius: 10;")); // Slightly darker green with same opacity
-        playButton.setOnMouseExited(event -> playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); -fx-text-fill: black; -fx-background-radius: 10;"));
+        playButton.setId("play-button");
+
+        playButton.setOnMouseEntered(e -> {playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");});
+        playButton.setOnMouseExited(e -> {playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");});
+
         playButton.setOnAction(event -> {
             System.out.println("Play button clicked!");
             // Change to the scene for the menus
             primaryStage.setScene(gameModes());
         });
-    
+        StackPane settingsButton = addSettingsButton();
+        
         // Center layout for title and button
-        VBox centerLayout = new VBox(30, titleContainer, playButton); // Adjust spacing between title and button
+        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
         centerLayout.setAlignment(Pos.CENTER);
+
+
     
         // Add components to root
         root.getChildren().addAll(backgroundPane, centerLayout);
-    
-        return new Scene(root, 1024, 768);
+        
+        return createSceneWithStyles(root, 1024, 768);
+    }
+
+    private void toggleDarkMode(Scene scene) {
+        isDarkMode = !isDarkMode;
+        applyCurrentMode(scene);
+    }
+
+    private void applyCurrentMode(Scene scene) {   
+        if (isDarkMode) {
+            scene.getStylesheets().remove(lightMode);
+            scene.getStylesheets().add(darkMode);
+        } else {
+            scene.getStylesheets().remove(darkMode);
+            scene.getStylesheets().add(lightMode);
+        }
     }
 
     public Scene gameModes() { 
@@ -137,26 +175,28 @@ public class App extends Application {
         Label sunIcon = new Label("☀️");
         Label moonIcon = new Label("🌙");
         Region toggleSwitch = new Region();
-        toggleSwitch.setPrefSize(50, 25);
-        toggleSwitch.setStyle("-fx-background-radius: 15px;");
+        toggleSwitch.setId("toggle-switch");
+
+        
         Region handle = new Region();
-        handle.setPrefSize(18, 18);
-        handle.setStyle("-fx-background-radius: 50%; -fx-background-color: white;");
+        handle.setId("handle");
+
+        StackPane switchContainer = new StackPane(toggleSwitch, handle);
+
+        handle.setPrefSize(5, 5);
         handle.setTranslateX(2);
-        HBox toggleContainer = new HBox(moonIcon, toggleSwitch, sunIcon);
+        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
         toggleContainer.setSpacing(10);
         toggleContainer.setAlignment(Pos.TOP_RIGHT);
         toggleContainer.setPadding(new Insets(10));
-        toggleSwitch.setOnMouseClicked(e -> toggleMode());
-        applyToggleStyle(toggleSwitch);
+        
         
         // Title
-        Label titleLabel = new Label("PICK GAME MODE");
-        titleLabel.getStyleClass().add("title");
-        titleLabel.setStyle("-fx-font-family: 'Impact'; -fx-font-size: 65px;");
-        
+        Label pickGameModeLabel = new Label("PICK GAME MODE");
+        pickGameModeLabel.getStyleClass().add("pick-game-mode-label");
+
         // Center the title within the layout
-        VBox titleBox = new VBox(titleLabel);
+        VBox titleBox = new VBox(pickGameModeLabel);
         titleBox.setAlignment(Pos.CENTER);
         
         // Buttons with specific colors and styles
@@ -193,68 +233,153 @@ public class App extends Application {
         });
     
         // Buttons arranged in a grid
-        GridPane gridPane = new GridPane();
-        gridPane.setAlignment(Pos.CENTER);
-        gridPane.setHgap(40);
-        gridPane.setVgap(40);
-        gridPane.add(buttonNormal, 0, 0);
-        gridPane.add(buttonUndo, 1, 0);
-        gridPane.add(buttonRandomOrder, 0, 1);
-        gridPane.add(buttonRandomMode, 1, 1);
+        GridPane modesPane = new GridPane();
+        modesPane.setId("modes-pane");
+
+        modesPane.add(buttonNormal, 0, 0);
+        modesPane.add(buttonUndo, 1, 0);
+        modesPane.add(buttonRandomOrder, 0, 1);
+        modesPane.add(buttonRandomMode, 1, 1);
     
         // Combine all elements
         BorderPane root = new BorderPane();
         root.setTop(toggleContainer);
-        root.setCenter(new VBox(30, titleBox, gridPane));
+        root.setCenter(new VBox(30, titleBox, modesPane));
         BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
     
-        menuScene = new Scene(root, 1000, 700);
-        menuScene.getStylesheets().add(getClass().getResource("light-mode.css").toExternalForm());
-    
-        applyCurrentMode(menuScene);
-    
+        menuScene = createSceneWithStyles(root, 1000, 700);
+
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
+            System.out.println("heeloo");
+        });
+
         return menuScene;
     }
+
+    private void showSettingsPopup() {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
+
+        // Settings Panel
+        BorderPane settingsPanel = new BorderPane();
+        settingsPanel.setPadding(new Insets(15));
+        settingsPanel.setPrefSize(350, 250); // Adjust panel size to a rectangle
     
-    private void applyToggleStyle(Region toggleSwitch) {
-        // Default appearance of the switch
-        toggleSwitch.setStyle(
-            "-fx-background-color: #ddd;" +        // Light gray background
-            "-fx-background-radius: 15;" +        // Rounded corners
-            "-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);"
-        );
+        // Title at the top of the panel
+        Label title = new Label("SETTINGS");
+        title.setFont(Font.font("Arial Black", 30));
+        title.setTextFill(Color.BLACK); // Default to black for light mode
     
-        // Add mouse click behavior to toggle the appearance
-        toggleSwitch.setOnMouseClicked(e -> {
-            toggleModes(); // Trigger mode change on click
+        // Close Button ("X" in the top-right corner)
+        Button closeButton = new Button("X");
+        closeButton.setFont(Font.font("Arial Black", 20));
+        closeButton.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: black;");
+        closeButton.setOnAction(e -> popupStage.close());
+    
+        // Top layout: BorderPane to center the title
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
+        topBar.setCenter(title); // Center the title
+        topBar.setRight(closeButton); // Place the close button on the right
+    
+        // Add the top bar to the settings panel
+        settingsPanel.setTop(topBar);
+    
+        // Create UI components
+        VBox contentBox = new VBox(15);
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setPadding(new Insets(10));
+    
+        Button restartButton = new Button("RESTART");
+        Button quitButton = new Button("QUIT GAME");
+        restartButton.getStyleClass().add("restart-quit-button");
+        quitButton.getStyleClass().add("restart-quit-button");
+
+        quitButton.setOnAction(e -> {System.out.println("hi");});
+        restartButton.setOnAction(e -> {System.out.println("heewlkfwje");});
+
+        HBox musicToggle = createToggle("MUSIC");
+        HBox soundToggle = createToggle("SOUND");
+
+        // Add components to the content box
+        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+    
+        // Toggle Button for switching modes
+        ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
+        contentBox.getChildren().add(modeToggle);
+    
+        // Add the content box to the settings panel
+        settingsPanel.setCenter(contentBox);
+    
+        // Default to light mode initially
+        // Create the popup scene with only the settings panel
+        Scene popupScene = createSceneWithStyles(settingsPanel);
+
+        modeToggle.setOnAction(e -> {
+           toggleDarkMode(popupScene);
+            if (isDarkMode) modeToggle.setText("Switch to Light Mode");
+            else modeToggle.setText("Switch to Dark Mode");
         });
-    }
-    private void toggleModes() {
-        Region handle = new Region();
-        isDarkMode = !isDarkMode;
-    if (isDarkMode) {
-        handle.setTranslateX(20); // Move handle to the right for dark mode
-    } else {
-        handle.setTranslateX(2);  // Move handle to the left for light mode
-    }
-    applyCurrentMode(menuScene);
-}
+
+        popupStage.setScene(popupScene);
     
+        // Show the popup
+        popupStage.show();
+    }
+    private HBox createToggle(String labelText) {
+        Label toggleText = new Label(labelText);
+        toggleText.getStyleClass().add("toggle-button-label");
+        
+        ToggleButton toggleButton = new ToggleButton("ON");
+        toggleButton.getStyleClass().add("toggle-button");
     
-    private void applyCurrentModes(Scene scene) {
-        Region toggleSwitch = new Region();
-        if (isDarkMode) {
-            scene.getRoot().getStyleClass().remove("light");
-            scene.getRoot().getStyleClass().add("dark");
-            // Change the toggle switch position to indicate dark mode
-            toggleSwitch.setStyle("-fx-background-color: #444;");
+        // Check if the toggle is for music control
+        if (labelText.equalsIgnoreCase("MUSIC")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.play();
+                        isMusicPlaying = true;
+                    }
+                } else {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.pause();
+                        isMusicPlaying = false;
+                    }
+                }
+            });
         } else {
-            scene.getRoot().getStyleClass().remove("dark");
-            scene.getRoot().getStyleClass().add("light");
-            // Change the toggle switch position to indicate light mode
-            toggleSwitch.setStyle("-fx-background-color: #ddd;");
+            // Existing toggle button behavior for other settings
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                } else {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                }
+            });
         }
+        HBox toggleBox = new HBox(10, toggleText, toggleButton);
+    toggleBox.setAlignment(Pos.CENTER);
+    return toggleBox;
     }
+    private void moveToggleAndApply(Region handle, Scene scene) {
+        toggleDarkMode(scene);
+        if (isDarkMode) {
+            handle.setTranslateX(20); // Move handle to the right for dark mode
+        } else {
+            handle.setTranslateX(2);  // Move handle to the left for light mode
+        }
+    
+}
     
 
     public Graph getGraphFromFile(String file) {
@@ -265,85 +390,106 @@ public class App extends Application {
     private Scene showSelectGraph() {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
-        modeToggleButton.setOnAction(e -> {
-            toggleMode();            
-        });
 
         // Create the main scene components
         Button chooseGraphButton = new Button("Select a graph from file.");
         chooseGraphButton.setPrefHeight(50);
         Button randomGraphButton = new Button("Generate a random graph.");
         randomGraphButton.setPrefHeight(50);
-        selectionLabel = new Label("No graph selected yet.");
-        selectionLabel.setStyle("-fx-font-size: 13px");
-
+        Button backButton = new Button("Back");
+        backButton.setPrefHeight(50);
+        
+        
         // Button actions
         chooseGraphButton.setOnAction(e -> {
             Scene fileSelectionScene = fileSelectionScene();
             primaryStage.setScene(fileSelectionScene);
         });
         randomGraphButton.setOnAction(e -> {
-            selectionLabel.setText("Selected: Random Graph");
             Scene randomGraphScene = setupRandomSelectMenu(); // Set up the random graph menu scene
             primaryStage.setScene(randomGraphScene); 
         });
-
+        backButton.setOnAction(e -> {
+            currentMode = Mode.NO_MODE_SELECTED;
+            Scene gameModeScene = gameModes();
+            primaryStage.setScene(gameModeScene);
+        });
+        
         // Layout for the main scene
         HBox buttonBox = new HBox(10, chooseGraphButton, randomGraphButton);
         buttonBox.setStyle("-fx-padding: 20; -fx-alignment: center; -fx-background-color: #f0bbca; -fx-font-size: 18px");
         // hot pink Mikulas: #a10d74
         buttonBox.setAlignment(Pos.CENTER);
-
+        
         HBox topBar = new HBox(modeToggleButton);
         topBar.setAlignment(Pos.TOP_RIGHT);
         topBar.setPadding(new Insets(10));
-
-        mainVBox = new VBox(10, topBar, buttonBox, selectionLabel);
+        
+        mainVBox = new VBox(10, topBar, buttonBox);
         mainVBox.setStyle("-fx-padding: 20; -fx-alignment: center");
         mainVBox.setAlignment(Pos.CENTER);
+        BorderPane root = new BorderPane();
+        root.setCenter(mainVBox);
+        root.setBottom(backButton);
+        backButton.setTranslateX(950);
+        
+
 
         
         // Initialize the grid for graph buttons
         
 
-        mainScene = new Scene(mainVBox, 1000, 700);
-        applyCurrentMode(mainScene);
-        
+        mainScene = createSceneWithStyles(root, 1000, 700);
+
+        modeToggleButton.setOnAction(e -> {
+            toggleDarkMode(mainScene);            
+        });
 
         return mainScene;
     }
 
+    private StackPane addSettingsButton() {
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
+        settingsIcon.setFitWidth(50);
+        settingsIcon.setFitHeight(50);
+        settingsIcon.setOnMouseClicked(event -> showSettingsPopup());
+
+        StackPane settingsPane = new StackPane();
+
+        settingsPane.setPrefSize(50, 50);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setMargin(settingsIcon, new Insets(10));
+        settingsPane.getChildren().add(settingsIcon);
+        return settingsPane;
+    }
     private Scene fileSelectionScene() {
-        GridPane gridPane = new GridPane();
-        gridPane.setHgap(10);
-        gridPane.setVgap(10);
-        gridPane.setPadding(new Insets(10));
-        gridPane.setAlignment(Pos.CENTER);
-        applyCurrentMode(gridPane);
+        GridPane filesGrid = new GridPane();
+        filesGrid.setId("files-grid");
+
+
         List<String> graphFiles = getGraphFileNames(GRAPH_FOLDER_PATH);
         if (graphFiles.isEmpty()) {
             Label noFilesLabel = new Label("No graph files found in the folder.");
             VBox noFilesBox = new VBox(noFilesLabel);
             noFilesBox.setAlignment(Pos.CENTER);
-            gridPane.getChildren().clear();
-            gridPane.add(noFilesBox, 0, 0);
+            filesGrid.getChildren().clear();
+            filesGrid.add(noFilesBox, 0, 0);
         } else {
-            gridPane.getChildren().clear(); // Clear previous buttons
+            filesGrid.getChildren().clear(); // Clear previous buttons
             for (int i = 0; i < graphFiles.size(); i++) {
                 String fileName = graphFiles.get(i);
-                Button graphButton = new Button(fileName);
-                graphButton.setPrefWidth(150);
-                graphButton.setStyle("-fx-padding: 25; -fx-font-size: 18px");
-                graphButton.setOnAction(e -> {
-                    selectionLabel.setText("Selected: " + fileName);
+                Button fileButton = new Button(fileName);
+                
+                fileButton.getStyleClass().add("file-button");
+                fileButton.setOnAction(e -> {
                     Graph graph = getGraphFromFile(fileName);
                     primaryStage.setScene(gameScene(graph));  
                 });
                 // Add button to the grid at row (i / 5) and column (i % 5)
-                gridPane.add(graphButton, i % 5, i / 5);
+                filesGrid.add(fileButton, i % 5, i / 5);
             }
         }          
-        return new Scene(gridPane);
+        return createSceneWithStyles(filesGrid, 1000, 700);
     }
     
 
@@ -405,9 +551,9 @@ public class App extends Application {
         centerPane.getChildren().add(graphPane);
 
         gameWindow.setCenter(centerPane);
-        gameWindow.setPrefSize(700, 1000);
+        Scene gameScene = createSceneWithStyles(gameWindow, 1000, 600);
 
-        return new Scene(gameWindow);
+        return gameScene;
     }
 
 
@@ -469,6 +615,7 @@ public class App extends Application {
         for (Edge edge : edges) {
             Line line = connectNode(edge.source.pane, edge.target.pane);
             graphPane.getChildren().add(line);
+            line.getStyleClass().add("node-line");
             line.toBack();
             edge.line = line;
         }
@@ -630,8 +777,7 @@ public class App extends Application {
 
     private Node createNode(int id) {
         Circle circle = new Circle(CIRCLE_RADIUS);
-        circle.setFill(Color.WHITE);
-        circle.setStroke(Color.BLACK);
+        circle.getStyleClass().add("node-circle");
 
         Pane nodePane = new Pane(circle);
         nodePane.setLayoutX(0);
@@ -667,7 +813,7 @@ public class App extends Application {
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
                 
-                showWarning(giveHint(node));
+                showHint(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
                 
@@ -736,9 +882,9 @@ public class App extends Application {
         Button backButton = new Button("Back");
         backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
         
-        modeToggleButton = new Button("Dark Mode");
+        Button modeToggleButton = new Button("Dark Mode");
         modeToggleButton.setOnAction(e -> {
-            toggleMode();            
+            modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");            
         });
 
         Label verticesLabel = new Label("Number of Vertices:");
@@ -809,7 +955,7 @@ public class App extends Application {
 
     private void showWarning(String message) {
         Label warning = new Label(message);
-        warning.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #ef5350; -fx-font-size: 24");
+        warning.getStyleClass().add("warning-label");
        
         centerPane.getChildren().add(warning);
 
@@ -893,79 +1039,6 @@ public class App extends Application {
         }).start();
     }
 
-    private void toggleMode() {
-        isDarkMode = !isDarkMode;
-        modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
-        applyCurrentMode(mainScene);
-        // applyCurrentMode(mainVBox);
-        // applyCurrentMode(selectionLabel);
-        // applyCurrentMode(button);
-        // applyCurrentMode(mainBorderPane);
-    }
-
-    private void applyCurrentMode(Scene scene) {
-        if (scene != null) {
-            // code doesn't work with these lines
-            // scene.getStylesheets().remove(getClass().getResource("dark-mode.css").toExternalForm());
-            // scene.getStylesheets().remove(getClass().getResource("light-mode.css").toExternalForm());
-
-            // Determine which stylesheet to add
-            String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-            // Add the selected stylesheet
-            scene.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-        }
-    }
-
-    // private void applyCurrentMode(Button button) {
-    //     if (button != null) {
-    //         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-    //         // Add the selected stylesheet
-    //         button.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-    //     }
-    // }
-
-    // private void applyCurrentMode(Label selectionLabel) {
-    //     if (selectionLabel != null) {
-    //         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-    //         // Add the selected stylesheet
-    //         selectionLabel.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-    //     }
-    // }
-
-    // private void applyCurrentMode(VBox mainVBox) {
-    //     if (mainVBox != null) {
-    //         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-    //         // Add the selected stylesheet
-    //         mainVBox.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-    //     }
-    // }
-
-    // private void applyCurrentMode(BorderPane mainBorderPane) {
-    //     if (mainBorderPane != null) {
-    //         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-    //         // Add the selected stylesheet
-    //         mainBorderPane.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-    //     }
-    // }
-
-    private void applyCurrentMode(GridPane gridPane) {
-        if (gridPane != null) {
-            String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-
-            // Add the selected stylesheet
-            gridPane.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
-            for (var node : gridPane.getChildren()) {
-                if (node instanceof Button) {
-                    node.getStyleClass().add(getClass().getResource(stylesheet).toExternalForm());
-                }
-            }
-        }
-    }
 
     public static void main(String[] args) {      
         launch(args);

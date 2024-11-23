@@ -47,14 +47,14 @@
     -fx-background-color: #444444;
 }
 
-.label {
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 13px;
-}
 
 .selection-label {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 16px;
+}
+
+.label {
+    -fx-text-fill: white;
 }
 
 .text-field {
@@ -102,6 +102,48 @@
     -fx-font-size: 12px;
 }
 
-* {
-    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
+.restart-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+}
+
+#handle {
+    -fx-background-color: #db0303;
+}
+#toggle-switch {
+    -fx-background-color: #444;
+}
+
+.game-button {
+    -fx-text-fill: black;
+}
+
+.game-button.purple {
+    -fx-background-color: #8e44ad;
+}
+
+.game-button.green {
+    -fx-background-color: #27ae60;
+}
+
+.game-button.brown {
+    -fx-background-color: #8b4513;
+}
+
+.game-button.blue {
+    -fx-background-color: #2980b9;
+}
+
+.file-button {
+    -fx-background-color: #2d37ef;
+    -fx-text-fill: #fff;
+}
+
+.node-circle {
+    -fx-stroke: #a6f07c;
+    -fx-stroke-width: 1;
+    -fx-fill: white;
+}
+.node-line {
+    -fx-stroke:  #a6f07c;
 }

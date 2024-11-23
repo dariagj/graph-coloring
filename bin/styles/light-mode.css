@@ -47,10 +47,6 @@
     -fx-background-color: #e0aab9;
 }
 
-.label {
-    -fx-text-fill: #000000;
-    -fx-font-size: 24px;
-}
 
 .selection-label {
     -fx-text-fill: #000000;
@@ -65,7 +61,6 @@
     -fx-border-radius: 3px;
     -fx-background-radius: 3px;
 }
-
 .text-field:focused {
     -fx-border-color: #000000;
 }
@@ -122,9 +117,7 @@
 }
 
 
-* {
-    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
-}
+
 
 
 /*Game Modes styling*/
@@ -141,13 +134,6 @@
     -fx-background-color: #000000;
 }
 
-/* Title Styling */
-.title {
-    -fx-font-size: 65px;
-    -fx-text-fill: black;
-    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
-    -fx-text-alignment: center;
-}
 
 /* Toggle Switch Styling */
 .mode-toggle {
@@ -178,21 +164,9 @@
     -fx-background-color: #aaa;
 }
 
-.dark .title {
-    -fx-text-fill: white;
-    -fx-font-size: 65px;
-}
-
 /* Button Styling */
 .game-button {
-    -fx-pref-width: 320px;
-    -fx-pref-height: 180px;
-    -fx-font-size: 30px;
-    -fx-background-radius: 20px;
-    -fx-border-width: 0;
-    -fx-cursor: hand;
     -fx-text-fill: white;
-    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
 
 /* Specific Colors for Buttons */
@@ -212,21 +186,37 @@
     -fx-background-color: #3498db;
 }
 
-.dark .game-button.purple {
-    -fx-background-color: #8e44ad;
+.restart-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+    
 }
 
-.dark .game-button.green {
-    -fx-background-color: #27ae60;
+#toggle-switch { 
+    -fx-background-color: #ddd
+}
+#handle {
+    -fx-background-color: #258f1f;
 }
 
-.dark .game-button.brown {
-    -fx-background-color: #8b4513;
+
+.label {
+    -fx-text-fill: black;
 }
 
-.dark .game-button.blue {
-    -fx-background-color: #2980b9;
+.file-button {
+    -fx-background-color: #5961f3;
+    -fx-text-fill: #fff;
 }
+.node-circle {
+    -fx-stroke-width: 1;
+    -fx-stroke: black;
+    -fx-fill: white;
+}
+.node-line {
+    -fx-stroke: black;
+}
+
 
 /* Root Container 
 .root {

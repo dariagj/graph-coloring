@@ -35,9 +35,6 @@ class GameTimer extends Timer {
     public GameTimer(Pane root) {
         // Initialize and configure the timer label
         timerLabel = new Label("Time: 00:00");
-        timerLabel.setStyle("-fx-font-size: 16px; -fx-text-fill: black;");  // Style of the timer text
-        timerLabel.setLayoutX(10);  // Positioning the label at top-left corner
-        timerLabel.setLayoutY(10);
 
         // Add the timer label to the root pane of the game
         root.getChildren().add(timerLabel);

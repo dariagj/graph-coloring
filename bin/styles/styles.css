@@ -1,0 +1,131 @@
+/* General that don't depend on the mode" */
+* {
+    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
+}
+
+#kingdoms-background {
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
+}
+
+#kingdom-title {
+    -fx-alignment: center;
+    -fx-wrap-text: true; 
+    -fx-text-alignment: center; 
+    -fx-font-size: 65px;
+    -fx-text-fill: black;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+#kingdom-title-stack {
+    -fx-alignment: center;
+    -fx-padding: 20;
+    -fx-background-color: rgba(128, 0, 128, 0.6); 
+    -fx-background-radius: 10;
+    /* prevent from stretching horizontally */
+    -fx-max-width: -1; /* same as Region.USE_PREF_SIZE */
+    -fx-pref-width: -1; /* same as Region.USE_COMPUTED_SIZE */
+}
+
+#play-button {
+    -fx-background-color: rgba(46, 204, 113, 0.6);
+    -fx-text-fill: black; 
+    -fx-background-radius: 10; 
+    -fx-padding: 10 40 10 40;
+    -fx-font-size: 35;
+}
+#play-buton:hover {
+    -fx-text-fill: black; 
+    -fx-background-radius: 10;
+}
+
+#mode-switch {
+    -fx-background-color: #ddd;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);
+    -fx-background-radius: 15px;
+}
+
+#toggle-switch {
+    -fx-pref-width: 50;
+    -fx-pref-height: 25;
+    -fx-background-color: #328341;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);
+
+}
+#modes-pane {
+    -fx-alignment: center;
+    -fx-hgap: 40;
+    -fx-vgap: 40;
+}
+#files-grid {
+    -fx-alignment: center;
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+    -fx-padding: 10;
+}
+
+.file-button {
+    -fx-pref-width: 150;
+    -fx-padding: 25; 
+    -fx-font-size: 18px;
+}
+
+.game-button {
+    -fx-pref-width: 320px;
+    -fx-pref-height: 180px;
+    -fx-font-size: 30px;
+    -fx-background-radius: 20px;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+    -fx-text-fill: white;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+.pick-game-mode-label {
+    -fx-font-size: 65px;
+}
+
+.toggle-button-label {
+    -fx-font-family: Arial Black;
+    -fx-font-size: 22;
+}
+.toggle-button {
+    -fx-text-fill: black;
+    -fx-font-family: Arial Black;
+    -fx-font-size: 22;
+    -fx-background-color: #555555; 
+    -fx-text-fill: white;
+    -fx-border-radius: 15; 
+    -fx-background-radius: 15;
+}
+.restart-quit-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+    -fx-alignment: center;
+    -fx-pref-width: 200;
+    -fx-effect: dropshadow(gaussian, black, 3, 0, 0, 0);
+}
+
+.game-button {
+    -fx-pref-width: 320px;
+    -fx-pref-height: 180px;
+    -fx-font-size: 30px;
+    -fx-background-radius: 20px;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+#handle {
+    -fx-background-radius: 15px; 
+    -fx-pref-width: 18;
+    -fx-pref-height: 18;
+}
+
+.node-circle {
+    -fx-border-width: 1px;
+}
