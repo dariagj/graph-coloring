@@ -49,7 +49,6 @@ public class App extends Application {
     private List<Color> usedColors; 
 
     private Scene menuScene;
-    private VBox menuVBox;
     private StackPane centerPane;
     private int currentNodeNumber = 1;
     enum Mode {
@@ -107,7 +106,7 @@ public class App extends Application {
         URL imagePath = getClass().getResource("/images/Background_option_1.png");
         if (imagePath == null) {
             System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
-            return new Scene(new Label("Background image not found"), 800, 600);
+            return new Scene(new Label("Background image not found"), 1024, 768);
         }
     
         backgroundPane.setStyle("-fx-background-image: url('" +
@@ -137,7 +136,7 @@ public class App extends Application {
         playButton.setOnMouseExited(e -> {playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");});
 
         playButton.setOnAction(event -> {
-            System.out.println("Play button clicked!");
+            // System.out.println("Play button clicked!");
             // Change to the scene for the menus
             primaryStage.setScene(gameModes());
         });
@@ -247,11 +246,11 @@ public class App extends Application {
         root.setCenter(new VBox(30, titleBox, modesPane));
         BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
     
-        menuScene = createSceneWithStyles(root, 1000, 700);
+        menuScene = createSceneWithStyles(root, 1024, 768);
 
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, menuScene); // Trigger mode change on click
-            System.out.println("heeloo");
+            // System.out.println("heeloo");
         });
 
         return menuScene;
@@ -439,7 +438,7 @@ public class App extends Application {
         // Initialize the grid for graph buttons
         
 
-        mainScene = createSceneWithStyles(root, 1000, 700);
+        mainScene = createSceneWithStyles(root, 1024, 768);
 
         modeToggleButton.setOnAction(e -> {
             toggleDarkMode(mainScene);            
@@ -551,7 +550,7 @@ public class App extends Application {
         centerPane.getChildren().add(graphPane);
 
         gameWindow.setCenter(centerPane);
-        Scene gameScene = createSceneWithStyles(gameWindow, 1000, 600);
+        Scene gameScene = createSceneWithStyles(gameWindow, 1024, 768);
 
         return gameScene;
     }
