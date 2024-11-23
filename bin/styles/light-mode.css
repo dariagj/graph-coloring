@@ -199,22 +199,51 @@
     -fx-background-color: #258f1f;
 }
 
-
 .label {
     -fx-text-fill: black;
 }
 
-.file-button {
-    -fx-background-color: #5961f3;
-    -fx-text-fill: #fff;
-}
 .node-circle {
     -fx-stroke-width: 1;
     -fx-stroke: black;
     -fx-fill: white;
 }
+
 .node-line {
     -fx-stroke: black;
+}
+
+/* Settings
+.settings-icon {
+    background-image: url('../resources/settings-light-mode.png');
+} */
+
+/*Daria*/
+#background {
+    -fx-background-color: #07A0AB; /* Light mode teal background */
+}
+
+#header,
+#footer {
+    -fx-background-color: #F2E9E1; /* Header and footer background */
+}
+
+.file-button {
+    -fx-background-color: #D9D9D9; /* File button background */
+}
+
+#header-button {
+    -fx-background-color: #D9D9D9; /* Header button background */
+    -fx-text-fill: #000000;
+}
+
+#nav-button {
+    -fx-background-color: #D9D9D9; /* Navigation button background */
+    -fx-text-fill: #000000;
+}
+
+#back-button {
+    -fx-background-color: #CC484C; /* Back button background */
 }
 
 

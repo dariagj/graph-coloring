@@ -530,9 +530,6 @@ public class App extends Application {
         handle.setTranslateX(2);
     
         StackPane switchContainer = new StackPane(toggleSwitch, handle);
-        switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
-        });
     
         HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
         toggleContainer.setSpacing(10);
@@ -606,10 +603,10 @@ public class App extends Application {
         StackPane background = new StackPane(mainLayout);
         background.setId("background"); // Set the teal-colored background with rounded corners
     
-        Scene scene = new Scene(background, 1440, 850);
-        String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
-        scene.getStylesheets().add(generalStyles);
-        scene.getStylesheets().add(lightMode); // Apply light mode by default
+        Scene scene = createSceneWithStyles(background, 1440, 850);// Apply light mode by default
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, scene); // Trigger mode change on click
+        });
         return scene;
     }
     

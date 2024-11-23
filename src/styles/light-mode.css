@@ -203,11 +203,6 @@
     -fx-text-fill: black;
 }
 
-.file-button {
-    -fx-background-color: #5961f3;
-    -fx-text-fill: #fff;
-}
-
 .node-circle {
     -fx-stroke-width: 1;
     -fx-stroke: black;
