@@ -1,5 +1,5 @@
 .root {
-    -fx-background-color: #1E1E1E;
+    -fx-background-color: #242222;
     -fx-text-fill: #FFFFFF;
 }
 
@@ -46,7 +46,6 @@
 .mode-toggle-button:hover {
     -fx-background-color: #444444;
 }
-
 
 .selection-label {
     -fx-text-fill: #FFFFFF;
@@ -110,6 +109,7 @@
 #handle {
     -fx-background-color: #db0303;
 }
+
 #toggle-switch {
     -fx-background-color: #444;
 }
@@ -144,6 +144,39 @@
     -fx-stroke-width: 1;
     -fx-fill: white;
 }
+
 .node-line {
     -fx-stroke:  #a6f07c;
+}
+
+/*.settings-icon {
+    -fx-background-image: url('../resources/settings-dark-mode.png');
+}*/
+
+/*Daria*/
+#background {
+    -fx-background-color: #688BB1; /* Dark mode teal background */
+}
+
+#header,
+#footer {
+    -fx-background-color: #F2E9E1; /* Header and footer background */
+}
+
+.file-button {
+    -fx-background-color: #D9D9D9; /* File button background */
+}
+
+#header-button {
+    -fx-background-color: #D9D9D9; /* Header button background */
+    -fx-text-fill: #000000;
+}
+
+#nav-button {
+    -fx-background-color: #D9D9D9; /* Navigation button background */
+    -fx-text-fill: #000000;
+}
+
+#back-button {
+    -fx-background-color: #843F41; /* Back button background */
 }

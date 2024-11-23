@@ -132,8 +132,98 @@
     -fx-background-radius: 15px; 
     -fx-pref-width: 40;
     -fx-pref-height: 18;
+    -fx-setTranslateX: 2;
 }
 
 .node-circle {
     -fx-border-width: 1px;
+}
+
+/* .settings-icon {
+    -fx-pref-width: 20; 
+    -fx-pref-height: 20;
+} */
+
+/*Daria*/
+#background {
+    -fx-background-color: #07A0AB; /* Default background for light mode */
+    -fx-background-radius: 15px; /* 15px corner radius for the background */
+    -fx-padding: 97px 90px; /* Space to position inner layout */
+}
+
+#header {
+    -fx-pref-width: 962px;
+    -fx-pref-height: 66px;
+    -fx-alignment: center;
+    -fx-spacing: 20px;
+    -fx-background-radius: 15px; /* Rounded corners for the header */
+    -fx-padding: 10px;
+}
+
+#header-title {
+    -fx-font-size: 28px; 
+    -fx-font-weight: bold;
+}
+
+#header-button {
+    -fx-pref-width: 390px;
+    -fx-pref-height: 66px;
+    -fx-background-radius: 5px; /* Button corner radius */
+    -fx-border-radius: 5px;
+    -fx-font-size: 28px;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+
+#files-grid {
+    -fx-pref-width: 1164px;
+    -fx-pref-height: 417px;
+    -fx-hgap: 20px;
+    -fx-vgap: 20px;
+    -fx-alignment: center;
+}
+
+.file-button {
+    -fx-pref-width: 188px;
+    -fx-pref-height: 72px;
+    -fx-font-size: 14px;
+    -fx-background-radius: 5px; /* File button corner radius */
+    -fx-border-radius: 5px;
+    -fx-cursor: hand;
+    -fx-text-fill: #000000;
+}
+
+#footer {
+    -fx-pref-width: 1210px;
+    -fx-pref-height: 55px;
+    -fx-alignment: center;
+    -fx-spacing: 20px;
+    -fx-background-radius: 15px; /* Footer corner radius */
+    -fx-font-size: 22px; /* Footer font size */
+}
+
+#nav-button {
+    -fx-pref-width: 182px;
+    -fx-pref-height: 55px;
+    -fx-font-size: 22px;
+    -fx-background-radius: 5px; /* Navigation button corner radius */
+    -fx-border-radius: 5px;
+    -fx-cursor: hand;
+}
+
+#page-indicator {
+    -fx-pref-width: 116px;
+    -fx-pref-height: 36px;
+    -fx-alignment: center;
+    -fx-font-size: 22x;
+}
+
+#back-button {
+    -fx-pref-width: 185px;
+    -fx-pref-height: 52px;
+    -fx-font-size: 32px; /* Back button font size */
+    -fx-background-radius: 5px; /* Back button corner radius */
+    -fx-border-radius: 5px;
+    -fx-cursor: hand;
+    -fx-text-fill: #FFFFFF;
 }

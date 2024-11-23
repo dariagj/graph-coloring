@@ -1,3 +1,6 @@
+
+# Project 1-1, Group 16
+
 First commit. Here goes the explanation of the project for ourselves and for the examiners.
 
 Configure your Git identity locally to use it only for this project:
@@ -33,6 +36,7 @@ javac ReadGraph.java
 java ReadGraph.java some/path/to/the/graph.txt
 ```
 
+
 # To run App.java:
 1. Open .vscode/launch.json
 2. Find all configuration options that have line ```"mainClass": "App"```
@@ -45,7 +49,8 @@ java ReadGraph.java some/path/to/the/graph.txt
     * go to src directory first: ```cd src``` 
     * if you have a mac: ```javac --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java && java --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
   
-    * if you have windows:
-          * first command: ```javac --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java```
-         * second command: ```java --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
-   (It's two commands, one javac and other java, you can run them separately.)
+    *  if you have windows:
+        * one command: ```javac --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java; & java --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
+        * two commands, if you want to run them seperately, first javac and then java: 
+            * first command: ```javac --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java```
+            * second command: ```java --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
