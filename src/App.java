@@ -431,12 +431,8 @@ public class App extends Application {
         root.setCenter(mainVBox);
         root.setBottom(backButton);
         backButton.setTranslateX(950);
-        
-
-
-        
+                
         // Initialize the grid for graph buttons
-        
 
         mainScene = createSceneWithStyles(root, 1024, 768);
 
