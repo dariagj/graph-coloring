@@ -1,0 +1,226 @@
+.root {
+    -fx-background-color: #242222;
+    -fx-text-fill: #FFFFFF;
+}
+
+.button-box {
+    -fx-padding: 20;
+    -fx-font-size: 18px;
+}
+
+.main-button {
+    -fx-background-color: #333333;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-padding: 10px 20px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.main-button:hover {
+    -fx-background-color: #444444;
+}
+
+.graph-select-button {
+    -fx-background-color: #333333;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 18px;
+    -fx-padding: 10px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.graph-select-button:hover {
+    -fx-background-color: #444444;
+}
+
+.mode-toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-padding: 5px 10px;
+}
+
+.mode-toggle-button:hover {
+    -fx-background-color: #444444;
+}
+
+.selection-label {
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 16px;
+}
+
+.label {
+    -fx-text-fill: white;
+}
+
+.text-field {
+    -fx-background-color: #2D2D2D;
+    -fx-text-fill: #FFFFFF;
+    -fx-padding: 5px;
+    -fx-border-color: #555555;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+
+.text-field:focused {
+    -fx-border-color: #FFFFFF;
+}
+
+.graph-node {
+    -fx-fill: #2D2D2D;
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 2;
+}
+
+.graph-node:hover {
+    -fx-stroke: #FF5555;
+}
+
+.node-selected {
+    -fx-stroke: #00FFFF;
+}
+
+.node-text {
+    -fx-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
+.graph-edge {
+    -fx-stroke: #FFFFFF;
+    -fx-stroke-width: 1.5;
+}
+
+.warning-label {
+    -fx-background-color: #4e0000;
+    -fx-padding: 5px;
+    -fx-border-color: #ef5350;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
+.restart-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+}
+
+#handle {
+    -fx-background-color: #db0303;
+}
+
+#toggle-switch {
+    -fx-background-color: #444;
+}
+
+.game-button {
+    -fx-text-fill: black;
+}
+
+.game-button.purple {
+    -fx-background-color: #8e44ad;
+}
+
+.game-button.green {
+    -fx-background-color: #27ae60;
+}
+
+.game-button.brown {
+    -fx-background-color: #8b4513;
+}
+
+.game-button.blue {
+    -fx-background-color: #2980b9;
+}
+
+.file-button {
+    -fx-background-color: #2d37ef;
+    -fx-text-fill: #fff;
+}
+
+.node-circle {
+    -fx-stroke: #a6f07c;
+    -fx-stroke-width: 1;
+    -fx-fill: white;
+}
+
+.node-line {
+    -fx-stroke:  #a6f07c;
+}
+
+/*.settings-icon {
+    -fx-background-image: url('../resources/settings-dark-mode.png');
+}*/
+
+/*Daria*/
+#background {
+    -fx-background-color: #688BB1; /* Dark mode teal background */
+}
+
+#header,
+#footer {
+    -fx-background-color: #F2E9E1; /* Header and footer background */
+}
+
+.file-button {
+    -fx-background-color: #D9D9D9; /* File button background */
+}
+
+#header-button {
+    -fx-background-color: #D9D9D9; /* Header button background */
+    -fx-text-fill: #000000;
+}
+
+#nav-button {
+    -fx-background-color: #D9D9D9; /* Navigation button background */
+    -fx-text-fill: #000000;
+}
+
+#back-button {
+    -fx-background-color: #843F41; /* Back button background */
+}
+
+
+.root {
+    -fx-background-color: #3B5366;
+}
+.button {
+    -fx-background-color: #2E3B45;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-family: "Arial";
+    -fx-padding: 10;
+}
+.text-field {
+    -fx-background-color: #5B6473;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+}
+
+/*random select graph*/
+.root {
+    -fx-background-color: #55789c;
+}
+
+.label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.text-field {
+    -fx-background-color: #cfcfcf;
+    -fx-border-color: black;
+}
+
+.button {
+    -fx-background-color: #004400;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+#back-button {
+    -fx-background-color: #660000;
+    -fx-text-fill: white;
+}
+

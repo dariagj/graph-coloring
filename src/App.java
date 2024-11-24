@@ -993,56 +993,57 @@ public class App extends Application {
         FlowPane menuPane = new FlowPane();
         menuPane.setAlignment(Pos.CENTER);
         menuPane.setHgap(10);
-
+    
         Button backButton = new Button("Back");
         backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
-        
+    
         Button modeToggleButton = new Button("Dark Mode");
         modeToggleButton.setOnAction(e -> {
-            modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");            
+            isDarkMode = !isDarkMode;
+            modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
+            String cssFile = isDarkMode ? "dark-mode.css" : "light-mode.css";
+            root.getScene().getStylesheets().clear();
+            root.getScene().getStylesheets().add(getClass().getResource(cssFile).toExternalForm());
         });
-
+    
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
         verticesField.setPrefWidth(50);
-
+    
         Label edgesLabel = new Label("Number of Edges:");
         TextField edgesField = new TextField();
         edgesField.setPrefWidth(50);
-
+    
         Button generateButton = new Button("Generate Graph");
         generateButton.setOnAction(e -> {
             try {
                 int vertices = Integer.parseInt(verticesField.getText());
                 int edges = Integer.parseInt(edgesField.getText());
-
-                // Validate user input for connected graph requirements
+    
                 if (edges < vertices - 1 || edges > vertices * (vertices - 1) / 2) {
                     showAlert("Invalid number of edges", "Must be between " +
                             (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
                     return;
                 }
-                // Generate and display the graph
                 Graph graph = new Graph(vertices, edges);
                 graph.generateRandomConnectedGraph();
                 Scene game = gameScene(graph);
                 primaryStage.setScene(game);
-                
             } catch (NumberFormatException ex) {
                 showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
             }
         });
-
+    
         menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, backButton, modeToggleButton);
         root.setTop(menuPane);
         root.setPrefSize(1000, 700);
-
-        // mainScene = new Scene(mainVBox, 500, 700);
-        // applyCurrentMode(mainScene);
-        // colorPalette.setLayoutX(90);
-        // colorPalette.setLayoutY(140);
-        return new Scene(root);
+    
+        Scene scene = new Scene(root);
+        String initialCss = isDarkMode ? "dark-mode.css" : "light-mode.css";
+        scene.getStylesheets().add(getClass().getResource(initialCss).toExternalForm());
+        return scene;
     }
+    
     
     // Display an alert for errors or validation messages
     private void showAlert(String title, String content) {

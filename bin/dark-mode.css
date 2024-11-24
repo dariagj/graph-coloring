@@ -1,5 +1,5 @@
 .root {
-    -fx-background-color: #1E1E1E;
+    -fx-background-color: #242222;
     -fx-text-fill: #FFFFFF;
 }
 
@@ -47,14 +47,13 @@
     -fx-background-color: #444444;
 }
 
-.label {
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 13px;
-}
-
 .selection-label {
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 16px;
+}
+
+.label {
+    -fx-text-fill: white;
 }
 
 .text-field {
@@ -102,6 +101,99 @@
     -fx-font-size: 12px;
 }
 
-* {
-    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
+.restart-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+}
+
+#handle {
+    -fx-background-color: #db0303;
+}
+
+#toggle-switch {
+    -fx-background-color: #444;
+}
+
+.game-button {
+    -fx-text-fill: black;
+}
+
+.game-button.purple {
+    -fx-background-color: #8e44ad;
+}
+
+.game-button.green {
+    -fx-background-color: #27ae60;
+}
+
+.game-button.brown {
+    -fx-background-color: #8b4513;
+}
+
+.game-button.blue {
+    -fx-background-color: #2980b9;
+}
+
+.file-button {
+    -fx-background-color: #2d37ef;
+    -fx-text-fill: #fff;
+}
+
+.node-circle {
+    -fx-stroke: #a6f07c;
+    -fx-stroke-width: 1;
+    -fx-fill: white;
+}
+
+.node-line {
+    -fx-stroke:  #a6f07c;
+}
+
+/*.settings-icon {
+    -fx-background-image: url('../resources/settings-dark-mode.png');
+}*/
+
+/*Daria*/
+#background {
+    -fx-background-color: #688BB1; /* Dark mode teal background */
+}
+
+#header,
+#footer {
+    -fx-background-color: #F2E9E1; /* Header and footer background */
+}
+
+.file-button {
+    -fx-background-color: #D9D9D9; /* File button background */
+}
+
+#header-button {
+    -fx-background-color: #D9D9D9; /* Header button background */
+    -fx-text-fill: #000000;
+}
+
+#nav-button {
+    -fx-background-color: #D9D9D9; /* Navigation button background */
+    -fx-text-fill: #000000;
+}
+
+#back-button {
+    -fx-background-color: #843F41; /* Back button background */
+}
+
+
+.root {
+    -fx-background-color: #3B5366;
+}
+.button {
+    -fx-background-color: #2E3B45;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+    -fx-font-family: "Arial";
+    -fx-padding: 10;
+}
+.text-field {
+    -fx-background-color: #5B6473;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
 }
