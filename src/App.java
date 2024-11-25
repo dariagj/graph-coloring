@@ -402,57 +402,68 @@ public class App extends Application {
     private Scene showSelectGraph() {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
-
-        // Create the main scene components
-        Button chooseGraphButton = new Button("Select a graph from file.");
-        chooseGraphButton.setPrefHeight(50);
-        Button randomGraphButton = new Button("Generate a random graph.");
-        randomGraphButton.setPrefHeight(50);
+    
+        // Create main scene components
+        Button chooseGraphButton = new Button("Select Graph From File");
+        chooseGraphButton.getStyleClass().add("menu-button");
+        chooseGraphButton.setId("select-graph-button");
+    
+        Button randomGraphButton = new Button("Generate a Random Graph");
+        randomGraphButton.getStyleClass().add("menu-button");
+        randomGraphButton.setId("generate-graph-button");
+    
         Button backButton = new Button("Back");
         backButton.setPrefHeight(50);
-        
+        backButton.setId("back-button");
+    
         // Button actions
         chooseGraphButton.setOnAction(e -> {
             Scene fileSelectionScene = fileSelectionScene();
             primaryStage.setScene(fileSelectionScene);
         });
+    
         randomGraphButton.setOnAction(e -> {
-            Scene randomGraphScene = setupRandomSelectMenu(); // Set up the random graph menu scene
-            primaryStage.setScene(randomGraphScene); 
+            Scene randomGraphScene = setupRandomSelectMenu();
+            primaryStage.setScene(randomGraphScene);
         });
+    
         backButton.setOnAction(e -> {
             currentMode = Mode.NO_MODE_SELECTED;
             Scene gameModeScene = gameModes();
             primaryStage.setScene(gameModeScene);
         });
-        
-        // Layout for the main scene
-        HBox buttonBox = new HBox(10, chooseGraphButton, randomGraphButton);
-        buttonBox.setStyle("-fx-padding: 20; -fx-alignment: center; -fx-background-color: #f0bbca; -fx-font-size: 18px");
-        // hot pink Mikulas: #a10d74
-        buttonBox.setAlignment(Pos.CENTER);
-        
-        HBox topBar = new HBox(modeToggleButton);
-        topBar.setAlignment(Pos.TOP_RIGHT);
-        topBar.setPadding(new Insets(10));
-        
-        mainVBox = new VBox(10, topBar, buttonBox);
-        mainVBox.setStyle("-fx-padding: 20; -fx-alignment: center");
-        mainVBox.setAlignment(Pos.CENTER);
-        BorderPane root = new BorderPane();
-        root.setCenter(mainVBox);
-        root.setBottom(backButton);
-        backButton.setTranslateX(950);
-                
-        // Initialize the grid for graph buttons
+    
+        // Set background image
+        ImageView backgroundImage = new ImageView(new Image(getClass().getResourceAsStream("/images/Background_two_castles.png")));
+        backgroundImage.setFitWidth(1440);
+        backgroundImage.setFitHeight(850);
+        backgroundImage.setPreserveRatio(false);
+    
+        // Layout for buttons
+        HBox buttonContainer = new HBox(150, chooseGraphButton, randomGraphButton);
+        buttonContainer.setAlignment(Pos.CENTER);
+        buttonContainer.setPadding(new Insets(20));
+        buttonContainer.setId("button-container");
+    
+        VBox contentLayout = new VBox(40, buttonContainer, backButton);
+        contentLayout.setAlignment(Pos.BOTTOM_LEFT);
+        VBox.setMargin(backButton, new Insets(20));
+    
+        // Root layout
+        StackPane root = new StackPane();
+        root.getChildren().addAll(backgroundImage, contentLayout);
+    
+        // Initialize scene
         mainScene = createSceneWithStyles(root, 1440, 850);
-
-        modeToggleButton.setOnAction(e -> {
-            toggleDarkMode(mainScene);            
-        });
-
+        mainScene.getStylesheets().clear();
+        mainScene.getStylesheets().add(getClass().getResource("/styles/styles.css").toExternalForm());
+    
+        // Dark mode toggle
+        modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
+    
         return mainScene;
     }
+    
 
     private StackPane addSettingsButton() {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
