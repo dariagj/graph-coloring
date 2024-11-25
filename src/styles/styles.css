@@ -12,7 +12,7 @@
     -fx-alignment: center;
     -fx-wrap-text: true; 
     -fx-text-alignment: center; 
-    -fx-font-size: 65px;
+    -fx-font-size: 65;
     -fx-text-fill: black;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
@@ -44,16 +44,15 @@
     -fx-background-color: #ddd;
     -fx-background-radius: 15;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);
-    -fx-background-radius: 15px;
+    -fx-background-radius: 15;
 }
 
 #toggle-switch {
     -fx-pref-width: 50;
-    -fx-pref-height: 25;
+    -fx-pref-height: 30;
     -fx-background-color: #328341;
     -fx-background-radius: 15;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);
-
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 4, 0.5, 0, 0);
 }
 
 #modes-pane {
@@ -75,14 +74,14 @@
 .file-button {
     -fx-pref-width: 150;
     -fx-padding: 25; 
-    -fx-font-size: 18px;
+    -fx-font-size: 18;
 }
 
 .game-button {
-    -fx-pref-width: 320px;
-    -fx-pref-height: 180px;
-    -fx-font-size: 30px;
-    -fx-background-radius: 20px;
+    -fx-pref-width: 320;
+    -fx-pref-height: 180;
+    -fx-font-size: 30;
+    -fx-background-radius: 20;
     -fx-border-width: 0;
     -fx-cursor: hand;
     -fx-text-fill: white;
@@ -90,17 +89,15 @@
 }
 
 .pick-game-mode-label {
-    -fx-font-size: 65px;
+    -fx-font-size: 65;
 }
 
 .toggle-button-label {
-    -fx-font-family: Arial Black;
     -fx-font-size: 22;
 }
 
 .toggle-button {
     -fx-text-fill: black;
-    -fx-font-family: Arial Black;
     -fx-font-size: 22;
     -fx-background-color: #555555; 
     -fx-text-fill: white;
@@ -119,24 +116,35 @@
 }
 
 .game-button {
-    -fx-pref-width: 320px;
-    -fx-pref-height: 180px;
-    -fx-font-size: 30px;
-    -fx-background-radius: 20px;
+    -fx-pref-width: 320;
+    -fx-pref-height: 180;
+    -fx-font-size: 30;
+    -fx-background-radius: 20;
     -fx-border-width: 0;
     -fx-cursor: hand;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
 
 #handle {
-    -fx-background-radius: 15px; 
-    -fx-pref-width: 40;
+    -fx-background-radius: 15; 
+    -fx-background-color: rgb(122, 122, 122);
+    -fx-max-width: 40;
     -fx-pref-height: 18;
-    -fx-setTranslateX: 2;
+    -fx-setTranslateX: 9;
+}
+
+#switch-container{
+    -fx-padding: 0 10 0 10;
+}
+
+#toggle-container {
+    -fx-padding: 20 15 26 1240;
+    -fx-pref-width: 185;
+    -fx-pref-height: 30;
 }
 
 .node-circle {
-    -fx-border-width: 1px;
+    -fx-border-width: 1;
 }
 
 /* .settings-icon {
@@ -146,84 +154,111 @@
 
 /*Daria*/
 #background {
-    -fx-background-color: #07A0AB; /* Default background for light mode */
-    -fx-background-radius: 15px; /* 15px corner radius for the background */
-    -fx-padding: 97px 90px; /* Space to position inner layout */
+    -fx-background-radius: 15; 
+    -fx-padding: 97 90; 
+    -fx-max-width: 1260;
+    -fx-max-height: 606;
+    -fx-min-width: 1260;
+    -fx-min-height: 606;
+    -fx-pref-width: 1260;
+    -fx-pref-height: 606;
+    -fx-alignment: center;
 }
 
 #header {
-    -fx-pref-width: 962px;
-    -fx-pref-height: 66px;
+    -fx-pref-width: 962;
+    -fx-pref-height: 66;
     -fx-alignment: center;
-    -fx-spacing: 20px;
-    -fx-background-radius: 15px; /* Rounded corners for the header */
-    -fx-padding: 10px;
+    -fx-spacing: 30;
+    -fx-background-radius: 15; 
+    -fx-padding: 15;
 }
 
 #header-title {
-    -fx-font-size: 28px; 
+    -fx-pref-width: 390;
+    -fx-pref-height: 65;
+    -fx-font-size: 28; 
     -fx-font-weight: bold;
+    -fx-text-fill: #000000;
+    -fx-background-color: #D9D9D9; 
 }
 
 #header-button {
-    -fx-pref-width: 390px;
-    -fx-pref-height: 66px;
-    -fx-background-radius: 5px; /* Button corner radius */
-    -fx-border-radius: 5px;
-    -fx-font-size: 28px;
+    -fx-pref-width: 390;
+    -fx-pref-height: 65;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-font-size: 28;
     -fx-cursor: hand;
     -fx-alignment: center;
+    -fx-text-fill: #000000;
+    -fx-opacity: 0.5;
+    -fx-background-color: #D9D9D9; 
 }
 
 #files-grid {
-    -fx-pref-width: 1164px;
-    -fx-pref-height: 417px;
-    -fx-hgap: 20px;
-    -fx-vgap: 20px;
+    -fx-pref-width: 1160;
+    -fx-max-height: 358;
+    -fx-hgap: 55;
+    -fx-vgap: 35;
     -fx-alignment: center;
 }
 
 .file-button {
-    -fx-pref-width: 188px;
-    -fx-pref-height: 72px;
-    -fx-font-size: 14px;
-    -fx-background-radius: 5px; /* File button corner radius */
-    -fx-border-radius: 5px;
+    -fx-pref-width: 188;
+    -fx-pref-height: 72;
+    -fx-font-size: 14;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
     -fx-cursor: hand;
     -fx-text-fill: #000000;
+    -fx-background-color: #D9D9D9; 
 }
 
 #footer {
-    -fx-pref-width: 1210px;
-    -fx-pref-height: 55px;
+    -fx-pref-width: 1210;
+    -fx-pref-height: 55;
     -fx-alignment: center;
-    -fx-spacing: 20px;
-    -fx-background-radius: 15px; /* Footer corner radius */
-    -fx-font-size: 22px; /* Footer font size */
+    -fx-spacing: 350;
+    -fx-background-radius: 15;
+    -fx-font-size: 18; 
+    -fx-text-fill: #000000;
+    -fx-padding: 15 47;
 }
 
 #nav-button {
-    -fx-pref-width: 182px;
-    -fx-pref-height: 55px;
-    -fx-font-size: 22px;
-    -fx-background-radius: 5px; /* Navigation button corner radius */
-    -fx-border-radius: 5px;
+    -fx-pref-width: 182;
+    -fx-pref-height: 55;
+    -fx-font-size: 18;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
     -fx-cursor: hand;
+    -fx-text-fill: #000000;
+    -fx-font-style: normal;
+    -fx-font-weight: 400;
+    -fx-line-height: normal;
+    -fx-background-color: #D9D9D9; 
 }
 
 #page-indicator {
-    -fx-pref-width: 116px;
-    -fx-pref-height: 36px;
+    -fx-pref-width: 116;
+    -fx-pref-height: 30;
     -fx-alignment: center;
-    -fx-font-size: 22px;
+    -fx-font-size: 16;
+    -fx-text-fill: #000000;
+    -fx-background-color: #D9D9D9; 
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
 }
 
 #back-button {
-    -fx-pref-width: 185px;
-    -fx-pref-height: 52px;
-    -fx-font-size: 32px; /* Back button font size */
-    -fx-background-radius: 5px; /* Back button corner radius */
-    -fx-border-radius: 5px;
+    -fx-pref-width: 185;
+    -fx-pref-height: 52;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
     -fx-cursor: hand;
-    -fx-text-fill: #FFFFFF;
+    -fx-alignment: center;
+    -fx-font-size: 32;
+    -fx-translate-x: 35px;
+    -fx-translate-y: -13px;
 }

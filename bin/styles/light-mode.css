@@ -1,6 +1,7 @@
 .root {
     -fx-background-color: #FFFFFF;
     -fx-text-fill: #000000;
+    -fx-font-family: "Luckiest Guy";
 }
 
 .button-box {
@@ -116,16 +117,8 @@
     -fx-background-color: #A13638;
 }
 
-
-
-
-
 /*Game Modes styling*/
 /* General Styling */
-.root {
-    -fx-font-family: 'Comic Sans MS', sans-serif;
-}
-
 .root.light {
     -fx-background-color: #ffffff;
 }
@@ -133,7 +126,6 @@
 .root.dark {
     -fx-background-color: #000000;
 }
-
 
 /* Toggle Switch Styling */
 .mode-toggle {
@@ -195,8 +187,9 @@
 #toggle-switch { 
     -fx-background-color: #ddd
 }
+
 #handle {
-    -fx-background-color: #258f1f;
+    -fx-translate-x: 9;
 }
 
 .label {
@@ -220,124 +213,11 @@
 
 /*Daria*/
 #background {
-    -fx-background-color: #07A0AB; /* Light mode teal background */
-}
-
-#header,
-#footer {
-    -fx-background-color: #F2E9E1; /* Header and footer background */
-}
-
-.file-button {
-    -fx-background-color: #D9D9D9; /* File button background */
-}
-
-#header-button {
-    -fx-background-color: #D9D9D9; /* Header button background */
-    -fx-text-fill: #000000;
-}
-
-#nav-button {
-    -fx-background-color: #D9D9D9; /* Navigation button background */
-    -fx-text-fill: #000000;
+    -fx-background-color: #07A0AB; 
 }
 
 #back-button {
-    -fx-background-color: #CC484C; /* Back button background */
+    -fx-background-color: #CC484C; 
+    -fx-text-fill: #000000;
+    -fx-font-size: 32;
 }
-
-
-/* Root Container 
-.root {
-    -fx-background-color: #F2E9E1;
-}
-
-/* Main Pane 
-#main-pane {
-    -fx-background-color: #F2E9E1;
-    -fx-padding: 20;
-    -fx-alignment: center;
-    -fx-pref-width: 1440px;
-    -fx-pref-height: 1024px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 10, 0, 0, 4);
-    -fx-border-radius: 10px;
-}
-
-/* Header Buttons
-#top-buttons {
-    -fx-spacing: 20;
-    -fx-padding: 10;
-    -fx-alignment: center;
-}
-
-.button {
-    -fx-background-color: #D9D9D9;
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-    -fx-text-fill: black;
-    -fx-padding: 10 20;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 2, 0, 1, 1);
-}
-
-.button:hover {
-    -fx-background-color: #07A0AB;
-    -fx-text-fill: white;
-}
-
-/* Grid Container
-#grid-container {
-    -fx-padding: 20;
-    -fx-background-color: #07A0AB;
-    -fx-border-radius: 10px;
-    -fx-background-radius: 10px;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 10, 0, 0, 4);
-    -fx-vgap: 20;
-    -fx-hgap: 20;
-    -fx-alignment: center;
-    -fx-pref-width: 1000px;
-    -fx-pref-height: 600px;
-}
-
-.grid-item {
-    -fx-background-color: #D9D9D9;
-    -fx-pref-width: 150px;
-    -fx-pref-height: 100px;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-alignment: center;
-}
-
-/* Pagination Buttons
-#pagination {
-    -fx-spacing: 20;
-    -fx-padding: 10;
-    -fx-alignment: center;
-}
-
-#pagination-button {
-    -fx-background-color: #D9D9D9;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: black;
-    -fx-padding: 10 20;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-cursor: hand;
-}
-
-#pagination-button:hover {
-    -fx-background-color: #07A0AB;
-    -fx-text-fill: white;
-}
-
-#pagination-label {
-    -fx-font-size: 16px;
-    -fx-font-weight: bold;
-}
-
-/* Back Button 
-
-*/

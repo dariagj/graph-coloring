@@ -38,7 +38,7 @@ public class App extends Application {
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
@@ -60,14 +60,17 @@ public class App extends Application {
     Mode currentMode;
     private MediaPlayer mediaPlayer;
     private boolean isMusicPlaying = false;
+    private Region handle;
+    private StackPane switchContainer;
 
     final String lightMode = getClass().getResource("/styles/light-mode.css").toExternalForm();
     final String darkMode = getClass().getResource("/styles/dark-mode.css").toExternalForm();
+    final String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
         Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12);
-        
+
         this.primaryStage = stage;
 
         stage.setScene(createKingdomsScene());
@@ -82,7 +85,6 @@ public class App extends Application {
 
     private Scene createSceneWithStyles(Parent root) {
         Scene scene = new Scene(root);
-        String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
         scene.getStylesheets().add(generalStyles);
         applyCurrentMode(scene);
         return scene;
@@ -90,7 +92,6 @@ public class App extends Application {
 
     private Scene createSceneWithStyles(Parent root, double width, double height) {
         Scene scene = new Scene(root, width, height);
-        String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
         scene.getStylesheets().add(generalStyles);
         applyCurrentMode(scene);
         return scene;
@@ -170,26 +171,80 @@ public class App extends Application {
         }
     }
 
-    public Scene gameModes() { 
+    private HBox createToggle(String labelText) {
+        Label toggleText = new Label(labelText);
+        toggleText.getStyleClass().add("toggle-button-label");
+        
+        ToggleButton toggleButton = new ToggleButton("ON");
+        toggleButton.getStyleClass().add("toggle-button");
+    
+        // Check if the toggle is for music control
+        if (labelText.equalsIgnoreCase("MUSIC")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.play();
+                        isMusicPlaying = true;
+                    }
+                } else {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.pause();
+                        isMusicPlaying = false;
+                    }
+                }
+            });
+        } else {
+            // Existing toggle button behavior for other settings
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                } else {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                }
+            });
+        }
+        HBox toggleBox = new HBox(10, toggleText, toggleButton);
+        toggleBox.setAlignment(Pos.CENTER);
+        return toggleBox;
+    }
+
+    private void moveToggleAndApply(Region handle, Scene scene) {
+        toggleDarkMode(scene);
+        if (isDarkMode) {
+            handle.setTranslateX(0); // Move handle to the left for dark mode
+        } else {
+            handle.setTranslateX(9);  // Move handle to the right for light mode
+        }
+    }
+
+    private HBox switchtoggle() {
         // Toggle switch for light/dark mode
         Label sunIcon = new Label("☀️");
+        sunIcon.setMinHeight(30);
         Label moonIcon = new Label("🌙");
+        moonIcon.setMinHeight(30);
         Region toggleSwitch = new Region();
         toggleSwitch.setId("toggle-switch");
         
-        Region handle = new Region();
+        handle = new Region();
         handle.setId("handle");
 
-        StackPane switchContainer = new StackPane(toggleSwitch, handle);
-
-        handle.setPrefSize(5, 5);
-        handle.setTranslateX(2);
-
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
-        toggleContainer.setSpacing(10);
-        toggleContainer.setAlignment(Pos.TOP_RIGHT);
-        toggleContainer.setPadding(new Insets(10));        
+        switchContainer = new StackPane(toggleSwitch, handle);
+        switchContainer.setId("switch-container");
         
+        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
+        toggleContainer.setId("toggle-container");
+
+        return toggleContainer;
+    }
+
+    public Scene gameModes() {        
         // Title
         Label pickGameModeLabel = new Label("PICK GAME MODE");
         pickGameModeLabel.getStyleClass().add("pick-game-mode-label");
@@ -242,12 +297,10 @@ public class App extends Application {
     
         // Combine all elements
         BorderPane root = new BorderPane();
-        root.setTop(toggleContainer);
+        root.setTop(switchtoggle());
         root.setCenter(new VBox(30, titleBox, modesPane));
-        BorderPane.setAlignment(toggleContainer, Pos.TOP_RIGHT);
     
         menuScene = createSceneWithStyles(root, 1440, 850);
-
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, menuScene); // Trigger mode change on click
             // System.out.println("heeloo");
@@ -334,58 +387,6 @@ public class App extends Application {
         popupStage.show();
     }
 
-    private HBox createToggle(String labelText) {
-        Label toggleText = new Label(labelText);
-        toggleText.getStyleClass().add("toggle-button-label");
-        
-        ToggleButton toggleButton = new ToggleButton("ON");
-        toggleButton.getStyleClass().add("toggle-button");
-    
-        // Check if the toggle is for music control
-        if (labelText.equalsIgnoreCase("MUSIC")) {
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.play();
-                        isMusicPlaying = true;
-                    }
-                } else {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.pause();
-                        isMusicPlaying = false;
-                    }
-                }
-            });
-        } else {
-            // Existing toggle button behavior for other settings
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                } else {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
-                }
-            });
-        }
-        HBox toggleBox = new HBox(10, toggleText, toggleButton);
-        toggleBox.setAlignment(Pos.CENTER);
-        return toggleBox;
-    }
-
-    private void moveToggleAndApply(Region handle, Scene scene) {
-        toggleDarkMode(scene);
-        if (isDarkMode) {
-            handle.setTranslateX(0); // Move handle to the left for dark mode
-        } else {
-            handle.setTranslateX(5);  // Move handle to the right for light mode
-        }
-    }
-
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file);
@@ -460,82 +461,8 @@ public class App extends Application {
         settingsPane.getChildren().add(settingsIcon);
         return settingsPane;
     }
-
-    // private Scene fileSelectionScene() {
-    //     // Toggle switch for light/dark mode
-    //     Label sunIcon = new Label("☀️");
-    //     Label moonIcon = new Label("🌙");
-    //     Region toggleSwitch = new Region();
-    //     toggleSwitch.setId("toggle-switch");
-        
-    //     Region handle = new Region();
-    //     handle.setId("handle");        
-    //     handle.setPrefSize(5, 5);
-    //     handle.setTranslateX(2);
-
-    //     StackPane switchContainer = new StackPane(toggleSwitch, handle);
-    //     switchContainer.setOnMouseClicked(e -> {
-    //         moveToggleAndApply(handle, menuScene); // Trigger mode change on click
-    //         System.out.println("heeloo");
-    //     });
-
-    //     HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
-    //     toggleContainer.setSpacing(10);
-    //     toggleContainer.setAlignment(Pos.TOP_RIGHT);
-    //     toggleContainer.setPadding(new Insets(10));
-
-    //     GridPane filesGrid = new GridPane();
-    //     filesGrid.setId("files-grid");
-
-    //     List<String> graphFiles = getGraphFileNames(GRAPH_FOLDER_PATH);
-    //     if (graphFiles.isEmpty()) {
-    //         Label noFilesLabel = new Label("No graph files found in the folder.");
-    //         VBox noFilesBox = new VBox(noFilesLabel);
-    //         noFilesBox.setAlignment(Pos.CENTER);
-    //         filesGrid.getChildren().clear();
-    //         filesGrid.add(noFilesBox, 0, 0);
-    //     } else {
-    //         filesGrid.getChildren().clear(); // Clear previous buttons
-    //         for (int i = 0; i < graphFiles.size(); i++) {
-    //             String fileName = graphFiles.get(i);
-    //             Button fileButton = new Button(fileName);
-                
-    //             fileButton.getStyleClass().add("file-button");
-    //             fileButton.setOnAction(e -> {
-    //                 Graph graph = getGraphFromFile(fileName);
-    //                 primaryStage.setScene(gameScene(graph));  
-    //             });
-    //             // Add button to the grid at row (i / 5) and column (i % 5)
-    //             filesGrid.add(fileButton, i % 5, i / 5);
-    //         }
-    //     }    
-
-    //     VBox mainLayout = new VBox(toggleContainer, filesGrid);
-    //     mainLayout.setSpacing(20);
-    //     mainLayout.setPadding(new Insets(20));
-
-    //     return createSceneWithStyles(mainLayout, 1440, 850);
-    // }
     
     private Scene fileSelectionScene() {
-        // Toggle switch for light/dark mode
-        Label sunIcon = new Label("☀️");
-        Label moonIcon = new Label("🌙");
-        Region toggleSwitch = new Region();
-        toggleSwitch.setId("toggle-switch");
-        
-        Region handle = new Region();
-        handle.setId("handle");
-        handle.setPrefSize(20, 20);
-        handle.setTranslateX(2);
-    
-        StackPane switchContainer = new StackPane(toggleSwitch, handle);
-    
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
-        toggleContainer.setSpacing(10);
-        toggleContainer.setAlignment(Pos.CENTER_RIGHT);
-    
-        // Header with title and "Generate a Random Graph" button
         Button headerButton = new Button("Select a Graph From File");
         headerButton.setId("header-title");
     
@@ -545,6 +472,7 @@ public class App extends Application {
         HBox header = new HBox(headerButton, generateGraphButton);
         header.setSpacing(20);
         header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(20, 20, 10, 20));
         header.setId("header");
     
         // GridPane for file buttons
@@ -571,20 +499,23 @@ public class App extends Application {
                 filesGrid.add(fileButton, i % 5, i / 5); // 5 columns
             }
         }
+
+        VBox background = new VBox(header, filesGrid);
+        background.setId("background");
+        background.setLayoutX(90);
+        background.setLayoutY(135);
     
-        // Footer with navigation buttons and page indicator
-        Button previousPageButton = new Button("Previous Page");
-        previousPageButton.setId("nav-button");
+        // Button previousPageButton = new Button("Previous Page");
+        // previousPageButton.setId("nav-button");
     
-        Label pageIndicator = new Label("2/3");
+        Label pageIndicator = new Label("1/1");
         pageIndicator.setId("page-indicator");
     
-        Button nextPageButton = new Button("Next Page");
-        nextPageButton.setId("nav-button");
+        // Button nextPageButton = new Button("Next Page");
+        // nextPageButton.setId("nav-button");
     
-        HBox footer = new HBox(previousPageButton, pageIndicator, nextPageButton);
-        footer.setSpacing(20);
-        footer.setAlignment(Pos.CENTER);
+        // HBox footer = new HBox(previousPageButton, pageIndicator, nextPageButton);
+        HBox footer = new HBox(pageIndicator);
         footer.setId("footer");
     
         Button backButton = new Button("Back");
@@ -593,26 +524,22 @@ public class App extends Application {
             Scene showSelectGraph = showSelectGraph();
             primaryStage.setScene(showSelectGraph);
         });
+        
+        VBox mainLayout = new VBox(switchtoggle(), background, footer);
+        mainLayout.setAlignment(Pos.CENTER);
     
-        // Main layout with background
-        VBox mainLayout = new VBox(toggleContainer, header, filesGrid, footer, backButton);
-        mainLayout.setSpacing(20);
-        mainLayout.setPadding(new Insets(20));
-        mainLayout.setAlignment(Pos.TOP_CENTER);
+        BorderPane fullScreen = new BorderPane();
+        fullScreen.setCenter(mainLayout);
+        fullScreen.setBottom(backButton);
+        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
     
-        StackPane background = new StackPane(mainLayout);
-        background.setId("background"); // Set the teal-colored background with rounded corners
-    
-        Scene scene = createSceneWithStyles(background, 1440, 850);// Apply light mode by default
+        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, scene); // Trigger mode change on click
+            moveToggleAndApply(handle, scene); 
         });
         return scene;
-    }
+    } 
     
-    
-    
-
     private List<String> getGraphFileNames(String folderPath) {
         List<String> fileNames = new ArrayList<>();
         File folder = new File(folderPath);
