@@ -309,7 +309,7 @@ public class App extends Application {
         return menuScene;
     }
 
-    private void showSettingsPopup() {
+    private void showInGameSettingsPopup() {
         Stage popupStage = new Stage();
         popupStage.initOwner(primaryStage);
         popupStage.initModality(Modality.APPLICATION_MODAL);
@@ -351,12 +351,19 @@ public class App extends Application {
         quitButton.getStyleClass().add("restart-quit-button");
 
         quitButton.setOnAction(e -> {
-            System.out.println("hi");
-        });
+            System.out.println("==== QUIT BUTTON CLICKED ====");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            Scene gameModeScene = gameModes();
+            System.out.println("Switching to game modes scene");
+            primaryStage.setScene(gameModeScene);
+        });        
 
         restartButton.setOnAction(e -> {
-            System.out.println("heewlkfwje");
-        });
+            System.out.println("==== RESTART BUTTON CLICKED ====");
+            restartGame();
+            popupStage.close();
+        });        
 
         HBox musicToggle = createToggle("MUSIC");
         HBox soundToggle = createToggle("SOUND");
@@ -451,7 +458,7 @@ public class App extends Application {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showSettingsPopup());
+        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
 
         StackPane settingsPane = new StackPane();
 
@@ -568,7 +575,7 @@ public class App extends Application {
 
     private Scene gameScene(Graph graph) {
         BorderPane gameWindow = new BorderPane();
-
+        addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
         colorPalette.setAlignment(Pos.TOP_RIGHT);
         gameWindow.setLeft(colorPalette);
@@ -1074,7 +1081,118 @@ public class App extends Application {
             }
         }).start();
     }
-
+    //start
+    private void restartGame() {
+        System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
+        
+        // Clear all colors from nodes and reset node numbers if in random order mode
+        for (Node node : nodeMap.values()) {
+            System.out.println("Clearing node " + node.id); // Debug print for each node
+            Circle circle = (Circle) node.pane.getChildren().get(0);
+            circle.setFill(Color.WHITE);
+            node.color = Color.WHITE;
+            
+            // If in random order mode, also clear the numbers
+            if (currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO) {
+                // Remove the number text if it exists (it should be the second child)
+                if (node.pane.getChildren().size() > 1) {
+                    node.pane.getChildren().remove(1);
+                }
+            }
+        }
+        
+        // Reset game state
+        currentNodeNumber = 1;
+        usedColors.clear();
+        System.out.println("Restart completed"); // Debug print
+    }
+    
+    private void showGameSettingsPopup() {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        BorderPane settingsPanel = new BorderPane();
+        settingsPanel.setPadding(new Insets(15));
+        settingsPanel.setPrefSize(350, 250);
+    
+        Label title = new Label("SETTINGS");
+        title.setFont(Font.font(30));
+        title.setTextFill(Color.BLACK);
+    
+        Button closeButton = new Button("X");
+        closeButton.setFont(Font.font(20));
+        closeButton.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: black;");
+        closeButton.setOnAction(e -> popupStage.close());
+    
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
+        topBar.setCenter(title);
+        topBar.setRight(closeButton);
+    
+        settingsPanel.setTop(topBar);
+    
+        VBox contentBox = new VBox(15);
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setPadding(new Insets(10));
+    
+        Button restartButton = new Button("RESTART");
+        Button quitButton = new Button("QUIT GAME");
+        restartButton.getStyleClass().add("settings-button");
+        quitButton.getStyleClass().add("settings-button");
+    
+        // Updated quit button action
+        quitButton.setOnAction(e -> {
+            System.out.println("Quit clicked"); // Debug print
+            currentMode = Mode.NO_MODE_SELECTED; // Reset the mode
+            popupStage.close(); // Close settings window
+            primaryStage.setScene(gameModes()); // Return to game modes
+        });
+    
+        // Updated restart button action
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked"); // Debug print
+            restartGame();
+            popupStage.close();
+        });
+    
+        HBox musicToggle = createToggle("MUSIC");
+        HBox soundToggle = createToggle("SOUND");
+    
+        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+    
+        ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
+        modeToggle.setOnAction(e -> {
+            toggleDarkMode(popupStage.getScene());
+            if (isDarkMode) modeToggle.setText("Switch to Light Mode");
+            else modeToggle.setText("Switch to Dark Mode");
+        });
+        contentBox.getChildren().add(modeToggle);
+    
+        settingsPanel.setCenter(contentBox);
+    
+        Scene popupScene = createSceneWithStyles(settingsPanel);
+        popupStage.setScene(popupScene);
+    
+        popupStage.show();
+    }
+    
+    // 2. Modify your gameScene method by adding this line after creating the BorderPane:
+    void addSettingsToGame(BorderPane gameWindow) {
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
+        settingsIcon.setFitWidth(50);
+        settingsIcon.setFitHeight(50);
+        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+    
+        StackPane settingsPane = new StackPane(settingsIcon);
+        settingsPane.setPrefSize(50, 50);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setMargin(settingsIcon, new Insets(10));
+        
+        gameWindow.setTop(settingsPane);
+    }
+    //end
     public static void main(String[] args) {      
         launch(args);
     }
