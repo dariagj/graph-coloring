@@ -41,6 +41,7 @@ public class App extends Application {
     private final static double GRAPH_PANE_WIDTH = 600;
     private final static double GRAPH_PANE_HEIGHT = 400;
 
+
     private Stage primaryStage; 
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
@@ -55,7 +56,6 @@ public class App extends Application {
 
     private Scene menuScene;
     private StackPane centerPane;
-    private int currentNodeNumber = 1;
     private GameTimer gameTimer;
     private Node selectedNode;
     enum Mode {
@@ -219,6 +219,21 @@ public class App extends Application {
         HBox toggleBox = new HBox(10, toggleText, toggleButton);
         toggleBox.setAlignment(Pos.CENTER);
         return toggleBox;
+    }
+
+    private void undoMove() {
+        if(currentGraph.currentNodeNumber == 1) {
+            showWarning("First color something");
+            return;
+        }
+        for(Node node : nodeMap.values()) {
+            if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
+                Circle circle = (Circle) node.pane.getChildren().get(0);
+                circle.setFill(Color.WHITE);
+                node.color = Color.WHITE;
+            }
+        }
+        currentGraph.currentNodeNumber--;
     }
 
     private void moveToggleAndApply(Region handle, Scene scene) {
@@ -585,6 +600,7 @@ public class App extends Application {
 
     private Scene gameScene(Graph graph) {
         currentGraph = graph;
+        HBox buttonsPane = new HBox();
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
@@ -602,10 +618,11 @@ public class App extends Application {
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new Button("UNDO");
             undoButton.setOnAction(e -> {
-                //WIP
+                undoMove();
             });
-            gameWindow.setBottom(undoButton);
-            undoButton.setTranslateX(400);
+            undoButton.setTranslateX(700);
+            buttonsPane.getChildren().add(undoButton);
+            System.out.println("heeoo");
             
         }
         
@@ -614,6 +631,7 @@ public class App extends Application {
             showHint(giveHint());
         });
         hintButton.setTranslateX(300);
+        
         
         Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         // gameWindow.getChildren().add(graphPane);
@@ -632,7 +650,7 @@ public class App extends Application {
         });
         resetGraphButton.setTranslateX(500);
         
-        HBox buttonsPane = new HBox(hintButton, resetGraphButton);
+        buttonsPane.getChildren().addAll(hintButton, resetGraphButton);
         gameWindow.setBottom(buttonsPane);
         centerPane = new StackPane();
         centerPane.getChildren().add(graphPane);
@@ -912,14 +930,14 @@ public class App extends Application {
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
                     showWarning("Choose a color.");
-                } else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
-                    showWarning("You need to color node " + currentNodeNumber);
+                } else if(orderMatters() && node.numberInOrder != currentGraph.currentNodeNumber) {
+                    showWarning("You need to color node " +  currentGraph.currentNodeNumber);
                 } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
-                        currentNodeNumber++;
+                        currentGraph.currentNodeNumber++;
                         if (!usedColors.contains(selectedColor))
                             usedColors.add(selectedColor);                        
                     }       
@@ -1166,7 +1184,7 @@ public class App extends Application {
         centerPane.getChildren().add(newGraphPane);
         
         // Reset game state
-        currentNodeNumber = 1;
+        currentGraph.currentNodeNumber = 1;
         usedColors.clear();
         
         System.out.println("Restart completed"); // Debug print
