@@ -32,10 +32,15 @@ public class App extends Application {
 
     private List<Integer> vertices = new ArrayList<>();
     private Map<Integer, Node> nodeMap;
+    private Map<Integer, NodePos> initialNodePositions;
     private List<Edge> edges;
+    private Graph currentGraph;
 
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
+    private final static double GRAPH_PANE_WIDTH = 600;
+    private final static double GRAPH_PANE_HEIGHT = 400;
+
     private Stage primaryStage; 
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
@@ -51,6 +56,8 @@ public class App extends Application {
     private Scene menuScene;
     private StackPane centerPane;
     private int currentNodeNumber = 1;
+    private GameTimer gameTimer;
+    private Node selectedNode;
     enum Mode {
         NO_MODE_SELECTED,
         NORMAL_MODE,
@@ -329,7 +336,10 @@ public class App extends Application {
         Button closeButton = new Button("X");
         closeButton.setFont(Font.font(20));
         closeButton.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: black;");
-        closeButton.setOnAction(e -> popupStage.close());
+        closeButton.setOnAction(e -> {
+            popupStage.close();
+            gameTimer.start();
+        });
     
         // Top layout: BorderPane to center the title
         BorderPane topBar = new BorderPane();
@@ -574,6 +584,7 @@ public class App extends Application {
     }
 
     private Scene gameScene(Graph graph) {
+        currentGraph = graph;
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
@@ -583,8 +594,8 @@ public class App extends Application {
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
-        GameTimer timer = new GameTimer(timerPane);
-        timer.start();
+        gameTimer = new GameTimer(timerPane);
+        gameTimer.start();
         gameWindow.getChildren().add(timerPane);
 
         // check if current scene requires computer order
@@ -597,10 +608,32 @@ public class App extends Application {
             undoButton.setTranslateX(400);
             
         }
-
-        boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
-        Pane graphPane = createGraphPane(graph, enableComputerOrder, 600, 400);
+        
+        Button hintButton = new Button("HINT");
+        hintButton.setOnAction(e -> {
+            showHint(giveHint());
+        });
+        hintButton.setTranslateX(300);
+        
+        Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         // gameWindow.getChildren().add(graphPane);
+        
+        initialNodePositions = new HashMap<Integer, NodePos>();
+        for(Node node : nodeMap.values()) {
+            NodePos pos = new NodePos();
+            pos.x = node.x; 
+            pos.y = node.y;
+            initialNodePositions.put(node.id, pos);
+        }
+        
+        Button resetGraphButton = new Button("RESET GRAPH");
+        resetGraphButton.setOnAction(e -> {
+            resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        });
+        resetGraphButton.setTranslateX(500);
+        
+        HBox buttonsPane = new HBox(hintButton, resetGraphButton);
+        gameWindow.setBottom(buttonsPane);
         centerPane = new StackPane();
         centerPane.getChildren().add(graphPane);
 
@@ -667,6 +700,9 @@ public class App extends Application {
 
         for (Edge edge : edges) {
             Line line = connectNode(edge.source.pane, edge.target.pane);
+            if(edge.line != null) {
+                graphPane.getChildren().remove(edge.line);
+            }
             graphPane.getChildren().add(line);
             line.getStyleClass().add("node-line");
             line.toBack();
@@ -865,9 +901,11 @@ public class App extends Application {
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
                 
-                showHint(giveHint(node));
+                unselectNode();  // remove blue stroke for previously selected nodes
+                
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
+                selectedNode = node;
 
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
@@ -902,12 +940,17 @@ public class App extends Application {
 
         circle.setOnMouseReleased((MouseEvent event) -> {
             circle.setCursor(javafx.scene.Cursor.HAND);
-            circle.setStroke(Color.BLACK);
         });
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
 
+    private void unselectNode() {
+        if(selectedNode != null) {
+            Circle circle = (Circle) selectedNode.pane.getChildren().get(0); //get circle
+            circle.setStroke(Color.BLACK);
+        }
+    }
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
     }
@@ -978,7 +1021,28 @@ public class App extends Application {
         return scene;
     }
     
-    
+    private void resetGraphPosition(double width, double height) {
+        List<Set<Node>> components = detectComponents();
+        layoutComponents(components, width, height);
+
+        for (Node node : nodeMap.values()) {
+            Pane paneNode = node.pane;
+            NodePos pos = initialNodePositions.get(node.id);
+            paneNode.setLayoutX(pos.x);
+            paneNode.setLayoutY(pos.y);
+        }
+        Pane graphPane = (Pane) centerPane.getChildren().get(0);
+        for (Edge edge : edges) {
+            if(edge.line != null) {
+                graphPane.getChildren().remove(edge.line);
+            }
+            Line line = connectNode(edge.source.pane, edge.target.pane);
+            graphPane.getChildren().add(line);
+            line.getStyleClass().add("node-line");
+            line.toBack();
+            edge.line = line;
+        }
+    }
     // Display an alert for errors or validation messages
     private void showAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -1013,9 +1077,16 @@ public class App extends Application {
         }).start();
     }
 
-    private String giveHint(Node selectedNode) {
+    private String giveHint() {
+        if(selectedNode == null) {
+            return "Select a node";
+        }
+        if(usedColors.size() == 0) {
+            return "Seriously?";
+        }
         List<Color> availableColors = new ArrayList<>(usedColors); // proper copy, not same reference
         List<Color> unavailableColors = new ArrayList<Color>();    
+
 
         for(Node neighbour : selectedNode.adjacents) {
             if(neighbour.color == Color.WHITE) continue; 
@@ -1084,26 +1155,20 @@ public class App extends Application {
     //start
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-        
-        // Clear all colors from nodes and reset node numbers if in random order mode
-        for (Node node : nodeMap.values()) {
-            System.out.println("Clearing node " + node.id); // Debug print for each node
-            Circle circle = (Circle) node.pane.getChildren().get(0);
-            circle.setFill(Color.WHITE);
+        gameTimer.restartTimer();
+       
+        for (Node node : nodeMap.values()) 
             node.color = Color.WHITE;
-            
-            // If in random order mode, also clear the numbers
-            if (currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO) {
-                // Remove the number text if it exists (it should be the second child)
-                if (node.pane.getChildren().size() > 1) {
-                    node.pane.getChildren().remove(1);
-                }
-            }
-        }
+
+        centerPane.getChildren().remove(0); //remove graph pane
+        
+        Pane newGraphPane = createGraphPane(currentGraph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        centerPane.getChildren().add(newGraphPane);
         
         // Reset game state
         currentNodeNumber = 1;
         usedColors.clear();
+        
         System.out.println("Restart completed"); // Debug print
     }
     
@@ -1183,7 +1248,10 @@ public class App extends Application {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+        settingsIcon.setOnMouseClicked(event -> {
+            showInGameSettingsPopup();
+            gameTimer.stop();
+        });
     
         StackPane settingsPane = new StackPane(settingsIcon);
         settingsPane.setPrefSize(50, 50);
@@ -1231,6 +1299,10 @@ public class App extends Application {
     }
 
     private class Delta {
+        double x, y;
+    }
+
+    private class NodePos {
         double x, y;
     }
 }

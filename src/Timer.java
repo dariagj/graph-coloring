@@ -24,7 +24,6 @@ class Timer {
         }
         isRunning = false;
     }
-
     public int getSecondsElapsed() {
         return secondsElapsed;
     }
@@ -55,6 +54,12 @@ class GameTimer extends Timer {
         int seconds = secondsElapsed % 60;
         timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
+
+    public void restartTimer() {
+		secondsElapsed = 0;
+        timerLabel.setText("Time: 00:00");
+	}
+
 
 }
 

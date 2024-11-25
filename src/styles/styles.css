@@ -77,17 +77,6 @@
     -fx-font-size: 18;
 }
 
-.game-button {
-    -fx-pref-width: 320;
-    -fx-pref-height: 180;
-    -fx-font-size: 30;
-    -fx-background-radius: 20;
-    -fx-border-width: 0;
-    -fx-cursor: hand;
-    -fx-text-fill: white;
-    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
-}
-
 .pick-game-mode-label {
     -fx-font-size: 65;
 }
@@ -122,6 +111,7 @@
     -fx-background-radius: 20;
     -fx-border-width: 0;
     -fx-cursor: hand;
+    -fx-text-fill: white;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
 

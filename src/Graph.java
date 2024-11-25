@@ -51,6 +51,7 @@ class Graph {
     public boolean isTimerRunning() {
         return timer.isRunning;
     }
+	
     // Check if an edge already exists between two vertices
     private boolean edgeExists(int u, int v) {
         for (ColEdge edge : edges) {
