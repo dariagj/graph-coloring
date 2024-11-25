@@ -299,12 +299,14 @@
 #back-button {
     -fx-pref-width: 185;
     -fx-pref-height: 52;
-    -fx-background-radius: 5; 
-    -fx-background-color: #CC484C;
+    -fx-padding: 10 20;
+    -fx-background-radius: 5;
     -fx-border-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 2, 0, 1, 1);
     -fx-cursor: hand;
     -fx-alignment: center;
     -fx-font-size: 32;
+    -fx-font-weight: bold;
     -fx-translate-x: 35px;
     -fx-translate-y: -13px;
 }

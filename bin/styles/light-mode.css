@@ -98,25 +98,6 @@
     -fx-font-size: 12px;
 }
 
-#back-button {
-    -fx-background-color: #CC484C;
-    -fx-font-size: 14px;
-    -fx-font-weight: bold;
-    -fx-text-fill: white;
-    -fx-padding: 10 20;
-    -fx-border-radius: 5px;
-    -fx-background-radius: 5px;
-    -fx-cursor: hand;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 2, 0, 1, 1);
-    -fx-position: absolute;
-    -fx-left: 20px;
-    -fx-bottom: 20px;
-}
-
-#back-button:hover {
-    -fx-background-color: #A13638;
-}
-
 /*Game Modes styling*/
 /* General Styling */
 .root.light {
@@ -232,4 +213,8 @@
     -fx-background-color: #CC484C; 
     -fx-text-fill: #000000;
     -fx-font-size: 32;
+}
+
+#back-button:hover {
+    -fx-background-color: #A13638;
 }
