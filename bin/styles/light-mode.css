@@ -158,12 +158,13 @@
 
 /* Button Styling */
 .game-button {
-    -fx-text-fill: white;
+    -fx-text-fill: black;
+    -fx-opacity:0.6;
 }
 
 /* Specific Colors for Buttons */
 .game-button.purple {
-    -fx-background-color: #a34cff;
+    -fx-background-color: #9A21B4;
 }
 
 .game-button.green {

@@ -38,7 +38,7 @@ public class App extends Application {
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
@@ -244,7 +244,22 @@ public class App extends Application {
         return toggleContainer;
     }
 
-    public Scene gameModes() {        
+    public Scene gameModes() {   
+        StackPane root = new StackPane();
+        
+        // Set background image
+        Pane backgroundPane = new Pane();
+        backgroundPane.setId("kingdoms-background");
+        URL imagePath = getClass().getResource("/images/Background_four_castles.png");
+        if (imagePath == null) {
+            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
+            return new Scene(new Label("Background image not found"), 1440, 850);
+        }
+     
+        backgroundPane.setStyle("-fx-background-image: url('" +
+                imagePath.toExternalForm() + "'); "
+            );
+         
         // Title
         Label pickGameModeLabel = new Label("PICK GAME MODE");
         pickGameModeLabel.getStyleClass().add("pick-game-mode-label");
@@ -256,15 +271,19 @@ public class App extends Application {
         // Buttons with specific colors and styles
         Button buttonNormal = new Button("TO THE BITTER END");
         buttonNormal.getStyleClass().addAll("game-button", "purple");
+        // buttonNormal.setOpacity(0.9);
     
         Button buttonUndo = new Button("I CHANGED MY MIND");
         buttonUndo.getStyleClass().addAll("game-button", "green");
+        // buttonUndo.setOpacity(0.9);
     
         Button buttonRandomOrder = new Button("RANDOM ORDER");
         buttonRandomOrder.getStyleClass().addAll("game-button", "brown");
+        // buttonRandomOrder.setOpacity(0.9);
     
         Button buttonRandomMode = new Button("RANDOM MODE");
         buttonRandomMode.getStyleClass().addAll("game-button", "blue");
+        // buttonRandomMode.setOpacity(0.9);
     
         // Set button actions
         buttonNormal.setOnAction(e -> {
@@ -296,9 +315,11 @@ public class App extends Application {
         modesPane.add(buttonRandomMode, 1, 1);
     
         // Combine all elements
-        BorderPane root = new BorderPane();
-        root.setTop(switchtoggle());
-        root.setCenter(new VBox(30, titleBox, modesPane));
+        BorderPane BPRoot = new BorderPane();
+        BPRoot.setTop(switchtoggle());
+        BPRoot.setCenter(new VBox(30, titleBox, modesPane));
+        
+        root.getChildren().addAll(backgroundPane, BPRoot);
     
         menuScene = createSceneWithStyles(root, 1440, 850);
         switchContainer.setOnMouseClicked(e -> {
@@ -464,7 +485,6 @@ public class App extends Application {
         return mainScene;
     }
     
-
     private StackPane addSettingsButton() {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
         settingsIcon.setFitWidth(50);
