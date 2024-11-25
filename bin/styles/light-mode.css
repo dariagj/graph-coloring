@@ -159,24 +159,23 @@
 /* Button Styling */
 .game-button {
     -fx-text-fill: black;
-    -fx-opacity:0.6;
 }
 
 /* Specific Colors for Buttons */
 .game-button.purple {
-    -fx-background-color: #9A21B4;
+    -fx-background-color: rgba(154, 33, 180, 0.6);
 }
 
 .game-button.green {
-    -fx-background-color: #1abc9c;
+    -fx-background-color: rgba(42, 152, 101, 0.6);
 }
 
 .game-button.brown {
-    -fx-background-color: #cc7000;
+    -fx-background-color: rgba(154, 84, 4, 0.6);
 }
 
 .game-button.blue {
-    -fx-background-color: #3498db;
+    -fx-background-color: rgba(7, 160, 171, 0.6);
 }
 
 .restart-button {
@@ -215,6 +214,18 @@
 /*Daria*/
 #background {
     -fx-background-color: #07A0AB; 
+}
+
+#header-title {
+    -fx-background-color: #D9D9D9; 
+}
+
+#header-button {
+    -fx-background-color: #D9D9D9; 
+}
+
+#textinput {
+    -fx-background-color: #D9D9D9;
 }
 
 #back-button {

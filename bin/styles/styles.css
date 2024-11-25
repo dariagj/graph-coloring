@@ -84,12 +84,14 @@
     -fx-background-radius: 20;
     -fx-border-width: 0;
     -fx-cursor: hand;
-    -fx-text-fill: white;
-    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
 
 .pick-game-mode-label {
     -fx-font-size: 65;
+}
+
+#textinput {
+    -fx-pref-width: 70;
 }
 
 .toggle-button-label {
@@ -121,7 +123,6 @@
     -fx-font-size: 30;
     -fx-background-radius: 20;
     -fx-border-width: 0;
-    -fx-opacity:0.5;
     -fx-cursor: hand;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
@@ -169,27 +170,26 @@
 }
 
 #select-graph-button {
-    -fx-background-color: #2A9865;
+    -fx-background-color: rgba(42, 152, 101, 0.6);
     -fx-text-fill: black;
     -fx-font-size: 30;
     -fx-pref-width: 350;
     -fx-pref-height: 200;
     -fx-border-radius: 20;
     -fx-background-radius: 20;
-    -fx-opacity: 0.6;
     -fx-cursor: hand;
     -fx-font-weight: bold;
     /*-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
 }
 
 #generate-graph-button {
-    -fx-background-color: #9A21B4;
+    -fx-background-color: rgba(154, 33, 180, 0.6);
+    -fx-text-fill: black;
     -fx-font-size: 30;
     -fx-pref-width: 350;
     -fx-pref-height: 200;
     -fx-border-radius: 20;
     -fx-background-radius: 20;
-    -fx-opacity: 0.6;
     -fx-cursor: hand;
     -fx-font-weight: bold;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
@@ -227,7 +227,6 @@
     -fx-font-size: 28; 
     -fx-font-weight: bold;
     -fx-text-fill: #000000;
-    -fx-background-color: #D9D9D9; 
 }
 
 #header-button {
@@ -240,7 +239,6 @@
     -fx-alignment: center;
     -fx-text-fill: #000000;
     -fx-opacity: 0.5;
-    -fx-background-color: #D9D9D9; 
 }
 
 #files-grid {

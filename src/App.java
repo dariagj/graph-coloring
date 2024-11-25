@@ -604,6 +604,104 @@ public class App extends Application {
         return fileNames;
     }
 
+    private Scene setupRandomSelectMenu() {
+        BorderPane root = new BorderPane();
+    
+        // Main Background
+        root.setStyle("-fx-background-color: white;");
+    
+        // Centered teal rectangle
+        VBox tealContainer = new VBox(20);
+        tealContainer.setAlignment(Pos.CENTER);
+        tealContainer.setStyle("-fx-background-color: #00b3b3; -fx-padding: 20px;");
+        tealContainer.setMaxWidth(700);
+        tealContainer.setMaxHeight(400);
+    
+        // Top Buttons
+        Button selectFileButton = new Button("Select a Graph from File");
+        selectFileButton.setId("header-button");
+    
+        Button randomGraphButton = new Button("Generate a Random Graph");
+        randomGraphButton.setId("header-title");
+
+        HBox header = new HBox(selectFileButton, randomGraphButton);
+        header.setSpacing(20);
+        header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(20, 20, 10, 20));
+        header.setId("header");
+    
+        // Input Section
+        GridPane inputGrid = new GridPane();
+        inputGrid.setHgap(10);
+        inputGrid.setVgap(10);
+        inputGrid.setAlignment(Pos.CENTER);
+    
+        Label verticesLabel = new Label("Number of Vertices:");
+        TextField verticesField = new TextField();
+        verticesField.setId("textinput");
+    
+        Label edgesLabel = new Label("Number of Edges:");
+        TextField edgesField = new TextField();
+        edgesField.setId("textinput");
+    
+        inputGrid.add(verticesLabel, 0, 0);
+        inputGrid.add(verticesField, 1, 0);
+        inputGrid.add(edgesLabel, 0, 1);
+        inputGrid.add(edgesField, 1, 1);
+    
+        // Generate Button
+        Button generateButton = new Button("Generate Graph");
+        generateButton.setOnAction(e -> {
+            try {
+                int vertices = Integer.parseInt(verticesField.getText());
+                int edges = Integer.parseInt(edgesField.getText());
+    
+                if (edges < vertices - 1 || edges > vertices * (vertices - 1) / 2) {
+                    showAlert("Invalid number of edges", "Must be between " +
+                            (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
+                    return;
+                }
+                Graph graph = new Graph(vertices, edges);
+                graph.generateRandomConnectedGraph();
+                Scene game = gameScene(graph);
+                primaryStage.setScene(game);
+            } catch (NumberFormatException ex) {
+                showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
+            }
+        });
+    
+        // Assemble Components in the Teal Rectangle
+        tealContainer.getChildren().addAll(header, inputGrid, generateButton);
+    
+        // Add Teal Rectangle to the Center
+        VBox background = new VBox(header, inputGrid);
+        background.setId("background");
+        background.setLayoutX(90);
+        background.setLayoutY(135);
+    
+        // Back Button (Bottom-Left)
+        Button backButton = new Button("Back");
+        backButton.setId("back-button");
+        backButton.setOnAction(e -> {
+            Scene showSelectGraph = showSelectGraph();
+            primaryStage.setScene(showSelectGraph);
+        });
+
+        VBox mainLayout = new VBox(switchtoggle(), background);
+        mainLayout.setAlignment(Pos.CENTER);
+    
+        BorderPane fullScreen = new BorderPane();
+        fullScreen.setCenter(mainLayout);
+        fullScreen.setBottom(backButton);
+        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
+    
+        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, scene); 
+        });
+        return scene;
+    } 
+
     private Scene gameScene(Graph graph) {
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
@@ -626,7 +724,6 @@ public class App extends Application {
             });
             gameWindow.setBottom(undoButton);
             undoButton.setTranslateX(400);
-            
         }
 
         boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
@@ -952,107 +1049,7 @@ public class App extends Application {
             line.setEndY(edge.target.pane.getLayoutY());
         }
     }
-
-    private Scene setupRandomSelectMenu() {
-        BorderPane root = new BorderPane();
-    
-        // Main Background
-        root.setStyle("-fx-background-color: white;");
-    
-        // Centered teal rectangle
-        VBox tealContainer = new VBox(20);
-        tealContainer.setAlignment(Pos.CENTER);
-        tealContainer.setStyle("-fx-background-color: #00b3b3; -fx-padding: 20px;");
-        tealContainer.setMaxWidth(700);
-        tealContainer.setMaxHeight(400);
-    
-        // Top Buttons
-        Button selectFileButton = new Button("Select a Graph from File");
-        selectFileButton.setId("header-button");
-    
-        Button randomGraphButton = new Button("Generate a Random Graph");
-        randomGraphButton.setId("header-title");
-
-        HBox header = new HBox(selectFileButton, randomGraphButton);
-        header.setSpacing(20);
-        header.setAlignment(Pos.CENTER);
-        header.setPadding(new Insets(20, 20, 10, 20));
-        header.setId("header");
-    
-        // Input Section
-        GridPane inputGrid = new GridPane();
-        inputGrid.setHgap(10);
-        inputGrid.setVgap(10);
-        inputGrid.setAlignment(Pos.CENTER);
-    
-        Label verticesLabel = new Label("Number of Vertices:");
-        TextField verticesField = new TextField();
-        verticesField.setPrefWidth(70);
-    
-        Label edgesLabel = new Label("Number of Edges:");
-        TextField edgesField = new TextField();
-        edgesField.setPrefWidth(70);
-    
-        inputGrid.add(verticesLabel, 0, 0);
-        inputGrid.add(verticesField, 1, 0);
-        inputGrid.add(edgesLabel, 0, 1);
-        inputGrid.add(edgesField, 1, 1);
-    
-        // Generate Button
-        Button generateButton = new Button("Generate Graph");
-        generateButton.setOnAction(e -> {
-            try {
-                int vertices = Integer.parseInt(verticesField.getText());
-                int edges = Integer.parseInt(edgesField.getText());
-    
-                if (edges < vertices - 1 || edges > vertices * (vertices - 1) / 2) {
-                    showAlert("Invalid number of edges", "Must be between " +
-                            (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
-                    return;
-                }
-                Graph graph = new Graph(vertices, edges);
-                graph.generateRandomConnectedGraph();
-                Scene game = gameScene(graph);
-                primaryStage.setScene(game);
-            } catch (NumberFormatException ex) {
-                showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
-            }
-        });
-    
-        // Assemble Components in the Teal Rectangle
-        tealContainer.getChildren().addAll(header, inputGrid, generateButton);
-    
-        // Add Teal Rectangle to the Center
-        VBox background = new VBox(header, inputGrid);
-        background.setId("background");
-        background.setLayoutX(90);
-        background.setLayoutY(135);
-    
-        // Back Button (Bottom-Left)
-        Button backButton = new Button("Back");
-        backButton.setId("back-button");
-        backButton.setOnAction(e -> {
-            Scene showSelectGraph = showSelectGraph();
-            primaryStage.setScene(showSelectGraph);
-        });
-
-       VBox mainLayout = new VBox(switchtoggle(), background);
-        mainLayout.setAlignment(Pos.CENTER);
-    
-        BorderPane fullScreen = new BorderPane();
-        fullScreen.setCenter(mainLayout);
-        fullScreen.setBottom(backButton);
-        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
-    
-        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-        switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, scene); 
-        });
-        return scene;
-    } 
-    
-    
-    
+        
     // Display an alert for errors or validation messages
     private void showAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
