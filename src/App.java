@@ -936,21 +936,30 @@ public class App extends Application {
     private Scene setupRandomSelectMenu() {
         BorderPane root = new BorderPane();
     
-        VBox container = new VBox(20); // Main container with spacing
-        container.setAlignment(Pos.CENTER);
+        // Main Background
+        root.setStyle("-fx-background-color: white;");
     
-        // Title Buttons
-        HBox topButtons = new HBox(20);
-        topButtons.setAlignment(Pos.CENTER);
+        // Centered teal rectangle
+        VBox tealContainer = new VBox(20);
+        tealContainer.setAlignment(Pos.CENTER);
+        tealContainer.setStyle("-fx-background-color: #00b3b3; -fx-padding: 20px;");
+        tealContainer.setMaxWidth(700);
+        tealContainer.setMaxHeight(400);
     
+        // Top Buttons
         Button selectFileButton = new Button("Select a Graph from File");
-        selectFileButton.setDisable(true);
+        selectFileButton.setId("header-button");
     
         Button randomGraphButton = new Button("Generate a Random Graph");
+        randomGraphButton.setId("header-title");
+
+        HBox header = new HBox(selectFileButton, randomGraphButton);
+        header.setSpacing(20);
+        header.setAlignment(Pos.CENTER);
+        header.setPadding(new Insets(20, 20, 10, 20));
+        header.setId("header");
     
-        topButtons.getChildren().addAll(selectFileButton, randomGraphButton);
-    
-        // Vertices and Edges Input
+        // Input Section
         GridPane inputGrid = new GridPane();
         inputGrid.setHgap(10);
         inputGrid.setVgap(10);
@@ -969,14 +978,7 @@ public class App extends Application {
         inputGrid.add(edgesLabel, 0, 1);
         inputGrid.add(edgesField, 1, 1);
     
-        // Generate Graph and Back Buttons
-        HBox bottomButtons = new HBox(20);
-        bottomButtons.setAlignment(Pos.CENTER);
-    
-        Button backButton = new Button("Back");
-        backButton.setId("back-button");
-        backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
-    
+        // Generate Button
         Button generateButton = new Button("Generate Graph");
         generateButton.setOnAction(e -> {
             try {
@@ -997,32 +999,38 @@ public class App extends Application {
             }
         });
     
-        bottomButtons.getChildren().addAll(backButton, generateButton);
+        // Assemble Components in the Teal Rectangle
+        tealContainer.getChildren().addAll(header, inputGrid, generateButton);
     
-        // // Toggle Dark Mode Button
-        // Button modeToggleButton = new Button("Dark Mode");
-        // modeToggleButton.setOnAction(e -> {
-        //     isDarkMode = !isDarkMode;
-        //     modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
-        //     String cssFile = isDarkMode ? "dark-mode.css" : "light-mode.css";
-        //     root.getScene().getStylesheets().clear();
-        //     root.getScene().getStylesheets().add(getClass().getResource(cssFile).toExternalForm());
-        // });
+        // Add Teal Rectangle to the Center
+        VBox background = new VBox(header, inputGrid);
+        background.setId("background");
+        background.setLayoutX(90);
+        background.setLayoutY(135);
     
-        bottomButtons.getChildren().add(switchtoggle());
+        // Back Button (Bottom-Left)
+        Button backButton = new Button("Back");
+        backButton.setId("back-button");
+        backButton.setOnAction(e -> {
+            Scene showSelectGraph = showSelectGraph();
+            primaryStage.setScene(showSelectGraph);
+        });
+
+       VBox mainLayout = new VBox(switchtoggle(), background);
+        mainLayout.setAlignment(Pos.CENTER);
     
-        // Add everything to the container
-        container.getChildren().addAll(topButtons, inputGrid, bottomButtons);
-        root.setCenter(container);
+        BorderPane fullScreen = new BorderPane();
+        fullScreen.setCenter(mainLayout);
+        fullScreen.setBottom(backButton);
+        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
     
-        Scene scene = createSceneWithStyles(root, 1000, 700);
+        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
-            // System.out.println("heeloo");
+            moveToggleAndApply(handle, scene); 
         });
         return scene;
-
-    }    
+    } 
+    
     
     
     // Display an alert for errors or validation messages
