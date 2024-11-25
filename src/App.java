@@ -133,21 +133,20 @@ public class App extends Application {
         playButton.setId("play-button");
 
         playButton.setOnMouseEntered(e -> {
-            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");
+            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); cursor:pointer;");
         });
         playButton.setOnMouseExited(e -> {
-            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");
+            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); cursor:normal;");
         });
 
         playButton.setOnAction(event -> {
             // System.out.println("Play button clicked!");
-            // Change to the scene for the menus
             primaryStage.setScene(gameModes());
         });
         StackPane settingsButton = addSettingsButton();
         
         // Center layout for title and button
-        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
+        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton);
         centerLayout.setAlignment(Pos.CENTER);
     
         // Add components to root
@@ -434,7 +433,6 @@ public class App extends Application {
         randomGraphButton.setId("generate-graph-button");
     
         Button backButton = new Button("Back");
-        backButton.setPrefHeight(50);
         backButton.setId("back-button");
     
         // Button actions
@@ -466,23 +464,19 @@ public class App extends Application {
         buttonContainer.setPadding(new Insets(20));
         buttonContainer.setId("button-container");
     
-        VBox contentLayout = new VBox(40, buttonContainer, backButton);
+        VBox contentLayout = new VBox(10, switchtoggle(), buttonContainer, backButton);
         contentLayout.setAlignment(Pos.BOTTOM_LEFT);
         VBox.setMargin(backButton, new Insets(20));
     
         // Root layout
         StackPane root = new StackPane();
         root.getChildren().addAll(backgroundImage, contentLayout);
-    
-        // Initialize scene
-        mainScene = createSceneWithStyles(root, 1440, 850);
-        mainScene.getStylesheets().clear();
-        mainScene.getStylesheets().add(getClass().getResource("/styles/styles.css").toExternalForm());
-    
-        // Dark mode toggle
-        modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
-    
-        return mainScene;
+
+        Scene scene = createSceneWithStyles(root, 1440, 850);// Apply light mode by default
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, scene); 
+        });
+        return scene;
     }
     
     private StackPane addSettingsButton() {
