@@ -121,6 +121,7 @@
     -fx-font-size: 30;
     -fx-background-radius: 20;
     -fx-border-width: 0;
+    -fx-opacity:0.5;
     -fx-cursor: hand;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
