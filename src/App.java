@@ -253,7 +253,7 @@ public class App extends Application {
         VBox titleBox = new VBox(pickGameModeLabel);
         titleBox.setAlignment(Pos.CENTER);
         
-        // Buttons with specific colors and styles
+        // Buttons
         Button buttonNormal = new Button("TO THE BITTER END");
         buttonNormal.getStyleClass().addAll("game-button", "purple");
     
@@ -924,29 +924,47 @@ public class App extends Application {
 
     private Scene setupRandomSelectMenu() {
         BorderPane root = new BorderPane();
-        FlowPane menuPane = new FlowPane();
-        menuPane.setAlignment(Pos.CENTER);
-        menuPane.setHgap(10);
     
-        Button backButton = new Button("Back");
-        backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
+        VBox container = new VBox(20); // Main container with spacing
+        container.setAlignment(Pos.CENTER);
     
-        Button modeToggleButton = new Button("Dark Mode");
-        modeToggleButton.setOnAction(e -> {
-            isDarkMode = !isDarkMode;
-            modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
-            String cssFile = isDarkMode ? "dark-mode.css" : "light-mode.css";
-            root.getScene().getStylesheets().clear();
-            root.getScene().getStylesheets().add(getClass().getResource(cssFile).toExternalForm());
-        });
+        // Title Buttons
+        HBox topButtons = new HBox(20);
+        topButtons.setAlignment(Pos.CENTER);
+    
+        Button selectFileButton = new Button("Select a Graph from File");
+        selectFileButton.setDisable(true);
+    
+        Button randomGraphButton = new Button("Generate a Random Graph");
+    
+        topButtons.getChildren().addAll(selectFileButton, randomGraphButton);
+    
+        // Vertices and Edges Input
+        GridPane inputGrid = new GridPane();
+        inputGrid.setHgap(10);
+        inputGrid.setVgap(10);
+        inputGrid.setAlignment(Pos.CENTER);
     
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
-        verticesField.setPrefWidth(50);
+        verticesField.setPrefWidth(70);
     
         Label edgesLabel = new Label("Number of Edges:");
         TextField edgesField = new TextField();
-        edgesField.setPrefWidth(50);
+        edgesField.setPrefWidth(70);
+    
+        inputGrid.add(verticesLabel, 0, 0);
+        inputGrid.add(verticesField, 1, 0);
+        inputGrid.add(edgesLabel, 0, 1);
+        inputGrid.add(edgesField, 1, 1);
+    
+        // Generate Graph and Back Buttons
+        HBox bottomButtons = new HBox(20);
+        bottomButtons.setAlignment(Pos.CENTER);
+    
+        Button backButton = new Button("Back");
+        backButton.setId("back-button");
+        backButton.setOnAction(e -> primaryStage.setScene(showSelectGraph()));
     
         Button generateButton = new Button("Generate Graph");
         generateButton.setOnAction(e -> {
@@ -968,15 +986,32 @@ public class App extends Application {
             }
         });
     
-        menuPane.getChildren().addAll(verticesLabel, verticesField, edgesLabel, edgesField, generateButton, backButton, modeToggleButton);
-        root.setTop(menuPane);
-        root.setPrefSize(1000, 700);
+        bottomButtons.getChildren().addAll(backButton, generateButton);
     
-        Scene scene = new Scene(root);
-        String initialCss = isDarkMode ? "dark-mode.css" : "light-mode.css";
-        scene.getStylesheets().add(getClass().getResource(initialCss).toExternalForm());
+        // // Toggle Dark Mode Button
+        // Button modeToggleButton = new Button("Dark Mode");
+        // modeToggleButton.setOnAction(e -> {
+        //     isDarkMode = !isDarkMode;
+        //     modeToggleButton.setText(isDarkMode ? "Light Mode" : "Dark Mode");
+        //     String cssFile = isDarkMode ? "dark-mode.css" : "light-mode.css";
+        //     root.getScene().getStylesheets().clear();
+        //     root.getScene().getStylesheets().add(getClass().getResource(cssFile).toExternalForm());
+        // });
+    
+        bottomButtons.getChildren().add(switchtoggle());
+    
+        // Add everything to the container
+        container.getChildren().addAll(topButtons, inputGrid, bottomButtons);
+        root.setCenter(container);
+    
+        Scene scene = createSceneWithStyles(root, 1000, 700);
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
+            // System.out.println("heeloo");
+        });
         return scene;
-    }
+
+    }    
     
     
     // Display an alert for errors or validation messages

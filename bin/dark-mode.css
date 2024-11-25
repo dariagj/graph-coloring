@@ -206,17 +206,23 @@
 .label {
     -fx-text-fill: white;
     -fx-font-weight: bold;
+    -fx-font-size: 14px;
 }
 
 .text-field {
     -fx-background-color: #cfcfcf;
     -fx-border-color: black;
+    -fx-pref-height: 30px;
 }
 
 .button {
     -fx-background-color: #004400;
     -fx-text-fill: white;
     -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 5 10 5 10;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
 }
 
 #back-button {
@@ -224,3 +230,7 @@
     -fx-text-fill: white;
 }
 
+.button:disabled {
+    -fx-background-color: #555555;
+    -fx-text-fill: white;
+}
