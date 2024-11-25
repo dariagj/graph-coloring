@@ -341,20 +341,30 @@
 /* Back Button 
 
 */
-
-
+/*random select graph*/
 .root {
-    -fx-background-color: #42A8A4;
+    -fx-background-color: #00b3b3;
 }
-.button {
-    -fx-background-color: #FFFFFF;
-    -fx-text-fill: #000000;
-    -fx-font-size: 14px;
-    -fx-font-family: "Arial";
-    -fx-padding: 10;
+
+.label {
+    -fx-text-fill: black;
+    -fx-font-weight: bold;
 }
+
 .text-field {
-    -fx-background-color: #F0F0F0;
-    -fx-text-fill: #000000;
-    -fx-font-size: 14px;
+    -fx-background-color: white;
+    -fx-border-color: black;
 }
+
+.button {
+    -fx-background-color: #008000;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+#back-button {
+    -fx-background-color: #800000;
+    -fx-text-fill: white;
+}
+
+

@@ -197,3 +197,30 @@
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
 }
+
+/*random select graph*/
+.root {
+    -fx-background-color: #55789c;
+}
+
+.label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.text-field {
+    -fx-background-color: #cfcfcf;
+    -fx-border-color: black;
+}
+
+.button {
+    -fx-background-color: #004400;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+#back-button {
+    -fx-background-color: #660000;
+    -fx-text-fill: white;
+}
+

@@ -152,6 +152,56 @@
     -fx-pref-height: 20;
 } */
 
+/*Nisrine*/
+#button-container {
+    -fx-translate-y: -250px; /* Moves the button container higher */
+}
+
+#menu-button {
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-opacity: 0.6;
+    -fx-text-fill: white; /* Ensure the text is visible on any background */
+    -fx-alignment: center; /* Center the text */
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-pref-width: 760; /* Make the button wider */
+    -fx-pref-height: 300; /* Make the button taller */
+    -fx-font-size: 48; /* Increase font size for the text */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Add a slight shadow */
+}
+
+/* Style specific to the "Select Graph From File" button */
+#select-graph-button {
+    -fx-font-size: 35;
+    -fx-background-color: #2A9865; /* Green background */
+    -fx-text-fill: black; /* Text color */
+    -fx-pref-width: 442; /* Make the button wider */
+    -fx-pref-height: 200;
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-opacity: 0.6;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Add a slight shadow */  
+}
+
+/* Style specific to the "Generate a Random Graph" button */
+#generate-graph-button {
+    -fx-font-size: 35;
+    -fx-background-color: #9A21B4; /* Purple background */
+    -fx-text-fill: black; /* Text color */
+    -fx-pref-width: 442; /* Make the button wider */
+    -fx-pref-height: 200; /* Make the button taller */
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-opacity: 0.6;
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Add a slight shadow */
+}
+
 /*Daria*/
 #background {
     -fx-background-radius: 15; 
