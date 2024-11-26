@@ -10,11 +10,13 @@ class Graph {
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
     private int chromaticNumber;
+	public int currentNodeNumber;
 
 
     public Graph(int vertexCount, int edgeCount) {
         this.vertexCount = vertexCount;
         this.edgeCount = edgeCount;
+		currentNodeNumber = 1;
         this.edges = new ArrayList<>();
         this.adjacencyList = new ArrayList<>();
         for (int i = 0 ; i < vertexCount + 1; i++) {

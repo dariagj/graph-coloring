@@ -95,7 +95,7 @@ public class ColorPalette extends VBox {
         
         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
         // Add the selected stylesheet
-        this.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
+        this.getStylesheets().add(getClass().getResource("styles/" + stylesheet).toExternalForm());
     }
     
     private void selectColor(Color color) {

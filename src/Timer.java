@@ -56,6 +56,12 @@ class GameTimer extends Timer {
         timerLabel.setText(String.format("Time: %02d:%02d", minutes, seconds));
     }
 
+    public void restartTimer() {
+		secondsElapsed = 0;
+        timerLabel.setText("Time: 00:00");
+	}
+
+
 }
 
 class ReadGraphTimer extends Timer {

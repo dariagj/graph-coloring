@@ -33,9 +33,15 @@ public class App extends Application {
     private List<Integer> vertices = new ArrayList<>();
     private Map<Integer, Node> nodeMap;
     private List<Edge> edges;
+    private Map<Integer, NodePos> initialNodePositions;
+    private Graph currentGraph;
 
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
+    private final static double GRAPH_PANE_WIDTH = 600;
+    private final static double GRAPH_PANE_HEIGHT = 400;
+    private final static boolean DEBUG = false;
+
     private Stage primaryStage; 
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
@@ -43,14 +49,18 @@ public class App extends Application {
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
+    private GameTimer gameTimer;
+    private Node selectedNode;
+
 
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private List<Color> usedColors; 
+    private HashMap<Color, Integer> usedColors; 
+    private List<Node> undoneNodes;
+
 
     private Scene menuScene;
     private StackPane centerPane;
-    private int currentNodeNumber = 1;
     enum Mode {
         NO_MODE_SELECTED,
         NORMAL_MODE,
@@ -230,7 +240,11 @@ public class App extends Application {
         // Close Button ("X" in the top-right corner)
         Button closeButton = new Button("X");
         closeButton.getStyleClass().add("settings-close-button");
-        closeButton.setOnAction(e -> popupStage.close());
+        closeButton.setOnAction(e -> {
+            popupStage.close();
+            gameTimer.start();
+        });
+
     
         // Top layout: BorderPane to center the title
         BorderPane topBar = new BorderPane();
@@ -481,6 +495,58 @@ public class App extends Application {
         return menuScene;
     }
 
+    private void undoMove() {
+        if(currentGraph.currentNodeNumber == 1) {
+            showWarning("First color something");
+            return;
+        }
+        for(Node node : nodeMap.values()) {
+            if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
+                Node nodeCopy = new Node(node.id);
+                nodeCopy.pane = node.pane;
+                nodeCopy.color = node.color; //we only care about ID, pane and color
+                decrementOrRemove(usedColors, nodeCopy.color); 
+                undoneNodes.add(nodeCopy);
+                Circle circle = (Circle) node.pane.getChildren().get(0);
+                circle.setFill(Color.WHITE);
+                node.color = Color.WHITE;
+                //number of that color = number of that color - 1
+                //if 0 then remove
+            }
+        }
+        currentGraph.currentNodeNumber--;
+        if(DEBUG) {
+            System.out.println("Colors after undo:");
+            for(Color color : usedColors.keySet()) 
+                System.out.println(color + ": " + usedColors.get(color));
+        }
+    }
+    private void redoMove() {
+        if(undoneNodes.isEmpty()) {
+            showWarning("Redo is empty");
+            return;
+        }
+        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1);
+        Circle circle = (Circle) lastNode.pane.getChildren().get(0);
+        circle.setFill(lastNode.color);
+
+        currentGraph.currentNodeNumber++;
+        //add color to colors map, if doesnt exist, create one
+        usedColors.put(lastNode.color, usedColors.getOrDefault(lastNode.color, 0) + 1);
+
+        //change back the color
+        for(Node node : nodeMap.values())
+            if(node.id == lastNode.id) 
+                node.color = lastNode.color;
+
+            if(DEBUG) {
+                System.out.println("Colors after undo:");
+                for(Color color : usedColors.keySet()) 
+                    System.out.println(color + ": " + usedColors.get(color));
+            }
+        
+    }
+
     private Scene showSelectGraph() {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
@@ -725,6 +791,7 @@ public class App extends Application {
     } 
 
     private Scene gameScene(Graph graph) {
+        currentGraph = graph;
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
@@ -734,12 +801,21 @@ public class App extends Application {
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
-        GameTimer timer = new GameTimer(timerPane);
-        timer.start();
-        gameWindow.getChildren().add(timerPane);
+        gameTimer = new GameTimer(timerPane);
+        gameTimer.start();
 
-        boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
-        Pane graphPane = createGraphPane(graph, enableComputerOrder, 600, 400);
+        gameWindow.getChildren().add(timerPane);
+        
+        Pane graphPane = createGraphPane(graph, orderMatters(), 600, 400);
+
+        initialNodePositions = new HashMap<Integer, NodePos>();
+        for(Node node : nodeMap.values()) {
+            NodePos pos = new NodePos();
+            pos.x = node.x; 
+            pos.y = node.y;
+            initialNodePositions.put(node.id, pos);
+        }
+        
         // gameWindow.getChildren().add(graphPane);
         centerPane = new StackPane();
         centerPane.getChildren().add(graphPane);
@@ -753,18 +829,35 @@ public class App extends Application {
 
         // Add the Hint button
         Button hintButton = new Button("HINT");
-        hintButton.getStyleClass().add("hint-button");
+        hintButton.getStyleClass().addAll("game-scene-button", "hint-button");
         bottomButtons.getChildren().add(hintButton);
+
+        hintButton.setOnAction(e -> {
+            showHint(giveHint());
+        });
         
         // check if current scene requires computer order
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new Button("UNDO");
+            undoButton.getStyleClass().addAll("game-scene-button", "undo-button");
             undoButton.setOnAction(e -> {
-                //WIP
+                undoMove();
             });
-            gameWindow.setBottom(undoButton);
-            undoButton.setTranslateX(400);
+            Button redoButton = new Button("REDO");
+            redoButton.getStyleClass().addAll("game-scene-button", "redo-button");
+            redoButton.setOnAction(e -> {
+                redoMove();
+            });
+            bottomButtons.getChildren().addAll(undoButton, redoButton);
+
         }
+
+        Button resetGraphButton = new Button("RESET GRAPH");
+        resetGraphButton.setOnAction(e -> {
+            resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        });
+        resetGraphButton.getStyleClass().addAll("game-scene-button", "reset-graph-button");
+        bottomButtons.getChildren().add(resetGraphButton);
         
         gameWindow.setBottom(bottomButtons);
 
@@ -779,9 +872,10 @@ public class App extends Application {
     public Pane createGraphPane(Graph graph, boolean enableComputerOrdering, double width, double height) {
         Pane graphPane = new Pane();
 
-        usedColors = new ArrayList<Color>();
+        usedColors = new HashMap<Color, Integer>();
         nodeMap = new HashMap<>();
         edges = new ArrayList<>();
+        undoneNodes = new ArrayList<>();
 
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();
@@ -832,6 +926,9 @@ public class App extends Application {
         }
 
         for (Edge edge : edges) {
+            if(edge.line != null) {
+                graphPane.getChildren().remove(edge.line);
+            }
             Line line = connectNode(edge.source.pane, edge.target.pane);
             graphPane.getChildren().add(line);
             line.getStyleClass().add("node-line");
@@ -1031,26 +1128,31 @@ public class App extends Application {
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
                 
-                showHint(giveHint(node));
+                unselectNode();
+
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
+                selectedNode = node;
 
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
                     showWarning("Choose a color.");
-                } else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
-                    showWarning("You need to color node " + currentNodeNumber);
+                } else if(orderMatters() && node.numberInOrder != currentGraph.currentNodeNumber) {
+                    showWarning("You need to color node " + currentGraph.currentNodeNumber);
                 } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
                         playClickSound(); // Play sound when node is colored
-                        currentNodeNumber++;
-                        if (!usedColors.contains(selectedColor))
-                            usedColors.add(selectedColor);                        
+                        currentGraph.currentNodeNumber++;
+                        undoneNodes = new ArrayList<Node>(); //reset undone nodes array every time you color a node
+                        if (!usedColors.containsKey(selectedColor))
+                            usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
+                            //either initialize a new color or add 1 to the count     
+                    
                     }       
                 } else if (showWarnings) {
                     showWarning("Invalid move! Adjacent nodes cannot share the same color.");
@@ -1069,11 +1171,41 @@ public class App extends Application {
 
         circle.setOnMouseReleased((MouseEvent event) -> {
             circle.setCursor(javafx.scene.Cursor.HAND);
-            circle.setStroke(Color.BLACK);
         });
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
+
+    private void unselectNode() {
+        if(selectedNode != null) {
+            Circle circle = (Circle) selectedNode.pane.getChildren().get(0); //get circle
+            circle.setStroke(Color.BLACK);
+        }
+    }
+    private void resetGraphPosition(double width, double height) {
+        List<Set<Node>> components = detectComponents();
+        layoutComponents(components, width, height);
+
+        for (Node node : nodeMap.values()) {
+            Pane paneNode = node.pane;
+            NodePos pos = initialNodePositions.get(node.id);
+            paneNode.setLayoutX(pos.x);
+            paneNode.setLayoutY(pos.y);
+        }
+        Pane graphPane = (Pane) centerPane.getChildren().get(0);
+        for (Edge edge : edges) {
+            if(edge.line != null) {
+                graphPane.getChildren().remove(edge.line);
+            }
+            Line line = connectNode(edge.source.pane, edge.target.pane);
+            graphPane.getChildren().add(line);
+            line.getStyleClass().add("node-line");
+            line.toBack();
+            edge.line = line;
+        }
+    }
+
+
 
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
@@ -1123,20 +1255,27 @@ public class App extends Application {
         }).start();
     }
 
-    private String giveHint(Node selectedNode) {
-        List<Color> availableColors = new ArrayList<>(usedColors); // proper copy, not same reference
+    private String giveHint() {
+        if(selectedNode == null) {
+            return "Select a node";
+        }
+        if(usedColors.isEmpty()) {
+            return "Seriously?";
+        }
+        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors); // proper copy, not same reference
         List<Color> unavailableColors = new ArrayList<Color>();    
 
         for(Node neighbour : selectedNode.adjacents) {
             if(neighbour.color == Color.WHITE) continue; 
             if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
         }
-        availableColors.removeIf(unavailableColors::contains); // remove color only if it's in the unavailable list
+        for(Color color : unavailableColors) 
+            decrementOrRemove(availableColors, color);
 
         String colors = "";
         if(!availableColors.isEmpty()) {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
-                for(Color color : availableColors) 
+                for(Color color : availableColors.keySet()) 
                     colors += getColorName(color) + " or ";
 
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
@@ -1156,6 +1295,16 @@ public class App extends Application {
 
         return "You should use a new color";  
     }
+
+     //remove color if there are 0 of this color
+     public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
+        if(map.containsKey(key)) {
+            int newValue = map.get(key) - 1;
+            if(newValue > 0) map.put(key, newValue);
+            else map.remove(key);
+        }
+    }
+
 
     private static String getColorName(Color color) {
         // Use reflection to find the field name corresponding to the color
@@ -1197,23 +1346,16 @@ public class App extends Application {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
         
         // Clear all colors from nodes and reset node numbers if in random order mode
-        for (Node node : nodeMap.values()) {
-            System.out.println("Clearing node " + node.id); // Debug print for each node
-            Circle circle = (Circle) node.pane.getChildren().get(0);
-            circle.setFill(Color.WHITE);
+        for (Node node : nodeMap.values()) 
             node.color = Color.WHITE;
-            
-            // If in random order mode, also clear the numbers
-            if (currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO) {
-                // Remove the number text if it exists (it should be the second child)
-                if (node.pane.getChildren().size() > 1) {
-                    node.pane.getChildren().remove(1);
-                }
-            }
-        }
         
+        centerPane.getChildren().remove(0); //remove graph pane
+       
+        Pane newGraphPane = createGraphPane(currentGraph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        centerPane.getChildren().add(newGraphPane);
+
         // Reset game state
-        currentNodeNumber = 1;
+        currentGraph.currentNodeNumber = 1;
         usedColors.clear();
         System.out.println("Restart completed"); // Debug print
     }
@@ -1294,7 +1436,10 @@ public class App extends Application {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-icon.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+        settingsIcon.setOnMouseClicked(event -> {
+            showInGameSettingsPopup();
+            gameTimer.stop();
+        });
     
         StackPane settingsPane = new StackPane(settingsIcon);
         settingsPane.setPrefSize(50, 50);
@@ -1342,6 +1487,10 @@ public class App extends Application {
     }
 
     private class Delta {
+        double x, y;
+    }
+
+    private class NodePos {
         double x, y;
     }
 }
