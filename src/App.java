@@ -40,11 +40,12 @@ public class App extends Application {
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private final static double GRAPH_PANE_WIDTH = 600;
     private final static double GRAPH_PANE_HEIGHT = 400;
+    private final static boolean DEBUG = false;
 
 
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
@@ -52,7 +53,8 @@ public class App extends Application {
 
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private List<Color> usedColors; 
+    private HashMap<Color, Integer> usedColors; 
+    private List<Node> undoneNodes;
 
     private Scene menuScene;
     private StackPane centerPane;
@@ -228,12 +230,49 @@ public class App extends Application {
         }
         for(Node node : nodeMap.values()) {
             if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
+                Node nodeCopy = new Node(node.id);
+                nodeCopy.pane = node.pane;
+                nodeCopy.color = node.color; //we only care about ID, pane and color
+                decrementOrRemove(usedColors, nodeCopy.color); 
+                undoneNodes.add(nodeCopy);
                 Circle circle = (Circle) node.pane.getChildren().get(0);
                 circle.setFill(Color.WHITE);
                 node.color = Color.WHITE;
+                //number of that color = number of that color - 1
+                //if 0 then remove
             }
         }
         currentGraph.currentNodeNumber--;
+        if(DEBUG) {
+            System.out.println("Colors after undo:");
+            for(Color color : usedColors.keySet()) 
+                System.out.println(color + ": " + usedColors.get(color));
+        }
+    }
+    private void redoMove() {
+        if(undoneNodes.isEmpty()) {
+            showWarning("Redo is empty");
+            return;
+        }
+        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1);
+        Circle circle = (Circle) lastNode.pane.getChildren().get(0);
+        circle.setFill(lastNode.color);
+
+        currentGraph.currentNodeNumber++;
+        //add color to colors map, if doesnt exist, create one
+        usedColors.put(lastNode.color, usedColors.getOrDefault(lastNode.color, 0) + 1);
+
+        //change back the color
+        for(Node node : nodeMap.values())
+            if(node.id == lastNode.id) 
+                node.color = lastNode.color;
+
+            if(DEBUG) {
+                System.out.println("Colors after undo:");
+                for(Color color : usedColors.keySet()) 
+                    System.out.println(color + ": " + usedColors.get(color));
+            }
+        
     }
 
     private void moveToggleAndApply(Region handle, Scene scene) {
@@ -620,9 +659,16 @@ public class App extends Application {
             undoButton.setOnAction(e -> {
                 undoMove();
             });
-            undoButton.setTranslateX(700);
+            undoButton.setTranslateX(800);
             buttonsPane.getChildren().add(undoButton);
             System.out.println("heeoo");
+
+            Button redoButton = new Button("REDO");
+            redoButton.setOnAction(e -> {
+                redoMove();
+            });
+            redoButton.setTranslateX(900);
+            buttonsPane.getChildren().add(redoButton);
             
         }
         
@@ -664,9 +710,10 @@ public class App extends Application {
     public Pane createGraphPane(Graph graph, boolean enableComputerOrdering, double width, double height) {
         Pane graphPane = new Pane();
 
-        usedColors = new ArrayList<Color>();
+        usedColors = new HashMap<Color, Integer>();
         nodeMap = new HashMap<>();
         edges = new ArrayList<>();
+        undoneNodes = new ArrayList<>();
 
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();
@@ -938,8 +985,10 @@ public class App extends Application {
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
                         currentGraph.currentNodeNumber++;
-                        if (!usedColors.contains(selectedColor))
-                            usedColors.add(selectedColor);                        
+                        undoneNodes = new ArrayList<Node>(); //reset undone nodes array every time you color a node
+                        if (!usedColors.containsKey(selectedColor))
+                            usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
+                            //either initialize a new color or add 1 to the count                     
                     }       
                 } else if (showWarnings) {
                     showWarning("Invalid move! Adjacent nodes cannot share the same color.");
@@ -1099,10 +1148,10 @@ public class App extends Application {
         if(selectedNode == null) {
             return "Select a node";
         }
-        if(usedColors.size() == 0) {
+        if(usedColors.isEmpty()) {
             return "Seriously?";
         }
-        List<Color> availableColors = new ArrayList<>(usedColors); // proper copy, not same reference
+        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors); // proper copy, not same reference
         List<Color> unavailableColors = new ArrayList<Color>();    
 
 
@@ -1110,12 +1159,15 @@ public class App extends Application {
             if(neighbour.color == Color.WHITE) continue; 
             if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
         }
-        availableColors.removeIf(unavailableColors::contains); // remove color only if it's in the unavailable list
+        
+        for(Color color : unavailableColors) 
+            decrementOrRemove(availableColors, color);
+        
 
         String colors = "";
         if(!availableColors.isEmpty()) {
             if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
-                for(Color color : availableColors) 
+                for(Color color : availableColors.keySet()) 
                     colors += getColorName(color) + " or ";
 
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
@@ -1134,6 +1186,15 @@ public class App extends Application {
         } 
 
         return "You should use a new color";  
+    }
+
+    //remove color if there are 0 of this color
+    public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
+        if(map.containsKey(key)) {
+            int newValue = map.get(key) - 1;
+            if(newValue > 0) map.put(key, newValue);
+            else map.remove(key);
+        }
     }
 
     private static String getColorName(Color color) {

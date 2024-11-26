@@ -6,7 +6,7 @@ public class ReadGraph {
 		
 	public final static boolean DEBUG = true;
 	public final static String COMMENT = "//";
-	public final static String GRAPH_FOLDER = "src/graphs/";
+	public final static String GRAPH_FOLDER = "graphs/";
 	
 	private static String inputFile;  
 	
