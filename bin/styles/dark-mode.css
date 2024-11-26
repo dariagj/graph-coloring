@@ -245,8 +245,6 @@
 /*setting*/
 .settings-popup {
     -fx-background-color: #2A0202;
-    -fx-border-radius: 15;       
-    -fx-background-radius: 15;  
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0, 2, 2); /* More prominent shadow */
 }
 

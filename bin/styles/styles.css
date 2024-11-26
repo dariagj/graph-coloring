@@ -318,8 +318,6 @@
 /*Settings*/
 .settings-popup {
     -fx-background-color: #F2E9E1;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
 }
 
 .settings-title {
