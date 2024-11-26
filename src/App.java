@@ -526,6 +526,7 @@ public class App extends Application {
                 System.out.println(color + ": " + usedColors.get(color));
         }
     }
+    
     private void redoMove() {
         if(undoneNodes.isEmpty()) {
             showWarning("Redo is empty");
@@ -1187,6 +1188,7 @@ public class App extends Application {
             circle.setStroke(Color.BLACK);
         }
     }
+    
     private void resetGraphPosition(double width, double height) {
         List<Set<Node>> components = detectComponents();
         layoutComponents(components, width, height);
@@ -1209,8 +1211,6 @@ public class App extends Application {
             edge.line = line;
         }
     }
-
-
 
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
@@ -1312,7 +1312,6 @@ public class App extends Application {
             else map.remove(key);
         }
     }
-
 
     private static String getColorName(Color color) {
         // Use reflection to find the field name corresponding to the color
@@ -1457,6 +1456,7 @@ public class App extends Application {
         gameWindow.setTop(settingsPane);
     }
     //end
+    
     public static void main(String[] args) {      
         launch(args);
     }
