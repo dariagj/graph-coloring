@@ -815,7 +815,7 @@ public class App extends Application {
             pos.y = node.y;
             initialNodePositions.put(node.id, pos);
         }
-        
+
         // gameWindow.getChildren().add(graphPane);
         centerPane = new StackPane();
         centerPane.getChildren().add(graphPane);
@@ -1261,6 +1261,9 @@ public class App extends Application {
         }
         if(usedColors.isEmpty()) {
             return "Seriously?";
+        }
+        if(selectedNode.color != Color.WHITE) {
+            return "Select an uncolored node";
         }
         HashMap<Color, Integer> availableColors = new HashMap<>(usedColors); // proper copy, not same reference
         List<Color> unavailableColors = new ArrayList<Color>();    
