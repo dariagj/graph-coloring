@@ -135,19 +135,19 @@
 
 /* Specific Colors for Game Mode Buttons */
 .game-button.purple {
-    -fx-background-color: rgba(154, 33, 180, 0.8);
+    -fx-background-color: rgba(154, 33, 180, 0.6);
 }
 
 .game-button.green {
-    -fx-background-color: rgba(42, 152, 101, 0.8);
+    -fx-background-color: rgba(42, 152, 101, 0.6);
 }
 
 .game-button.brown {
-    -fx-background-color: rgba(154, 84, 4, 0.8);
+    -fx-background-color: rgba(154, 84, 4, 0.6);
 }
 
 .game-button.blue {
-    -fx-background-color: rgba(7, 160, 171, 0.8);
+    -fx-background-color: rgba(7, 160, 171, 0.6);
 }
 
 .restart-button {

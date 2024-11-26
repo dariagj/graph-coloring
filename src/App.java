@@ -395,17 +395,22 @@ public class App extends Application {
             primaryStage.setScene(gameModes());
         });
         StackPane settingsButton = addSettingsButton();
-        settingsButton.setAlignment(Pos.TOP_RIGHT);
+        // settingsButton.setAlignment(Pos.TOP_RIGHT);
+
+        HBox topContainer = new HBox(-1040, settingsButton, switchtoggle());
+        switchtoggle().prefWidth(300);
+        topContainer.setAlignment(Pos.CENTER);
 
         // Center layout for title and button
-        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
+        VBox centerLayout = new VBox(30, titleContainer, playButton); 
         centerLayout.setAlignment(Pos.CENTER);
         
-        switchtoggle().setAlignment(Pos.TOP_RIGHT);
-
         // Add components to root
-        root.getChildren().addAll(backgroundPane, switchtoggle(), centerLayout);
-        
+        root.getChildren().addAll(backgroundPane, topContainer, centerLayout);
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, menuScene);
+        });
+
         return createSceneWithStyles(root, 1440, 850);
     }
     
