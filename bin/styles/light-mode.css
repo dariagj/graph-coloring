@@ -238,3 +238,19 @@
     -fx-border-color: black;
     -fx-text-fill: black;
 }
+
+.hint-button {
+    -fx-background-color: #9A21B4; 
+    -fx-text-fill: black;
+    -fx-border-color: black;        
+    -fx-font-size: 25;          
+    -fx-font-family: "Luckiest Guy"; 
+    -fx-padding: 10 20;      
+    -fx-border-radius: 10;      
+    -fx-background-radius: 10;  
+    -fx-cursor: hand;          
+}
+
+.hint-button:hover {
+    -fx-background-color: #8708a3; /* Darker green on hover */
+}

@@ -159,44 +159,28 @@
 } */
 
 /*Nisrine*/
-#menu-button {
+.menu-button {
     -fx-border-radius: 20;
     -fx-background-radius: 20;
-    -fx-opacity: 0.6;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
     -fx-alignment: center;
+    -fx-wrap-text: true; /* Enable text wrapping so it writes the text inside the box not just horizontally */
+    -fx-text-alignment: center; /* Center align the text */
+    -fx-padding: 8; /* Add padding around text looks better*/
     -fx-cursor: hand;
     -fx-font-weight: bold;
-    -fx-pref-width: 760; /* Wider */
-    -fx-pref-height: 300; /* Taller */
-    -fx-font-size: 48; /* Larger font */
+    -fx-pref-width: 350; /* Wider */
+    -fx-pref-height: 150; /* Taller */
+    -fx-font-size: 35; 
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
 }
 
 #select-graph-button {
     -fx-background-color: rgba(42, 152, 101, 0.6);
-    -fx-text-fill: black;
-    -fx-font-size: 30;
-    -fx-pref-width: 350;
-    -fx-pref-height: 200;
-    -fx-border-radius: 20;
-    -fx-background-radius: 20;
-    -fx-cursor: hand;
-    -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
 }
 
 #generate-graph-button {
     -fx-background-color: rgba(154, 33, 180, 0.6);
-    -fx-text-fill: black;
-    -fx-font-size: 30;
-    -fx-pref-width: 350;
-    -fx-pref-height: 200;
-    -fx-border-radius: 20;
-    -fx-background-radius: 20;
-    -fx-cursor: hand;
-    -fx-font-weight: bold;
-    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
 }
 
 #button-container {
@@ -311,8 +295,8 @@
     -fx-alignment: center;
     -fx-font-size: 32;
     -fx-font-weight: bold;
-    -fx-translate-x: 35px;
-    -fx-translate-y: -13px;
+    -fx-translate-x: 35;
+    -fx-translate-y: -13;
 }
 
 /*Settings*/

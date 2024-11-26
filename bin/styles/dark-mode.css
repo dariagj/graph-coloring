@@ -277,3 +277,26 @@
 .toggle-button-label {
     -fx-font-size: 25; /*For the music and sound text in darkmode */
 }
+
+.hint-button {
+    -fx-background-color: #7F1A95; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;         
+    -fx-font-size: 25;           
+    -fx-font-family: "Luckiest Guy"; 
+    -fx-padding: 10 20;        
+    -fx-border-radius: 10;      
+    -fx-background-radius: 10;    
+    -fx-cursor: hand;            
+}
+
+.hint-button:hover {
+    -fx-background-color: #730d8a; /* Darker teal on hover */
+}
+
+.menu-button {
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-font-size: 35;   
+}
