@@ -95,25 +95,29 @@
 }
 
 .toggle-button-label {
-    -fx-font-size: 22;
+    -fx-font-size: 25;
+    -fx-pref-width: 80px; /* Since music and sound have lengths making sure the toggles do not misalign */
+    -fx-alignment: center-left; /* Align text within the label */
 }
 
 .toggle-button {
     -fx-text-fill: black;
-    -fx-font-size: 22;
-    -fx-background-color: #555555; 
-    -fx-text-fill: white;
+    -fx-font-size: 25;
+    -fx-background-color: #AAAAAA; 
     -fx-border-radius: 15; 
+    -fx-pref-width: 100;
     -fx-background-radius: 15;
 }
 
 .restart-quit-button {
-    -fx-background-color: #D3D3D3; 
-    -fx-border-color: black; 
-    -fx-border-radius: 5;
-    -fx-background-radius: 5;
-    -fx-alignment: center;
+    -fx-background-color: #f6e4d5;
+    -fx-font-size: 25;
+    -fx-border-color: black;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: black;
     -fx-pref-width: 200;
+    -fx-alignment: center;
     -fx-effect: dropshadow(gaussian, black, 3, 0, 0, 0);
 }
 
@@ -179,7 +183,7 @@
     -fx-background-radius: 20;
     -fx-cursor: hand;
     -fx-font-weight: bold;
-    /*-fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
 }
 
 #generate-graph-button {
@@ -309,4 +313,27 @@
     -fx-font-weight: bold;
     -fx-translate-x: 35px;
     -fx-translate-y: -13px;
+}
+
+/*Settings*/
+.settings-popup {
+    -fx-background-color: #F2E9E1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.settings-title {
+    -fx-text-fill: #f1d8c3; /* For light mode */
+    -fx-font-size: 35;
+    -fx-alignment: center;
+}
+
+.settings-close-button {
+    -fx-background-color: #f6e4d5;
+    -fx-border-color: black;
+    -fx-text-fill: black; /* For light mode */
+    -fx-font-size: 25;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
 }

@@ -218,3 +218,25 @@
 #back-button:hover {
     -fx-background-color: #A13638;
 }
+
+/*settings*/
+.settings-popup {
+    -fx-background-color: #F2E9E1; /* Light mode background */
+    -fx-border-radius: 25;      /* Rounded edges */
+    -fx-background-radius: 15; /* Rounded edges for background */         
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 10, 0, 2, 2); /* Subtle shadow */
+}
+
+.settings-title {
+    -fx-text-fill: black;
+}
+
+.settings-close-button {
+    -fx-text-fill: black;
+}
+
+.restart-quit-button {
+    -fx-background-color: #f1d8c3;
+    -fx-border-color: black;
+    -fx-text-fill: black;
+}

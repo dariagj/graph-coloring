@@ -1,6 +1,6 @@
 .root {
     -fx-background-color: #242222;
-    /*-fx-text-fill: #FFFFFF;*/
+    -fx-text-fill: #FFFFFF;
 }
 
 .button-box {
@@ -107,7 +107,7 @@
 }
 
 #handle {
-    -fx-translate-x: -9;
+    -fx-background-color: #db0303;
 }
 
 #toggle-switch {
@@ -115,23 +115,28 @@
 }
 
 .game-button {
-    -fx-text-fill: white;
+    -fx-text-fill: black;
 }
 
 .game-button.purple {
-    -fx-background-color: rgba(127, 26, 149, 0.6)
+    -fx-background-color: #8e44ad;
 }
 
 .game-button.green {
-    -fx-background-color: rgba(0, 97, 52, 0.6);
+    -fx-background-color: #27ae60;
 }
 
 .game-button.brown {
-    -fx-background-color: rgba(143, 82, 10, 0.6);
+    -fx-background-color: #8b4513;
 }
 
 .game-button.blue {
-    -fx-background-color: rgba(5, 62, 125, 0.6);
+    -fx-background-color: #2980b9;
+}
+
+.file-button {
+    -fx-background-color: #2d37ef;
+    -fx-text-fill: #fff;
 }
 
 .node-circle {
@@ -150,24 +155,127 @@
 
 /*Daria*/
 #background {
-    -fx-background-color: #112942; 
+    -fx-background-color: #688BB1; /* Dark mode teal background */
 }
 
-#header-title {
-    -fx-background-color: #919498; 
+#header,
+#footer {
+    -fx-background-color: #F2E9E1; /* Header and footer background */
+}
+
+.file-button {
+    -fx-background-color: #D9D9D9; /* File button background */
 }
 
 #header-button {
-    -fx-background-color: #919498; 
+    -fx-background-color: #D9D9D9; /* Header button background */
+    -fx-text-fill: #000000;
 }
-/*353333*/
 
-#textinput {
-    -fx-background-color: #919498;
+#nav-button {
+    -fx-background-color: #D9D9D9; /* Navigation button background */
+    -fx-text-fill: #000000;
 }
 
 #back-button {
-    -fx-background-color: #843F41; 
+    -fx-background-color: #843F41; /* Back button background */
+}
+
+
+.root {
+    -fx-background-color: #3B5366;
+}
+.button {
+    -fx-background-color: #2E3B45;
     -fx-text-fill: #FFFFFF;
-    -fx-font-size: 32;
+    -fx-font-size: 14px;
+    -fx-font-family: "Arial";
+    -fx-padding: 10;
+}
+.text-field {
+    -fx-background-color: #5B6473;
+    -fx-text-fill: #FFFFFF;
+    -fx-font-size: 14px;
+}
+
+/*random select graph*/
+.root {
+    -fx-background-color: white;
+}
+
+.label {
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+}
+
+.text-field {
+    -fx-background-color: #cfcfcf;
+    -fx-border-color: black;
+    -fx-pref-height: 30px;
+}
+
+.button {
+    -fx-background-color: #004400;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+    -fx-font-size: 14px;
+    -fx-padding: 5 10 5 10;
+    -fx-border-radius: 5;
+    -fx-background-radius: 5;
+}
+
+#back-button {
+    -fx-background-color: #660000;
+    -fx-text-fill: white;
+}
+
+.button:disabled {
+    -fx-background-color: #555555;
+    -fx-text-fill: white;
+}
+
+.teal-container {
+    -fx-background-color: #55789c;
+    -fx-border-radius: 15;
+    -fx-background-radius: 15;
+    -fx-padding: 20px;
+}
+
+/*setting*/
+.settings-popup {
+    -fx-background-color: #2A0202;
+    -fx-border-radius: 15;       
+    -fx-background-radius: 15;  
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 10, 0, 2, 2); /* More prominent shadow */
+}
+
+.settings-title {
+    -fx-text-fill: white;
+    -fx-font-size: 35;
+    -fx-alignment: center;
+}
+
+.settings-close-button {
+    -fx-text-fill: white;
+    -fx-border-color: white;
+    -fx-background-color: #450606;
+    -fx-font-size: 25;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+}
+
+.restart-quit-button {
+    -fx-background-color: #450606;
+    -fx-font-size: 25;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-effect: dropshadow(gaussian, white, 3, 0, 0, 0);
+    -fx-pref-width: 200;
+    -fx-border-color: white;
+    -fx-text-fill: white;
+}
+
+.toggle-button-label {
+    -fx-font-size: 25; /*For the music and sound text in darkmode */
 }
