@@ -38,7 +38,7 @@ public class App extends Application {
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
@@ -60,6 +60,7 @@ public class App extends Application {
     Mode currentMode;
     private MediaPlayer mediaPlayer;
     private boolean isMusicPlaying = false;
+    private boolean isSoundOn = false; // Default to OFF
     private Region handle;
     private StackPane switchContainer;
 
@@ -77,16 +78,41 @@ public class App extends Application {
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
-        String musicFile = "background.music.mp3"; // Simplified path since it's in the bin
+        String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
         Media media = new Media(getClass().getResource(musicFile).toExternalForm());
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
     }
 
+    private void playClickSound() {
+        if (isSoundOn) {
+            try {
+                String clickSoundPath = getClass().getResource("/sounds/clicking-sound.wav").toExternalForm();
+                Media clickSound = new Media(clickSoundPath);
+                MediaPlayer clickPlayer = new MediaPlayer(clickSound);
+                clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Free resources after playing
+                clickPlayer.play();
+                System.out.println("playClickSound called, isSoundOn = " + isSoundOn); //Trying to see when it is not being called but can't find it even when you can't hear it
+            } catch (Exception e) {
+                System.err.println("Error playing click sound: " + e.getMessage());
+            }
+        }
+    }
+
+    private void addGlobalButtonSound(Scene scene) {
+        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (event.getTarget() instanceof Button) {
+                playClickSound(); // Play the click sound for any button press
+            }
+        });
+    }
+    
+
     private Scene createSceneWithStyles(Parent root) {
         Scene scene = new Scene(root);
         scene.getStylesheets().add(generalStyles);
         applyCurrentMode(scene);
+        addGlobalButtonSound(scene);
         return scene;
     }
 
@@ -94,6 +120,7 @@ public class App extends Application {
         Scene scene = new Scene(root, width, height);
         scene.getStylesheets().add(generalStyles);
         applyCurrentMode(scene);
+        addGlobalButtonSound(scene);
         return scene;
     }
 
@@ -133,20 +160,21 @@ public class App extends Application {
         playButton.setId("play-button");
 
         playButton.setOnMouseEntered(e -> {
-            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); cursor:pointer;");
+            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");
         });
         playButton.setOnMouseExited(e -> {
-            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); cursor:normal;");
+            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");
         });
 
         playButton.setOnAction(event -> {
             // System.out.println("Play button clicked!");
+            // Change to the scene for the menus
             primaryStage.setScene(gameModes());
         });
         StackPane settingsButton = addSettingsButton();
         
         // Center layout for title and button
-        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton);
+        VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
         centerLayout.setAlignment(Pos.CENTER);
     
         // Add components to root
@@ -174,37 +202,38 @@ public class App extends Application {
         Label toggleText = new Label(labelText);
         toggleText.getStyleClass().add("toggle-button-label");
         
-        ToggleButton toggleButton = new ToggleButton("ON");
+        ToggleButton toggleButton = new ToggleButton("OFF");
         toggleButton.getStyleClass().add("toggle-button");
     
         // Check if the toggle is for music control
         if (labelText.equalsIgnoreCase("MUSIC")) {
             toggleButton.setOnAction(e -> {
                 if (toggleButton.isSelected()) {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
                     if (mediaPlayer != null) {
                         mediaPlayer.play();
                         isMusicPlaying = true;
                     }
                 } else {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
                     if (mediaPlayer != null) {
                         mediaPlayer.pause();
                         isMusicPlaying = false;
                     }
                 }
             });
-        } else {
-            // Existing toggle button behavior for other settings
+        }else if (labelText.equalsIgnoreCase("SOUND")) {
             toggleButton.setOnAction(e -> {
                 if (toggleButton.isSelected()) {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
+                    isSoundOn = true; // Enable sound
+                } else {
                     toggleButton.setText("OFF");
                     toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                } else {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #555555; -fx-text-fill: white;");
+                    isSoundOn = false; // Disable sound
                 }
             });
         }
@@ -333,86 +362,77 @@ public class App extends Application {
         Stage popupStage = new Stage();
         popupStage.initOwner(primaryStage);
         popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
-
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
         // Settings Panel
         BorderPane settingsPanel = new BorderPane();
         settingsPanel.setPadding(new Insets(15));
-        settingsPanel.setPrefSize(350, 250); // Adjust panel size to a rectangle
-    
+        settingsPanel.setPrefSize(350, 250);
+        
         // Title at the top of the panel
         Label title = new Label("SETTINGS");
-        title.setFont(Font.font(30));
-        title.setTextFill(Color.BLACK); // Default to black for light mode
+        title.getStyleClass().add("settings-title");
     
         // Close Button ("X" in the top-right corner)
         Button closeButton = new Button("X");
-        closeButton.setFont(Font.font(20));
-        closeButton.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: black;");
+        closeButton.getStyleClass().add("settings-close-button");
         closeButton.setOnAction(e -> popupStage.close());
     
         // Top layout: BorderPane to center the title
         BorderPane topBar = new BorderPane();
         topBar.setPadding(new Insets(10));
-        topBar.setCenter(title); // Center the title
-        topBar.setRight(closeButton); // Place the close button on the right
+        topBar.setCenter(title);
+        topBar.setRight(closeButton);
     
         // Add the top bar to the settings panel
         settingsPanel.setTop(topBar);
+        settingsPanel.getStyleClass().add("settings-popup");
     
         // Create UI components
-        VBox contentBox = new VBox(15);
+        VBox contentBox = new VBox(20);
         contentBox.setAlignment(Pos.CENTER);
         contentBox.setPadding(new Insets(10));
     
         Button restartButton = new Button("RESTART");
         Button quitButton = new Button("QUIT GAME");
-        restartButton.getStyleClass().add("restart-quit-button");
-        quitButton.getStyleClass().add("restart-quit-button");
-
-        quitButton.setOnAction(e -> {
-            System.out.println("==== QUIT BUTTON CLICKED ====");
-            currentMode = Mode.NO_MODE_SELECTED;
-            popupStage.close();
-            Scene gameModeScene = gameModes();
-            System.out.println("Switching to game modes scene");
-            primaryStage.setScene(gameModeScene);
-        });        
-
-        restartButton.setOnAction(e -> {
-            System.out.println("==== RESTART BUTTON CLICKED ====");
-            restartGame();
-            popupStage.close();
-        });        
-
         HBox musicToggle = createToggle("MUSIC");
         HBox soundToggle = createToggle("SOUND");
-
+    
+        // Apply CSS classes for buttons
+        restartButton.getStyleClass().add("restart-quit-button");
+        quitButton.getStyleClass().add("restart-quit-button");
+    
+        // Button actions
+        quitButton.setOnAction(e -> {
+            System.out.println("Quit clicked");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            primaryStage.setScene(gameModes());
+        });
+    
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked");
+            restartGame();
+            popupStage.close();
+        });
+    
         // Add components to the content box
         contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
-    
-        // Toggle Button for switching modes
-        ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
-        contentBox.getChildren().add(modeToggle);
     
         // Add the content box to the settings panel
         settingsPanel.setCenter(contentBox);
     
-        // Default to light mode initially
-        // Create the popup scene with only the settings panel
-        Scene popupScene = createSceneWithStyles(settingsPanel);
-
-        modeToggle.setOnAction(e -> {
-           toggleDarkMode(popupScene);
-            if (isDarkMode) modeToggle.setText("Switch to Light Mode");
-            else modeToggle.setText("Switch to Dark Mode");
-        });
-
+        // Apply current mode (light/dark)
+        Scene popupScene = new Scene(settingsPanel);
+        popupScene.getStylesheets().add(generalStyles);
+        applyCurrentMode(popupScene);
+        addGlobalButtonSound(popupScene);
+    
         popupStage.setScene(popupScene);
     
-        // Show the popup
         popupStage.show();
     }
+    
 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
@@ -433,6 +453,7 @@ public class App extends Application {
         randomGraphButton.setId("generate-graph-button");
     
         Button backButton = new Button("Back");
+        //backButton.setPrefHeight(50);
         backButton.setId("back-button");
     
         // Button actions
@@ -464,23 +485,28 @@ public class App extends Application {
         buttonContainer.setPadding(new Insets(20));
         buttonContainer.setId("button-container");
     
-        VBox contentLayout = new VBox(10, switchtoggle(), buttonContainer, backButton);
+        VBox contentLayout = new VBox(40, buttonContainer, backButton);
         contentLayout.setAlignment(Pos.BOTTOM_LEFT);
         VBox.setMargin(backButton, new Insets(20));
     
         // Root layout
         StackPane root = new StackPane();
         root.getChildren().addAll(backgroundImage, contentLayout);
-
-        Scene scene = createSceneWithStyles(root, 1440, 850);// Apply light mode by default
-        switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, scene); 
-        });
-        return scene;
+    
+        // Initialize scene
+        mainScene = createSceneWithStyles(root, 1440, 850);
+        addGlobalButtonSound(mainScene);
+        //mainScene.getStylesheets().clear();
+        //mainScene.getStylesheets().add(getClass().getResource("/styles/styles.css").toExternalForm());
+    
+        // Dark mode toggle
+        modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
+    
+        return mainScene;
     }
     
     private StackPane addSettingsButton() {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
         settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
@@ -710,6 +736,24 @@ public class App extends Application {
         timer.start();
         gameWindow.getChildren().add(timerPane);
 
+        boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
+        Pane graphPane = createGraphPane(graph, enableComputerOrder, 600, 400);
+        // gameWindow.getChildren().add(graphPane);
+        centerPane = new StackPane();
+        centerPane.getChildren().add(graphPane);
+
+        gameWindow.setCenter(centerPane);
+
+        // Add bottom buttons (Hint and optional Undo)
+        HBox bottomButtons = new HBox(10); // Container for bottom buttons
+        bottomButtons.setAlignment(Pos.CENTER_RIGHT);
+        bottomButtons.setPadding(new Insets(10));
+
+        // Add the Hint button
+        Button hintButton = new Button("HINT");
+        hintButton.getStyleClass().add("hint-button");
+        bottomButtons.getChildren().add(hintButton);
+        
         // check if current scene requires computer order
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new Button("UNDO");
@@ -719,14 +763,9 @@ public class App extends Application {
             gameWindow.setBottom(undoButton);
             undoButton.setTranslateX(400);
         }
+        
+        gameWindow.setBottom(bottomButtons);
 
-        boolean enableComputerOrder = (currentMode == Mode.RANDOM_ORDER) || (currentMode == Mode.RANDOM_ORDER_UNDO);
-        Pane graphPane = createGraphPane(graph, enableComputerOrder, 600, 400);
-        // gameWindow.getChildren().add(graphPane);
-        centerPane = new StackPane();
-        centerPane.getChildren().add(graphPane);
-
-        gameWindow.setCenter(centerPane);
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
 
         return gameScene;
@@ -1003,6 +1042,7 @@ public class App extends Application {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
+                        playClickSound(); // Play sound when node is colored
                         currentNodeNumber++;
                         if (!usedColors.contains(selectedColor))
                             usedColors.add(selectedColor);                        
@@ -1172,7 +1212,7 @@ public class App extends Application {
         System.out.println("Restart completed"); // Debug print
     }
     
-    private void showGameSettingsPopup() {
+    /*private void showGameSettingsPopup() { I THINK WE CAN DELETE THIS METHOD SINCE IT IS THE SAME AS SHOWINGAMESETTINGSPOPUP, BUT I DIDN'T WANT TO TOUCH IT!!
         Stage popupStage = new Stage();
         popupStage.initOwner(primaryStage);
         popupStage.initModality(Modality.APPLICATION_MODAL);
@@ -1241,11 +1281,11 @@ public class App extends Application {
         popupStage.setScene(popupScene);
     
         popupStage.show();
-    }
+    }*/
     
     // 2. Modify your gameScene method by adding this line after creating the BorderPane:
     void addSettingsToGame(BorderPane gameWindow) {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/resources/settings-icon.png")));
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-icon.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
         settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
