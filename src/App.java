@@ -107,7 +107,6 @@ public class App extends Application {
         });
     }
     
-
     private Scene createSceneWithStyles(Parent root) {
         Scene scene = new Scene(root);
         scene.getStylesheets().add(generalStyles);
@@ -122,6 +121,216 @@ public class App extends Application {
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);
         return scene;
+    }
+
+    private void moveToggleAndApply(Region handle, Scene scene) {
+        toggleDarkMode(scene);
+        if (isDarkMode) {
+            handle.setTranslateX(0); // Move handle to the left for dark mode
+        } else {
+            handle.setTranslateX(5);  // Move handle to the right for light mode
+        }
+    }
+
+    private void toggleDarkMode(Scene scene) {
+        isDarkMode = !isDarkMode;
+        applyCurrentMode(scene);
+    }
+
+    private void applyCurrentMode(Scene scene) {   
+        if (isDarkMode) {
+            scene.getStylesheets().remove(lightMode);
+            scene.getStylesheets().add(darkMode);
+        } else {
+            scene.getStylesheets().remove(darkMode);
+            scene.getStylesheets().add(lightMode);
+        }
+    }
+
+    private HBox switchtoggle() {
+        // Toggle switch for light/dark mode
+        Label sunIcon = new Label("☀️");
+        sunIcon.setMinHeight(30);
+        Label moonIcon = new Label("🌙");
+        moonIcon.setMinHeight(30);
+        Region toggleSwitch = new Region();
+        toggleSwitch.setId("toggle-switch");
+        
+        handle = new Region();
+        handle.setId("handle");
+
+        switchContainer = new StackPane(toggleSwitch, handle);
+        switchContainer.setId("switch-container");
+        
+        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
+        toggleContainer.setId("toggle-container");
+
+        return toggleContainer;
+    }
+
+    private HBox createToggle(String labelText) {
+        Label toggleText = new Label(labelText);
+        toggleText.getStyleClass().add("toggle-button-label");
+        
+        ToggleButton toggleButton = new ToggleButton("OFF");
+        toggleButton.getStyleClass().add("toggle-button");
+    
+        // Check if the toggle is for music control
+        if (labelText.equalsIgnoreCase("MUSIC")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.play();
+                        isMusicPlaying = true;
+                    }
+                } else {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.pause();
+                        isMusicPlaying = false;
+                    }
+                }
+            });
+        }else if (labelText.equalsIgnoreCase("SOUND")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
+                    isSoundOn = true; // Enable sound
+                } else {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    isSoundOn = false; // Disable sound
+                }
+            });
+        }
+        HBox toggleBox = new HBox(10, toggleText, toggleButton);
+        toggleBox.setAlignment(Pos.CENTER);
+        return toggleBox;
+    }
+
+    private void showInGameSettingsPopup() {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        // Settings Panel
+        BorderPane settingsPanel = new BorderPane();
+        settingsPanel.setPadding(new Insets(15));
+        settingsPanel.setPrefSize(350, 250);
+        
+        // Title at the top of the panel
+        Label title = new Label("SETTINGS");
+        title.getStyleClass().add("settings-title");
+    
+        // Close Button ("X" in the top-right corner)
+        Button closeButton = new Button("X");
+        closeButton.getStyleClass().add("settings-close-button");
+        closeButton.setOnAction(e -> popupStage.close());
+    
+        // Top layout: BorderPane to center the title
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
+        topBar.setCenter(title);
+        topBar.setRight(closeButton);
+    
+        // Add the top bar to the settings panel
+        settingsPanel.setTop(topBar);
+        settingsPanel.getStyleClass().add("settings-popup");
+    
+        // Create UI components
+        VBox contentBox = new VBox(20);
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setPadding(new Insets(10));
+    
+        Button restartButton = new Button("RESTART");
+        Button quitButton = new Button("QUIT GAME");
+        HBox musicToggle = createToggle("MUSIC");
+        HBox soundToggle = createToggle("SOUND");
+    
+        // Apply CSS classes for buttons
+        restartButton.getStyleClass().add("restart-quit-button");
+        quitButton.getStyleClass().add("restart-quit-button");
+    
+        // Button actions
+        quitButton.setOnAction(e -> {
+            System.out.println("Quit clicked");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            primaryStage.setScene(gameModes());
+        });
+    
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked");
+            restartGame();
+            popupStage.close();
+        });
+    
+        // Add components to the content box
+        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+    
+        // Add the content box to the settings panel
+        settingsPanel.setCenter(contentBox);
+    
+        // Apply current mode (light/dark)
+        Scene popupScene = new Scene(settingsPanel);
+        popupScene.getStylesheets().add(generalStyles);
+        applyCurrentMode(popupScene);
+        addGlobalButtonSound(popupScene);
+    
+        popupStage.setScene(popupScene);
+    
+        popupStage.show();
+    } 
+
+    public Graph getGraphFromFile(String file) {
+        ReadGraph graphReader = new ReadGraph();
+        return graphReader.getGraph(file);
+    }
+
+    private StackPane addSettingsButton() {
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+        settingsIcon.setFitWidth(50);
+        settingsIcon.setFitHeight(50);
+        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+
+        StackPane settingsPane = new StackPane();
+
+        settingsPane.setPrefSize(50, 50);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setMargin(settingsIcon, new Insets(10));
+        settingsPane.getChildren().add(settingsIcon);
+        return settingsPane;
+    }
+    
+    private List<String> getGraphFileNames(String folderPath) {
+        List<String> fileNames = new ArrayList<>();
+        File folder = new File(folderPath);
+
+        if (folder.isDirectory()) {
+            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
+            if (files != null) {
+                for (File file : files) {
+                    fileNames.add(file.getName());
+                }
+            }
+        }
+
+        fileNames.sort(new Comparator<String>() {
+            @Override
+            public int compare(String str1, String str2) {
+                for(int i = 0; i < str1.length(); i++) {
+                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
+                }
+                return str1.length() >= str2.length() ? 1 : -1;
+            }
+        });
+
+        return fileNames;
     }
 
     private Scene createKingdomsScene() {
@@ -172,106 +381,20 @@ public class App extends Application {
             primaryStage.setScene(gameModes());
         });
         StackPane settingsButton = addSettingsButton();
-        
+        settingsButton.setAlignment(Pos.TOP_RIGHT);
+
         // Center layout for title and button
         VBox centerLayout = new VBox(30, settingsButton,titleContainer, playButton); // Adjust spacing between title and button
         centerLayout.setAlignment(Pos.CENTER);
-    
+        
+        switchtoggle().setAlignment(Pos.TOP_RIGHT);
+
         // Add components to root
-        root.getChildren().addAll(backgroundPane, centerLayout);
+        root.getChildren().addAll(backgroundPane, switchtoggle(), centerLayout);
         
         return createSceneWithStyles(root, 1440, 850);
     }
-
-    private void toggleDarkMode(Scene scene) {
-        isDarkMode = !isDarkMode;
-        applyCurrentMode(scene);
-    }
-
-    private void applyCurrentMode(Scene scene) {   
-        if (isDarkMode) {
-            scene.getStylesheets().remove(lightMode);
-            scene.getStylesheets().add(darkMode);
-        } else {
-            scene.getStylesheets().remove(darkMode);
-            scene.getStylesheets().add(lightMode);
-        }
-    }
-
-    private HBox createToggle(String labelText) {
-        Label toggleText = new Label(labelText);
-        toggleText.getStyleClass().add("toggle-button-label");
-        
-        ToggleButton toggleButton = new ToggleButton("OFF");
-        toggleButton.getStyleClass().add("toggle-button");
     
-        // Check if the toggle is for music control
-        if (labelText.equalsIgnoreCase("MUSIC")) {
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.play();
-                        isMusicPlaying = true;
-                    }
-                } else {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.pause();
-                        isMusicPlaying = false;
-                    }
-                }
-            });
-        }else if (labelText.equalsIgnoreCase("SOUND")) {
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
-                    isSoundOn = true; // Enable sound
-                } else {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    isSoundOn = false; // Disable sound
-                }
-            });
-        }
-        HBox toggleBox = new HBox(10, toggleText, toggleButton);
-        toggleBox.setAlignment(Pos.CENTER);
-        return toggleBox;
-    }
-
-    private void moveToggleAndApply(Region handle, Scene scene) {
-        toggleDarkMode(scene);
-        if (isDarkMode) {
-            handle.setTranslateX(0); // Move handle to the left for dark mode
-        } else {
-            handle.setTranslateX(9);  // Move handle to the right for light mode
-        }
-    }
-
-    private HBox switchtoggle() {
-        // Toggle switch for light/dark mode
-        Label sunIcon = new Label("☀️");
-        sunIcon.setMinHeight(30);
-        Label moonIcon = new Label("🌙");
-        moonIcon.setMinHeight(30);
-        Region toggleSwitch = new Region();
-        toggleSwitch.setId("toggle-switch");
-        
-        handle = new Region();
-        handle.setId("handle");
-
-        switchContainer = new StackPane(toggleSwitch, handle);
-        switchContainer.setId("switch-container");
-        
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
-        toggleContainer.setId("toggle-container");
-
-        return toggleContainer;
-    }
-
     public Scene gameModes() {   
         StackPane root = new StackPane();
         
@@ -358,87 +481,6 @@ public class App extends Application {
         return menuScene;
     }
 
-    private void showInGameSettingsPopup() {
-        Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
-    
-        // Settings Panel
-        BorderPane settingsPanel = new BorderPane();
-        settingsPanel.setPadding(new Insets(15));
-        settingsPanel.setPrefSize(350, 250);
-        
-        // Title at the top of the panel
-        Label title = new Label("SETTINGS");
-        title.getStyleClass().add("settings-title");
-    
-        // Close Button ("X" in the top-right corner)
-        Button closeButton = new Button("X");
-        closeButton.getStyleClass().add("settings-close-button");
-        closeButton.setOnAction(e -> popupStage.close());
-    
-        // Top layout: BorderPane to center the title
-        BorderPane topBar = new BorderPane();
-        topBar.setPadding(new Insets(10));
-        topBar.setCenter(title);
-        topBar.setRight(closeButton);
-    
-        // Add the top bar to the settings panel
-        settingsPanel.setTop(topBar);
-        settingsPanel.getStyleClass().add("settings-popup");
-    
-        // Create UI components
-        VBox contentBox = new VBox(20);
-        contentBox.setAlignment(Pos.CENTER);
-        contentBox.setPadding(new Insets(10));
-    
-        Button restartButton = new Button("RESTART");
-        Button quitButton = new Button("QUIT GAME");
-        HBox musicToggle = createToggle("MUSIC");
-        HBox soundToggle = createToggle("SOUND");
-    
-        // Apply CSS classes for buttons
-        restartButton.getStyleClass().add("restart-quit-button");
-        quitButton.getStyleClass().add("restart-quit-button");
-    
-        // Button actions
-        quitButton.setOnAction(e -> {
-            System.out.println("Quit clicked");
-            currentMode = Mode.NO_MODE_SELECTED;
-            popupStage.close();
-            primaryStage.setScene(gameModes());
-        });
-    
-        restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked");
-            restartGame();
-            popupStage.close();
-        });
-    
-        // Add components to the content box
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
-    
-        // Add the content box to the settings panel
-        settingsPanel.setCenter(contentBox);
-    
-        // Apply current mode (light/dark)
-        Scene popupScene = new Scene(settingsPanel);
-        popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene);
-        addGlobalButtonSound(popupScene);
-    
-        popupStage.setScene(popupScene);
-    
-        popupStage.show();
-    }
-    
-
-    public Graph getGraphFromFile(String file) {
-        ReadGraph graphReader = new ReadGraph();
-        return graphReader.getGraph(file);
-    }
-
     private Scene showSelectGraph() {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
@@ -503,21 +545,6 @@ public class App extends Application {
         modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
     
         return mainScene;
-    }
-    
-    private StackPane addSettingsButton() {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
-        settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
-
-        StackPane settingsPane = new StackPane();
-
-        settingsPane.setPrefSize(50, 50);
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
-        StackPane.setMargin(settingsIcon, new Insets(10));
-        settingsPane.getChildren().add(settingsIcon);
-        return settingsPane;
     }
     
     private Scene fileSelectionScene() {
@@ -598,32 +625,6 @@ public class App extends Application {
         return scene;
     } 
     
-    private List<String> getGraphFileNames(String folderPath) {
-        List<String> fileNames = new ArrayList<>();
-        File folder = new File(folderPath);
-
-        if (folder.isDirectory()) {
-            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
-            if (files != null) {
-                for (File file : files) {
-                    fileNames.add(file.getName());
-                }
-            }
-        }
-
-        fileNames.sort(new Comparator<String>() {
-            @Override
-            public int compare(String str1, String str2) {
-                for(int i = 0; i < str1.length(); i++) {
-                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
-                }
-                return str1.length() >= str2.length() ? 1 : -1;
-            }
-        });
-
-        return fileNames;
-    }
-
     private Scene setupRandomSelectMenu() {
         BorderPane root = new BorderPane();
     
@@ -658,11 +659,11 @@ public class App extends Application {
     
         Label verticesLabel = new Label("Number of Vertices:");
         TextField verticesField = new TextField();
-        verticesField.setId("textinput");
+        verticesField.setId("text-input");
     
         Label edgesLabel = new Label("Number of Edges:");
         TextField edgesField = new TextField();
-        edgesField.setId("textinput");
+        edgesField.setId("text-input");
     
         inputGrid.add(verticesLabel, 0, 0);
         inputGrid.add(verticesField, 1, 0);
@@ -671,6 +672,7 @@ public class App extends Application {
     
         // Generate Button
         Button generateButton = new Button("Generate Graph");
+        generateButton.setId("generate-button");
         generateButton.setOnAction(e -> {
             try {
                 int vertices = Integer.parseInt(verticesField.getText());
@@ -707,7 +709,7 @@ public class App extends Application {
             primaryStage.setScene(showSelectGraph);
         });
 
-        VBox mainLayout = new VBox(switchtoggle(), background);
+        VBox mainLayout = new VBox(switchtoggle(), background, generateButton);
         mainLayout.setAlignment(Pos.CENTER);
     
         BorderPane fullScreen = new BorderPane();
@@ -767,6 +769,9 @@ public class App extends Application {
         gameWindow.setBottom(bottomButtons);
 
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, gameScene); 
+        });
 
         return gameScene;
     }
@@ -1186,6 +1191,7 @@ public class App extends Application {
             }
         }).start();
     }
+    
     //start
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print

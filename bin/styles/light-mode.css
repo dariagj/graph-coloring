@@ -98,16 +98,6 @@
     -fx-font-size: 12px;
 }
 
-/*Game Modes styling*/
-/* General Styling */
-.root.light {
-    -fx-background-color: #ffffff;
-}
-
-.root.dark {
-    -fx-background-color: #000000;
-}
-
 /* Toggle Switch Styling */
 .mode-toggle {
     -fx-background-color: transparent;
@@ -140,23 +130,24 @@
 /* Button Styling */
 .game-button {
     -fx-text-fill: black;
+    -fx-font-size: 24px;
 }
 
-/* Specific Colors for Buttons */
+/* Specific Colors for Game Mode Buttons */
 .game-button.purple {
-    -fx-background-color: rgba(154, 33, 180, 0.6);
+    -fx-background-color: rgba(154, 33, 180, 0.8);
 }
 
 .game-button.green {
-    -fx-background-color: rgba(42, 152, 101, 0.6);
+    -fx-background-color: rgba(42, 152, 101, 0.8);
 }
 
 .game-button.brown {
-    -fx-background-color: rgba(154, 84, 4, 0.6);
+    -fx-background-color: rgba(154, 84, 4, 0.8);
 }
 
 .game-button.blue {
-    -fx-background-color: rgba(7, 160, 171, 0.6);
+    -fx-background-color: rgba(7, 160, 171, 0.8);
 }
 
 .restart-button {
@@ -167,10 +158,6 @@
 
 #toggle-switch { 
     -fx-background-color: #ddd
-}
-
-#handle {
-    -fx-translate-x: 9;
 }
 
 .label {
@@ -197,17 +184,21 @@
     -fx-background-color: #07A0AB; 
 }
 
-#header-title {
+#header-title, #header-button, .file-button, .text-input {
     -fx-background-color: #D9D9D9; 
 }
 
-#header-button {
+/* #header-button {
     -fx-background-color: #D9D9D9; 
 }
 
-#textinput {
+.file-button {
+    -fx-background-color: #D9D9D9; 
+}
+
+#text-input {
     -fx-background-color: #D9D9D9;
-}
+} */
 
 #back-button {
     -fx-background-color: #CC484C; 
@@ -217,6 +208,10 @@
 
 #back-button:hover {
     -fx-background-color: #A13638;
+}
+
+.pick-game-mode-label {
+    -fx-text-fill: #000000;
 }
 
 /*settings*/

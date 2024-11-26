@@ -50,7 +50,7 @@
 #toggle-switch {
     -fx-pref-width: 50;
     -fx-pref-height: 30;
-    -fx-background-color: #328341;
+    -fx-background-color: #756363;
     -fx-background-radius: 15;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 4, 0.5, 0, 0);
 }
@@ -88,9 +88,16 @@
 
 .pick-game-mode-label {
     -fx-font-size: 65;
+    -fx-background-color: rgba(165, 3, 135, 0.9);
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-min-width: 800;
+    -fx-max-width: 800;
+    -fx-pref-height: 120;
+    -fx-alignment: center;
 }
 
-#textinput {
+#text-input {
     -fx-pref-width: 70;
 }
 
@@ -136,7 +143,6 @@
     -fx-background-color: rgb(122, 122, 122);
     -fx-max-width: 40;
     -fx-pref-height: 18;
-    -fx-setTranslateX: 9;
 }
 
 #switch-container{
@@ -190,13 +196,12 @@
 /*Daria*/
 #background {
     -fx-background-radius: 15; 
+    -fx-border-radius: 15;
     -fx-padding: 97 90; 
     -fx-max-width: 1260;
     -fx-max-height: 606;
     -fx-min-width: 1260;
     -fx-min-height: 606;
-    -fx-pref-width: 1260;
-    -fx-pref-height: 606;
     -fx-alignment: center;
 }
 
@@ -270,7 +275,7 @@
     -fx-font-style: normal;
     -fx-font-weight: 400;
     -fx-line-height: normal;
-    -fx-background-color: #D9D9D9; 
+    /* -fx-background-color: #D9D9D9;  */
 }
 
 #page-indicator {
@@ -297,6 +302,10 @@
     -fx-font-weight: bold;
     -fx-translate-x: 35;
     -fx-translate-y: -13;
+}
+
+#generate-button{
+    
 }
 
 /*Settings*/
