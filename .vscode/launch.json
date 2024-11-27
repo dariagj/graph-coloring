@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "App",
+            "request": "launch",
+            "mainClass": "App",
+            "projectName": "graph-coloring-1_34efc254"
+        },
+        {
+            "type": "java",
             "name": "App for Nisrine",
             "request": "launch",
             "mainClass": "App",
