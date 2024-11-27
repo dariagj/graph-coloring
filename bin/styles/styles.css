@@ -305,6 +305,15 @@
 }
 
 #generate-button{
+    -fx-pref-width: 188;
+    -fx-pref-height: 72;
+    -fx-font-size: 14;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+    -fx-text-fill: #000000;
+    -fx-background-color: rgba(42, 152, 101, 0.6); 
+}
     
 }
 
