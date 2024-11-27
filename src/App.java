@@ -27,6 +27,8 @@ import java.util.*;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.lang.reflect.Field;
+import javax.swing.border.Border;
+import javax.swing.text.Position;
 
 public class App extends Application {
 
@@ -117,13 +119,13 @@ public class App extends Application {
         });
     }
     
-    private Scene createSceneWithStyles(Parent root) {
-        Scene scene = new Scene(root);
-        scene.getStylesheets().add(generalStyles);
-        applyCurrentMode(scene);
-        addGlobalButtonSound(scene);
-        return scene;
-    }
+    // private Scene createSceneWithStyles(Parent root) {  // doesnt seem to be used so just comented out
+    //     Scene scene = new Scene(root);
+    //     scene.getStylesheets().add(generalStyles);
+    //     applyCurrentMode(scene);
+    //     addGlobalButtonSound(scene);
+    //     return scene;
+    // }
 
     private Scene createSceneWithStyles(Parent root, double width, double height) {
         Scene scene = new Scene(root, width, height);
@@ -157,7 +159,7 @@ public class App extends Application {
         }
     }
 
-    private HBox switchtoggle() {
+    private HBox switchToggle() {
         // Toggle switch for light/dark mode
         Label sunIcon = new Label("☀️");
         sunIcon.setMinHeight(30);
@@ -347,159 +349,6 @@ public class App extends Application {
         return fileNames;
     }
 
-    private Scene createKingdomsScene() {
-        // Root layout
-        StackPane root = new StackPane();
-    
-        // Set background image
-        Pane backgroundPane = new Pane();
-        backgroundPane.setId("kingdoms-background");
-        URL imagePath = getClass().getResource("/images/Background_option_1.png");
-        if (imagePath == null) {
-            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
-            return new Scene(new Label("Background image not found"), 1440, 850);
-        }
-    
-        backgroundPane.setStyle("-fx-background-image: url('" +
-                imagePath.toExternalForm() + "'); "
-            );
-    
-        // Add title
-        Label kingdomTitle = new Label("KINGDOMS\nOF\nCHROMATICA");
-        kingdomTitle.setId("kingdom-title");
-
-        // Create a StackPane to hold the title label with padding and background
-        StackPane kingdomTitleStack = new StackPane();
-        kingdomTitleStack.setId("kingdom-title-stack");
-
-        kingdomTitleStack.getChildren().add(kingdomTitle);
-
-        // Wrap kingdomTitleStack in an HBox to center it and prevent stretching
-        HBox titleContainer = new HBox(kingdomTitleStack);
-        titleContainer.setAlignment(Pos.CENTER);
-    
-        // Add play button
-        Button playButton = new Button("PLAY");
-        playButton.setId("play-button");
-
-        playButton.setOnMouseEntered(e -> {
-            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");
-        });
-        playButton.setOnMouseExited(e -> {
-            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");
-        });
-
-        playButton.setOnAction(event -> {
-            // System.out.println("Play button clicked!");
-            // Change to the scene for the menus
-            primaryStage.setScene(gameModes());
-        });
-        StackPane settingsButton = addSettingsButton();
-        // settingsButton.setAlignment(Pos.TOP_RIGHT);
-
-        HBox topContainer = new HBox(-1040, settingsButton, switchtoggle());
-        switchtoggle().prefWidth(300);
-        topContainer.setAlignment(Pos.CENTER);
-
-        // Center layout for title and button
-        VBox centerLayout = new VBox(30, titleContainer, playButton); 
-        centerLayout.setAlignment(Pos.CENTER);
-        
-        // Add components to root
-        root.getChildren().addAll(backgroundPane, topContainer, centerLayout);
-        switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene);
-        });
-
-        return createSceneWithStyles(root, 1440, 850);
-    }
-    
-    public Scene gameModes() {   
-        StackPane root = new StackPane();
-        
-        // Set background image
-        Pane backgroundPane = new Pane();
-        backgroundPane.setId("kingdoms-background");
-        URL imagePath = getClass().getResource("/images/Background_four_castles.png");
-        if (imagePath == null) {
-            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
-            return new Scene(new Label("Background image not found"), 1440, 850);
-        }
-     
-        backgroundPane.setStyle("-fx-background-image: url('" +
-                imagePath.toExternalForm() + "'); "
-            );
-         
-        // Title
-        Label pickGameModeLabel = new Label("PICK GAME MODE");
-        pickGameModeLabel.getStyleClass().add("pick-game-mode-label");
-
-        // Center the title within the layout
-        VBox titleBox = new VBox(pickGameModeLabel);
-        titleBox.setAlignment(Pos.CENTER);
-        
-        // Buttons
-        Button buttonNormal = new Button("TO THE BITTER END");
-        buttonNormal.getStyleClass().addAll("game-button", "purple");
-        // buttonNormal.setOpacity(0.9);
-    
-        Button buttonUndo = new Button("I CHANGED MY MIND");
-        buttonUndo.getStyleClass().addAll("game-button", "green");
-        // buttonUndo.setOpacity(0.9);
-    
-        Button buttonRandomOrder = new Button("RANDOM ORDER");
-        buttonRandomOrder.getStyleClass().addAll("game-button", "brown");
-        // buttonRandomOrder.setOpacity(0.9);
-    
-        Button buttonRandomMode = new Button("RANDOM MODE");
-        buttonRandomMode.getStyleClass().addAll("game-button", "blue");
-        // buttonRandomMode.setOpacity(0.9);
-    
-        // Set button actions
-        buttonNormal.setOnAction(e -> {
-            currentMode = Mode.NORMAL_MODE;
-            primaryStage.setScene(showSelectGraph());
-        });
-    
-        buttonUndo.setOnAction(e -> {
-            currentMode = Mode.RANDOM_ORDER_UNDO;
-            primaryStage.setScene(showSelectGraph());
-        });
-    
-        buttonRandomOrder.setOnAction(e -> {
-            currentMode = Mode.RANDOM_ORDER;
-            primaryStage.setScene(showSelectGraph());
-        });
-    
-        buttonRandomMode.setOnAction(e -> {
-            primaryStage.setScene(showSelectGraph());
-        });
-    
-        // Buttons arranged in a grid
-        GridPane modesPane = new GridPane();
-        modesPane.setId("modes-pane");
-
-        modesPane.add(buttonNormal, 0, 0);
-        modesPane.add(buttonUndo, 1, 0);
-        modesPane.add(buttonRandomOrder, 0, 1);
-        modesPane.add(buttonRandomMode, 1, 1);
-    
-        // Combine all elements
-        BorderPane BPRoot = new BorderPane();
-        BPRoot.setTop(switchtoggle());
-        BPRoot.setCenter(new VBox(30, titleBox, modesPane));
-        
-        root.getChildren().addAll(backgroundPane, BPRoot);
-    
-        menuScene = createSceneWithStyles(root, 1440, 850);
-        switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
-            // System.out.println("heeloo");
-        });
-
-        return menuScene;
-    }
-
     private void undoMove() {
         if(currentGraph.currentNodeNumber == 1) {
             showWarning("First color something");
@@ -553,6 +402,161 @@ public class App extends Application {
         
     }
 
+    private Scene createKingdomsScene() {
+        // Root layout
+        StackPane root = new StackPane();
+    
+        // Set background image
+        Pane backgroundPane = new Pane();
+        backgroundPane.setId("kingdoms-background");
+        URL imagePath = getClass().getResource("/images/Background_option_1.png");
+        if (imagePath == null) {
+            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
+            return new Scene(new Label("Background image not found"), 1440, 850);
+        }
+    
+        backgroundPane.setStyle("-fx-background-image: url('" +
+                imagePath.toExternalForm() + "'); "
+            );
+    
+        // Add title
+        Label kingdomTitle = new Label("KINGDOMS\nOF\nCHROMATICA");
+        kingdomTitle.setId("kingdom-title");
+
+        // Create a StackPane to hold the title label with padding and background
+        StackPane kingdomTitleStack = new StackPane();
+        kingdomTitleStack.setId("kingdom-title-stack");
+
+        kingdomTitleStack.getChildren().add(kingdomTitle);
+
+        // Wrap kingdomTitleStack in an HBox to center it and prevent stretching
+        HBox titleContainer = new HBox(kingdomTitleStack);
+        titleContainer.setAlignment(Pos.CENTER);
+    
+        // Add play button
+        Button playButton = new Button("PLAY");
+        playButton.setId("play-button");
+
+        playButton.setOnMouseEntered(e -> {
+            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");
+        });
+        playButton.setOnMouseExited(e -> {
+            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");
+        });
+
+        playButton.setOnAction(event -> {
+            // System.out.println("Play button clicked!");
+            // Change to the scene for the menus
+            primaryStage.setScene(gameModes());
+        });
+        
+        StackPane settingsButton = addSettingsButton();
+        // settingsButton.setAlignment(Pos.TOP_RIGHT);
+
+        HBox topContainer = new HBox(40, switchToggle(), settingsButton);
+        switchToggle().prefWidth(400);
+        topContainer.setAlignment(Pos.TOP_RIGHT);
+
+        // Center layout for title and button
+        VBox centerLayout = new VBox(30, titleContainer, playButton); 
+        centerLayout.setAlignment(Pos.CENTER);
+        
+        // Add components to root
+        root.getChildren().addAll(backgroundPane, topContainer, centerLayout);
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, menuScene);
+        });
+
+        return createSceneWithStyles(root, 1440, 850);
+    }
+    
+    public Scene gameModes() {   
+        StackPane root = new StackPane();
+        
+        // Set background image
+        Pane backgroundPane = new Pane();
+        backgroundPane.setId("kingdoms-background");
+        URL imagePath = getClass().getResource("/images/Background_four_castles.png");
+        if (imagePath == null) {
+            System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
+            return new Scene(new Label("Background image not found"), 1440, 850);
+        }
+     
+        backgroundPane.setStyle("-fx-background-image: url('" +
+                imagePath.toExternalForm() + "'); "
+            );
+         
+        // Title
+        Label pickGameModeLabel = new Label("PICK GAME MODE");
+        pickGameModeLabel.getStyleClass().add("pick-game-mode-label");
+
+        // Center the title within the layout
+        VBox titleBox = new VBox(pickGameModeLabel);
+        titleBox.setAlignment(Pos.CENTER);
+        
+        // Buttons
+        Button buttonNormal = new Button("TO THE BITTER END");
+        buttonNormal.getStyleClass().addAll("game-button", "purple");
+    
+        Button buttonUndo = new Button("I CHANGED MY MIND");
+        buttonUndo.getStyleClass().addAll("game-button", "green");
+    
+        Button buttonRandomOrder = new Button("RANDOM ORDER");
+        buttonRandomOrder.getStyleClass().addAll("game-button", "brown");
+        
+    
+        Button buttonRandomMode = new Button("RANDOM MODE");
+        buttonRandomMode.getStyleClass().addAll("game-button", "blue");
+    
+        // Set button actions
+        buttonNormal.setOnAction(e -> {
+            currentMode = Mode.NORMAL_MODE;
+            primaryStage.setScene(showSelectGraph());
+        });
+    
+        buttonUndo.setOnAction(e -> {
+            currentMode = Mode.RANDOM_ORDER_UNDO;
+            primaryStage.setScene(showSelectGraph());
+        });
+    
+        buttonRandomOrder.setOnAction(e -> {
+            currentMode = Mode.RANDOM_ORDER;
+            primaryStage.setScene(showSelectGraph());
+        });
+    
+        buttonRandomMode.setOnAction(e -> {
+            primaryStage.setScene(showSelectGraph());
+        });
+    
+        // Buttons arranged in a grid
+        GridPane modesPane = new GridPane();
+        modesPane.setId("modes-pane");
+
+        modesPane.add(buttonNormal, 0, 0);
+        modesPane.add(buttonUndo, 1, 0);
+        modesPane.add(buttonRandomOrder, 0, 1);
+        modesPane.add(buttonRandomMode, 1, 1);
+    
+        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
+        // topHBox.setAlignment(Pos.TOP_RIGHT);
+
+        // Combine all elements
+        BorderPane BPRoot = new BorderPane();
+        BPRoot.setTop(topHBox);
+        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
+        BPRoot.setCenter(new VBox(30, titleBox, modesPane));
+        
+        root.getChildren().addAll(backgroundPane, BPRoot);
+    
+        menuScene = createSceneWithStyles(root, 1440, 850);
+        switchContainer.setOnMouseClicked(e -> {
+            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
+            // System.out.println("heeloo");
+        });
+
+        return menuScene;
+    }
+
     private Scene showSelectGraph() {
         // Create the dark/light mode button
         modeToggleButton = new Button("Dark Mode");
@@ -565,11 +569,7 @@ public class App extends Application {
         Button randomGraphButton = new Button("Generate a Random Graph");
         randomGraphButton.getStyleClass().add("menu-button");
         randomGraphButton.setId("generate-graph-button");
-    
-        Button backButton = new Button("Back");
-        //backButton.setPrefHeight(50);
-        backButton.setId("back-button");
-    
+        
         // Button actions
         chooseGraphButton.setOnAction(e -> {
             Scene fileSelectionScene = fileSelectionScene();
@@ -579,12 +579,6 @@ public class App extends Application {
         randomGraphButton.setOnAction(e -> {
             Scene randomGraphScene = setupRandomSelectMenu();
             primaryStage.setScene(randomGraphScene);
-        });
-    
-        backButton.setOnAction(e -> {
-            currentMode = Mode.NO_MODE_SELECTED;
-            Scene gameModeScene = gameModes();
-            primaryStage.setScene(gameModeScene);
         });
     
         // Set background image
@@ -598,20 +592,22 @@ public class App extends Application {
         buttonContainer.setAlignment(Pos.CENTER);
         buttonContainer.setPadding(new Insets(20));
         buttonContainer.setId("button-container");
+
+        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
+        // topHBox.setAlignment(Pos.TOP_RIGHT);
     
-        VBox contentLayout = new VBox(40, buttonContainer, backButton);
+        VBox contentLayout = new VBox(40, buttonContainer, backButton(gameModes()));
         contentLayout.setAlignment(Pos.BOTTOM_LEFT);
-        VBox.setMargin(backButton, new Insets(20));
+        VBox.setMargin(backButton(gameModes()), new Insets(20));
     
         // Root layout
         StackPane root = new StackPane();
-        root.getChildren().addAll(backgroundImage, contentLayout);
+        root.getChildren().addAll(backgroundImage, topHBox, contentLayout);
+        root.setAlignment(topHBox, Pos.TOP_RIGHT);
     
         // Initialize scene
         mainScene = createSceneWithStyles(root, 1440, 850);
         addGlobalButtonSound(mainScene);
-        //mainScene.getStylesheets().clear();
-        //mainScene.getStylesheets().add(getClass().getResource("/styles/styles.css").toExternalForm());
     
         // Dark mode toggle
         modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
@@ -674,21 +670,19 @@ public class App extends Application {
         // HBox footer = new HBox(previousPageButton, pageIndicator, nextPageButton);
         HBox footer = new HBox(pageIndicator);
         footer.setId("footer");
-    
-        Button backButton = new Button("Back");
-        backButton.setId("back-button");
-        backButton.setOnAction(e -> {
-            Scene showSelectGraph = showSelectGraph();
-            primaryStage.setScene(showSelectGraph);
-        });
-        
-        VBox mainLayout = new VBox(switchtoggle(), background, footer);
+
+        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
+        // topHBox.setAlignment(Pos.TOP_RIGHT);
+
+        VBox mainLayout = new VBox(background, footer);
         mainLayout.setAlignment(Pos.CENTER);
     
         BorderPane fullScreen = new BorderPane();
+        fullScreen.setTop(topHBox);
+        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
         fullScreen.setCenter(mainLayout);
-        fullScreen.setBottom(backButton);
-        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
+        fullScreen.setBottom(backButton(showSelectGraph()));
+        BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
     
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
@@ -698,18 +692,6 @@ public class App extends Application {
     } 
     
     private Scene setupRandomSelectMenu() {
-        BorderPane root = new BorderPane();
-    
-        // Main Background
-        root.setStyle("-fx-background-color: white;");
-    
-        // Centered teal rectangle
-        VBox tealContainer = new VBox(20);
-        tealContainer.setAlignment(Pos.CENTER);
-        tealContainer.setStyle("-fx-background-color: #00b3b3; -fx-padding: 20px;");
-        tealContainer.setMaxWidth(700);
-        tealContainer.setMaxHeight(400);
-    
         // Top Buttons
         Button selectFileButton = new Button("Select a Graph from File");
         selectFileButton.setId("header-button");
@@ -763,31 +745,25 @@ public class App extends Application {
                 showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
             }
         });
-    
-        // Assemble Components in the Teal Rectangle
-        tealContainer.getChildren().addAll(header, inputGrid, generateButton);
-    
+        
         // Add Teal Rectangle to the Center
         VBox background = new VBox(header, inputGrid);
         background.setId("background");
         background.setLayoutX(90);
         background.setLayoutY(135);
     
-        // Back Button (Bottom-Left)
-        Button backButton = new Button("Back");
-        backButton.setId("back-button");
-        backButton.setOnAction(e -> {
-            Scene showSelectGraph = showSelectGraph();
-            primaryStage.setScene(showSelectGraph);
-        });
+        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
+        // topHBox.setAlignment(Pos.TOP_RIGHT);
 
-        VBox mainLayout = new VBox(switchtoggle(), background, generateButton);
+        VBox mainLayout = new VBox(20, topHBox, background, generateButton);
         mainLayout.setAlignment(Pos.CENTER);
     
         BorderPane fullScreen = new BorderPane();
+        fullScreen.setTop(topHBox);
+        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
         fullScreen.setCenter(mainLayout);
-        fullScreen.setBottom(backButton);
-        BorderPane.setAlignment(backButton, Pos.BOTTOM_LEFT);
+        fullScreen.setBottom(backButton(showSelectGraph()));
+        BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
     
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
@@ -801,8 +777,11 @@ public class App extends Application {
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
-        colorPalette.setAlignment(Pos.TOP_RIGHT);
         gameWindow.setLeft(colorPalette);
+
+        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
+        // topHBox.setAlignment(Pos.TOP_RIGHT);
+        gameWindow.setAlignment(topHBox, Pos.TOP_RIGHT);
 
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
@@ -1226,6 +1205,18 @@ public class App extends Application {
         }
     }
         
+    private Button backButton(Scene scene){
+        Button backButton = new Button("Back");
+        backButton.setId("back-button");
+
+        backButton.setOnAction(e -> {
+            currentMode = Mode.NO_MODE_SELECTED;
+            primaryStage.setScene(scene);
+        });
+
+        return backButton;
+    }
+
     // Display an alert for errors or validation messages
     private void showAlert(String title, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -1258,6 +1249,23 @@ public class App extends Application {
                 e.printStackTrace();
             }
         }).start();
+    }
+
+    private static String getColorName(Color color) {
+        // Use reflection to find the field name corresponding to the color
+        Field[] fields = Color.class.getDeclaredFields();
+        for (Field field : fields) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
+                try {
+                    if (color.equals(field.get(null))) {
+                        return field.getName();
+                    }
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return "Unknown Color";
     }
 
     private String giveHint() {
@@ -1304,32 +1312,6 @@ public class App extends Application {
         return "You should use a new color";  
     }
 
-     //remove color if there are 0 of this color
-     public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
-        if(map.containsKey(key)) {
-            int newValue = map.get(key) - 1;
-            if(newValue > 0) map.put(key, newValue);
-            else map.remove(key);
-        }
-    }
-
-    private static String getColorName(Color color) {
-        // Use reflection to find the field name corresponding to the color
-        Field[] fields = Color.class.getDeclaredFields();
-        for (Field field : fields) {
-            if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
-                try {
-                    if (color.equals(field.get(null))) {
-                        return field.getName();
-                    }
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return "Unknown Color";
-    }
-
     private void showHint(String message) {
         Label hint = new Label(message);
         hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
@@ -1348,6 +1330,15 @@ public class App extends Application {
         }).start();
     }
     
+    //remove color if there are 0 of this color
+    public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
+        if(map.containsKey(key)) {
+            int newValue = map.get(key) - 1;
+            if(newValue > 0) map.put(key, newValue);
+            else map.remove(key);
+        }
+    }
+
     //start
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
@@ -1456,7 +1447,7 @@ public class App extends Application {
         gameWindow.setTop(settingsPane);
     }
     //end
-    
+
     public static void main(String[] args) {      
         launch(args);
     }
