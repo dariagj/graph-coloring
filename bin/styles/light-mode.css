@@ -130,7 +130,7 @@
 /* Button Styling */
 .game-button {
     -fx-text-fill: black;
-    -fx-font-size: 24px;
+    -fx-font-size: 30;
 }
 
 /* Specific Colors for Game Mode Buttons */

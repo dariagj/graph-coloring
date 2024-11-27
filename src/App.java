@@ -76,9 +76,9 @@ public class App extends Application {
     private Region handle;
     private StackPane switchContainer;
 
-    final String lightMode = getClass().getResource("/styles/light-mode.css").toExternalForm();
-    final String darkMode = getClass().getResource("/styles/dark-mode.css").toExternalForm();
-    final String generalStyles = getClass().getResource("/styles/styles.css").toExternalForm();
+    final String lightMode = getClass().getResource("./../bin/styles/light-mode.css").toExternalForm();
+    final String darkMode = getClass().getResource("./../bin/styles/dark-mode.css").toExternalForm();
+    final String generalStyles = getClass().getResource("./../bin/styles/styles.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
@@ -454,7 +454,7 @@ public class App extends Application {
         // settingsButton.setAlignment(Pos.TOP_RIGHT);
 
         HBox topContainer = new HBox(40, switchToggle(), settingsButton);
-        switchToggle().prefWidth(400);
+        switchToggle().prefWidth(180);
         topContainer.setAlignment(Pos.TOP_RIGHT);
 
         // Center layout for title and button
@@ -837,12 +837,12 @@ public class App extends Application {
 
         }
 
-        Button resetGraphButton = new Button("RESET GRAPH");
-        resetGraphButton.setOnAction(e -> {
+        Button resetPositionButton = new Button("Reset Position");
+        resetPositionButton.setOnAction(e -> {
             resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         });
-        resetGraphButton.getStyleClass().addAll("game-scene-button", "reset-graph-button");
-        bottomButtons.getChildren().add(resetGraphButton);
+        resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
+        bottomButtons.getChildren().add(resetPositionButton);
         
         gameWindow.setBottom(bottomButtons);
 
