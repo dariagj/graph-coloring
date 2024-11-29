@@ -252,43 +252,43 @@
 }
 
 .finish-button {
-    -fx-background-color: #2A6598; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
-}
-
-.finish-button:hover {
-    -fx-background-color: #1c4f7c;
-}
-
-.undo-button {
-    -fx-background-color: #9A5404; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
-}
-
-.undo-button:hover {
-    -fx-background-color: #854a06;
-}
-
-.redo-button {
     -fx-background-color: #2A9865; 
     -fx-text-fill: black; 
     -fx-border-color: black;
 }
 
+.finish-button:hover {
+    -fx-background-color: #1f8053;
+}
+
+.undo-button {
+    -fx-background-color: #b40b0b; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.undo-button:hover {
+    -fx-background-color: #931313;
+}
+
+.redo-button {
+    -fx-background-color: #1f74be; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
 .redo-button:hover {
-    -fx-background-color: #258156;
+    -fx-background-color: #155b98;
 }
 
 .reset-position-button {
-    -fx-background-color: #c4b2a6; 
+    -fx-background-color: #f8f135; 
     -fx-text-fill: black; 
     -fx-border-color: black;
 }
 
 .reset-position-button:hover {
-    -fx-background-color: #b2a196;
+    -fx-background-color: #d3cd21;
 }
 
 .hint-button {

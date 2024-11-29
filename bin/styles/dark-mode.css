@@ -275,47 +275,47 @@
 }
 
 .finish-button {
-    -fx-background-color: #14548c; 
+    -fx-background-color: #208d5a; 
     -fx-text-fill: white; 
     -fx-border-color: white;
     -fx-font-size: 20;
 }
 
 .finish-button:hover {
-    -fx-background-color: #0f3e66;
+    -fx-background-color: #177449;
 }
 
 .undo-button {
-    -fx-background-color: #9A5404; 
+    -fx-background-color: #9a0d0d; 
     -fx-text-fill: white; 
     -fx-border-color: white;
     -fx-font-size: 20;
 }
 
 .undo-button:hover {
-    -fx-background-color: #784408;
+    -fx-background-color: #790c0c;
 }
 
 .redo-button {
-    -fx-background-color: #025C32; 
+    -fx-background-color: #1563a8; 
     -fx-text-fill: white; 
     -fx-border-color: white;
     -fx-font-size: 20;
 }
 
 .redo-button:hover {
-    -fx-background-color: #033d22;
+    -fx-background-color: #0d508a;
 }
 
 .reset-position-button {
-    -fx-background-color: #b99e8d; 
+    -fx-background-color: #c7c117; 
     -fx-text-fill: white; 
     -fx-border-color: white;
     -fx-font-size: 20;
 }
 
 .reset-position-button:hover {
-    -fx-background-color: #716054;
+    -fx-background-color: #b9b312;
 }
 
 .hint-button {
