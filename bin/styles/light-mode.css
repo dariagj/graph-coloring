@@ -228,24 +228,75 @@
     -fx-text-fill: black;
 }
 
+.settings-close-button:hover {
+    -fx-background-color: #cdb49f;
+}
+
 .restart-quit-button {
     -fx-background-color: #f1d8c3;
+    -fx-font-size: 25;
     -fx-border-color: black;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
     -fx-text-fill: black;
+    -fx-pref-width: 200;
+    -fx-text-alignment: center;
+}
+
+.restart-quit-button:hover {
+    -fx-background-color: #cdb49f;
+}
+
+.finish-panel {
+    -fx-border-color: black;
+}
+
+.finish-button {
+    -fx-background-color: #2A6598; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.finish-button:hover {
+    -fx-background-color: #1c4f7c;
+}
+
+.undo-button {
+    -fx-background-color: #9A5404; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.undo-button:hover {
+    -fx-background-color: #854a06;
+}
+
+.redo-button {
+    -fx-background-color: #2A9865; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.redo-button:hover {
+    -fx-background-color: #258156;
+}
+
+.reset-position-button {
+    -fx-background-color: #c4b2a6; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.reset-position-button:hover {
+    -fx-background-color: #b2a196;
 }
 
 .hint-button {
     -fx-background-color: #9A21B4; 
     -fx-text-fill: black;
-    -fx-border-color: black;        
-    -fx-font-size: 25;          
-    -fx-font-family: "Luckiest Guy"; 
-    -fx-padding: 10 20;      
-    -fx-border-radius: 10;      
-    -fx-background-radius: 10;  
-    -fx-cursor: hand;          
+    -fx-border-color: black;               
 }
 
 .hint-button:hover {
-    -fx-background-color: #8708a3; /* Darker green on hover */
+    -fx-background-color: #6c0d81;
 }

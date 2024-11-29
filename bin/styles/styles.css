@@ -117,15 +117,14 @@
 }
 
 .restart-quit-button {
-    -fx-background-color: #f6e4d5;
+    -fx-background-color: #f1d8c3;
     -fx-font-size: 25;
     -fx-border-color: black;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-text-fill: black;
     -fx-pref-width: 200;
-    -fx-alignment: center;
-    -fx-effect: dropshadow(gaussian, black, 3, 0, 0, 0);
+    -fx-text-alignment: center;
 }
 
 .game-button {
@@ -190,7 +189,24 @@
 }
 
 #button-container {
-    -fx-translate-y: -250px; /* Adjusts vertical position */
+    -fx-translate-y: -250 /* Adjusts vertical position */
+}
+
+.finish-panel {
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 15;
+}
+
+.finish-title {
+    -fx-font-size: 40;
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+}
+
+.score-label {
+    -fx-font-size: 30;
+    -fx-text-fill: #555;
 }
 
 /*Daria*/
@@ -334,4 +350,13 @@
     -fx-border-radius: 10;
     -fx-background-radius: 10;
     -fx-cursor: hand;
+}
+
+.game-scene-button {
+    -fx-font-size: 20;           
+    -fx-font-family: "Luckiest Guy"; 
+    -fx-padding: 10;        
+    -fx-border-radius: 10;      
+    -fx-background-radius: 10;    
+    -fx-cursor: hand;            
 }

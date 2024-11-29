@@ -46,7 +46,7 @@ public class App extends Application {
 
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
@@ -302,6 +302,68 @@ public class App extends Application {
     
         popupStage.show();
     } 
+
+    private void showFinishPopup(int score) {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        // Finish Panel
+        BorderPane finishPanel = new BorderPane();
+        //finishPanel.setPadding(new Insets(15));
+        finishPanel.setPrefSize(350, 250);
+        finishPanel.getStyleClass().add("finish-panel");
+    
+        // Title and Score at the top of the panel
+        Label title = new Label("GAME FINISHED!");
+        title.getStyleClass().add("finish-title");
+    
+        Label scoreLabel = new Label("Score: " + score);
+        scoreLabel.getStyleClass().add("score-label");
+    
+        VBox topSection = new VBox(10, title, scoreLabel);
+        topSection.setAlignment(Pos.CENTER);
+        finishPanel.setTop(topSection);
+    
+        // Create UI components
+        HBox buttonBox = new HBox(6);
+        buttonBox.setAlignment(Pos.CENTER);
+    
+        Button restartButton = new Button("RESTART");
+        Button newGameButton = new Button("NEW GAME");
+    
+        // Apply CSS classes for buttons
+        restartButton.getStyleClass().add("restart-quit-button");
+        newGameButton.getStyleClass().add("restart-quit-button");
+    
+        // Button actions
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked");
+            restartGame();
+            popupStage.close();
+        });
+    
+        newGameButton.setOnAction(e -> {
+            System.out.println("New Game clicked");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            primaryStage.setScene(gameModes());
+        });
+    
+        buttonBox.getChildren().addAll(restartButton, newGameButton);
+        finishPanel.setBottom(buttonBox);
+        BorderPane.setMargin(buttonBox, new Insets(10, 0, 0, 0));
+    
+        // Apply current mode (light/dark)
+        Scene popupScene = new Scene(finishPanel);
+        popupScene.getStylesheets().add(generalStyles);
+        applyCurrentMode(popupScene);
+        addGlobalButtonSound(popupScene);
+    
+        popupStage.setScene(popupScene);
+        popupStage.show();
+    }
 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
@@ -812,15 +874,6 @@ public class App extends Application {
         bottomButtons.setAlignment(Pos.CENTER_RIGHT);
         bottomButtons.setPadding(new Insets(10));
 
-        // Add the Hint button
-        Button hintButton = new Button("HINT");
-        hintButton.getStyleClass().addAll("game-scene-button", "hint-button");
-        bottomButtons.getChildren().add(hintButton);
-
-        hintButton.setOnAction(e -> {
-            showHint(giveHint());
-        });
-        
         // check if current scene requires computer order
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new Button("UNDO");
@@ -834,16 +887,32 @@ public class App extends Application {
                 redoMove();
             });
             bottomButtons.getChildren().addAll(undoButton, redoButton);
-
         }
 
-        Button resetPositionButton = new Button("Reset Position");
+        // Add the Hint button
+        Button hintButton = new Button("HINT");
+        hintButton.getStyleClass().addAll("game-scene-button", "hint-button");
+        bottomButtons.getChildren().add(hintButton);
+
+        hintButton.setOnAction(e -> {
+            showHint(giveHint());
+        });
+
+        Button resetPositionButton = new Button("RESET");
         resetPositionButton.setOnAction(e -> {
             resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         });
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
         bottomButtons.getChildren().add(resetPositionButton);
-        
+
+        Button finishButton = new Button("FINISH");
+        finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
+        finishButton.setOnAction(e -> {
+            int finalScore = calculateScore(); // For the score
+            showFinishPopup(finalScore);
+        });
+        bottomButtons.getChildren().add(finishButton);
+
         gameWindow.setBottom(bottomButtons);
 
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
@@ -1356,6 +1425,11 @@ public class App extends Application {
         currentGraph.currentNodeNumber = 1;
         usedColors.clear();
         System.out.println("Restart completed"); // Debug print
+    }
+
+    //Here comes the ScoreManager instead of calculateScore. Wasn't able to implement the ScoreManager and make the finish popup work.
+    private int calculateScore() {
+        return 100; //just a simple score method instead of scoremanager
     }
     
     /*private void showGameSettingsPopup() { I THINK WE CAN DELETE THIS METHOD SINCE IT IS THE SAME AS SHOWINGAMESETTINGSPOPUP, BUT I DIDN'T WANT TO TOUCH IT!!

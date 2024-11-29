@@ -248,35 +248,80 @@
     -fx-background-radius: 10;
 }
 
+.settings-close-button:hover {
+    -fx-background-color: #390404;
+}
+
 .restart-quit-button {
     -fx-background-color: #450606;
     -fx-font-size: 25;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
-    -fx-effect: dropshadow(gaussian, white, 3, 0, 0, 0);
     -fx-pref-width: 200;
     -fx-border-color: white;
     -fx-text-fill: white;
+}
+
+.restart-quit-button:hover {
+    -fx-background-color: #2b0505;
 }
 
 .toggle-button-label {
     -fx-font-size: 25; /*For the music and sound text in darkmode */
 }
 
+.finish-panel {
+    -fx-border-color: black;
+}
+
+.finish-button {
+    -fx-background-color: #14548c; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;
+}
+
+.finish-button:hover {
+    -fx-background-color: #0f3e66;
+}
+
+.undo-button {
+    -fx-background-color: #9A5404; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;
+}
+
+.undo-button:hover {
+    -fx-background-color: #784408;
+}
+
+.redo-button {
+    -fx-background-color: #025C32; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;
+}
+
+.redo-button:hover {
+    -fx-background-color: #033d22;
+}
+
+.reset-position-button {
+    -fx-background-color: #b99e8d; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;
+}
+
+.reset-position-button:hover {
+    -fx-background-color: #716054;
+}
+
 .hint-button {
     -fx-background-color: #7F1A95; 
     -fx-text-fill: white; 
-    -fx-border-color: white;         
-    -fx-font-size: 25;           
-    -fx-font-family: "Luckiest Guy"; 
-    -fx-padding: 10 20;        
-    -fx-border-radius: 10;      
-    -fx-background-radius: 10;    
-    -fx-cursor: hand;            
+    -fx-border-color: white;                  
 }
 
 .hint-button:hover {
-    -fx-background-color: #730d8a;
+    -fx-background-color: #5f0d71;
 }
 
 .menu-button {
@@ -284,4 +329,12 @@
     -fx-background-radius: 20;
     -fx-text-fill: white;
     -fx-font-size: 35;   
+}
+
+.score-label {
+    -fx-text-fill: #DADADA; 
+}
+
+.finish-title {
+    -fx-text-fill: #F2E9E1;
 }
