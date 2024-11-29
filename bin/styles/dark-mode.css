@@ -278,6 +278,7 @@
     -fx-background-color: #14548c; 
     -fx-text-fill: white; 
     -fx-border-color: white;
+    -fx-font-size: 20;
 }
 
 .finish-button:hover {
@@ -288,6 +289,7 @@
     -fx-background-color: #9A5404; 
     -fx-text-fill: white; 
     -fx-border-color: white;
+    -fx-font-size: 20;
 }
 
 .undo-button:hover {
@@ -298,6 +300,7 @@
     -fx-background-color: #025C32; 
     -fx-text-fill: white; 
     -fx-border-color: white;
+    -fx-font-size: 20;
 }
 
 .redo-button:hover {
@@ -308,6 +311,7 @@
     -fx-background-color: #b99e8d; 
     -fx-text-fill: white; 
     -fx-border-color: white;
+    -fx-font-size: 20;
 }
 
 .reset-position-button:hover {
@@ -317,7 +321,8 @@
 .hint-button {
     -fx-background-color: #7F1A95; 
     -fx-text-fill: white; 
-    -fx-border-color: white;                  
+    -fx-border-color: white;
+    -fx-font-size: 20;                  
 }
 
 .hint-button:hover {
