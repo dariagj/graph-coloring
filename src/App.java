@@ -27,8 +27,6 @@ import java.util.*;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.lang.reflect.Field;
-import javax.swing.border.Border;
-import javax.swing.text.Position;
 
 public class App extends Application {
 
@@ -48,18 +46,15 @@ public class App extends Application {
 
     private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
-    private VBox mainVBox;
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
     private GameTimer gameTimer;
     private Node selectedNode;
 
-
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
     private HashMap<Color, Integer> usedColors; 
     private List<Node> undoneNodes;
-
 
     private Scene menuScene;
     private StackPane centerPane;
@@ -96,29 +91,6 @@ public class App extends Application {
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
     }
 
-    private void playClickSound() {
-        if (isSoundOn) {
-            try {
-                String clickSoundPath = getClass().getResource("/sounds/clicking-sound.wav").toExternalForm();
-                Media clickSound = new Media(clickSoundPath);
-                MediaPlayer clickPlayer = new MediaPlayer(clickSound);
-                clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Free resources after playing
-                clickPlayer.play();
-                System.out.println("playClickSound called, isSoundOn = " + isSoundOn); //Trying to see when it is not being called but can't find it even when you can't hear it
-            } catch (Exception e) {
-                System.err.println("Error playing click sound: " + e.getMessage());
-            }
-        }
-    }
-
-    private void addGlobalButtonSound(Scene scene) {
-        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
-            if (event.getTarget() instanceof Button) {
-                playClickSound(); // Play the click sound for any button press
-            }
-        });
-    }
-    
     // private Scene createSceneWithStyles(Parent root) {  // doesnt seem to be used so just comented out
     //     Scene scene = new Scene(root);
     //     scene.getStylesheets().add(generalStyles);
@@ -133,335 +105,6 @@ public class App extends Application {
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);
         return scene;
-    }
-
-    private void moveToggleAndApply(Region handle, Scene scene) {
-        toggleDarkMode(scene);
-        if (isDarkMode) {
-            handle.setTranslateX(0); // Move handle to the left for dark mode
-        } else {
-            handle.setTranslateX(5);  // Move handle to the right for light mode
-        }
-    }
-
-    private void toggleDarkMode(Scene scene) {
-        isDarkMode = !isDarkMode;
-        applyCurrentMode(scene);
-    }
-
-    private void applyCurrentMode(Scene scene) {   
-        if (isDarkMode) {
-            scene.getStylesheets().remove(lightMode);
-            scene.getStylesheets().add(darkMode);
-        } else {
-            scene.getStylesheets().remove(darkMode);
-            scene.getStylesheets().add(lightMode);
-        }
-    }
-
-    private HBox switchToggle() {
-        // Toggle switch for light/dark mode
-        Label sunIcon = new Label("☀️");
-        sunIcon.setMinHeight(30);
-        Label moonIcon = new Label("🌙");
-        moonIcon.setMinHeight(30);
-        Region toggleSwitch = new Region();
-        toggleSwitch.setId("toggle-switch");
-        
-        handle = new Region();
-        handle.setId("handle");
-
-        switchContainer = new StackPane(toggleSwitch, handle);
-        switchContainer.setId("switch-container");
-        
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
-        toggleContainer.setId("toggle-container");
-
-        return toggleContainer;
-    }
-
-    private HBox createToggle(String labelText) {
-        Label toggleText = new Label(labelText);
-        toggleText.getStyleClass().add("toggle-button-label");
-        
-        ToggleButton toggleButton = new ToggleButton("OFF");
-        toggleButton.getStyleClass().add("toggle-button");
-    
-        // Check if the toggle is for music control
-        if (labelText.equalsIgnoreCase("MUSIC")) {
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.play();
-                        isMusicPlaying = true;
-                    }
-                } else {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    if (mediaPlayer != null) {
-                        mediaPlayer.pause();
-                        isMusicPlaying = false;
-                    }
-                }
-            });
-        }else if (labelText.equalsIgnoreCase("SOUND")) {
-            toggleButton.setOnAction(e -> {
-                if (toggleButton.isSelected()) {
-                    toggleButton.setText("ON");
-                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
-                    isSoundOn = true; // Enable sound
-                } else {
-                    toggleButton.setText("OFF");
-                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    isSoundOn = false; // Disable sound
-                }
-            });
-        }
-        HBox toggleBox = new HBox(10, toggleText, toggleButton);
-        toggleBox.setAlignment(Pos.CENTER);
-        return toggleBox;
-    }
-
-    private void showInGameSettingsPopup() {
-        Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
-    
-        // Settings Panel
-        BorderPane settingsPanel = new BorderPane();
-        settingsPanel.setPadding(new Insets(15));
-        settingsPanel.setPrefSize(350, 250);
-        
-        // Title at the top of the panel
-        Label title = new Label("SETTINGS");
-        title.getStyleClass().add("settings-title");
-    
-        // Close Button ("X" in the top-right corner)
-        Button closeButton = new Button("X");
-        closeButton.getStyleClass().add("settings-close-button");
-        closeButton.setOnAction(e -> {
-            popupStage.close();
-            gameTimer.start();
-        });
-
-    
-        // Top layout: BorderPane to center the title
-        BorderPane topBar = new BorderPane();
-        topBar.setPadding(new Insets(10));
-        topBar.setCenter(title);
-        topBar.setRight(closeButton);
-    
-        // Add the top bar to the settings panel
-        settingsPanel.setTop(topBar);
-        settingsPanel.getStyleClass().add("settings-popup");
-    
-        // Create UI components
-        VBox contentBox = new VBox(20);
-        contentBox.setAlignment(Pos.CENTER);
-        contentBox.setPadding(new Insets(10));
-    
-        Button restartButton = new Button("RESTART");
-        Button quitButton = new Button("QUIT GAME");
-        HBox musicToggle = createToggle("MUSIC");
-        HBox soundToggle = createToggle("SOUND");
-    
-        // Apply CSS classes for buttons
-        restartButton.getStyleClass().add("restart-quit-button");
-        quitButton.getStyleClass().add("restart-quit-button");
-    
-        // Button actions
-        quitButton.setOnAction(e -> {
-            System.out.println("Quit clicked");
-            currentMode = Mode.NO_MODE_SELECTED;
-            popupStage.close();
-            primaryStage.setScene(gameModes());
-        });
-    
-        restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked");
-            restartGame();
-            popupStage.close();
-        });
-    
-        // Add components to the content box
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
-    
-        // Add the content box to the settings panel
-        settingsPanel.setCenter(contentBox);
-    
-        // Apply current mode (light/dark)
-        Scene popupScene = new Scene(settingsPanel);
-        popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene);
-        addGlobalButtonSound(popupScene);
-    
-        popupStage.setScene(popupScene);
-    
-        popupStage.show();
-    } 
-
-    private void showFinishPopup(int score) {
-        Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
-    
-        // Finish Panel
-        BorderPane finishPanel = new BorderPane();
-        //finishPanel.setPadding(new Insets(15));
-        finishPanel.setPrefSize(350, 250);
-        finishPanel.getStyleClass().add("finish-panel");
-    
-        // Title and Score at the top of the panel
-        Label title = new Label("GAME FINISHED!");
-        title.getStyleClass().add("finish-title");
-    
-        Label scoreLabel = new Label("Score: " + score);
-        scoreLabel.getStyleClass().add("score-label");
-    
-        VBox topSection = new VBox(10, title, scoreLabel);
-        topSection.setAlignment(Pos.CENTER);
-        finishPanel.setTop(topSection);
-    
-        // Create UI components
-        HBox buttonBox = new HBox(6);
-        buttonBox.setAlignment(Pos.CENTER);
-    
-        Button restartButton = new Button("RESTART");
-        Button newGameButton = new Button("NEW GAME");
-    
-        // Apply CSS classes for buttons
-        restartButton.getStyleClass().add("restart-quit-button");
-        newGameButton.getStyleClass().add("restart-quit-button");
-    
-        // Button actions
-        restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked");
-            restartGame();
-            popupStage.close();
-        });
-    
-        newGameButton.setOnAction(e -> {
-            System.out.println("New Game clicked");
-            currentMode = Mode.NO_MODE_SELECTED;
-            popupStage.close();
-            primaryStage.setScene(gameModes());
-        });
-    
-        buttonBox.getChildren().addAll(restartButton, newGameButton);
-        finishPanel.setBottom(buttonBox);
-        BorderPane.setMargin(buttonBox, new Insets(10, 0, 0, 0));
-    
-        // Apply current mode (light/dark)
-        Scene popupScene = new Scene(finishPanel);
-        popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene);
-        addGlobalButtonSound(popupScene);
-    
-        popupStage.setScene(popupScene);
-        popupStage.show();
-    }
-
-    public Graph getGraphFromFile(String file) {
-        ReadGraph graphReader = new ReadGraph();
-        return graphReader.getGraph(file);
-    }
-
-    private StackPane addSettingsButton() {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
-        settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
-
-        StackPane settingsPane = new StackPane();
-
-        settingsPane.setPrefSize(50, 50);
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
-        StackPane.setMargin(settingsIcon, new Insets(10));
-        settingsPane.getChildren().add(settingsIcon);
-        return settingsPane;
-    }
-    
-    private List<String> getGraphFileNames(String folderPath) {
-        List<String> fileNames = new ArrayList<>();
-        File folder = new File(folderPath);
-
-        if (folder.isDirectory()) {
-            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
-            if (files != null) {
-                for (File file : files) {
-                    fileNames.add(file.getName());
-                }
-            }
-        }
-
-        fileNames.sort(new Comparator<String>() {
-            @Override
-            public int compare(String str1, String str2) {
-                for(int i = 0; i < str1.length(); i++) {
-                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
-                }
-                return str1.length() >= str2.length() ? 1 : -1;
-            }
-        });
-
-        return fileNames;
-    }
-
-    private void undoMove() {
-        if(currentGraph.currentNodeNumber == 1) {
-            showWarning("First color something");
-            return;
-        }
-        for(Node node : nodeMap.values()) {
-            if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
-                Node nodeCopy = new Node(node.id);
-                nodeCopy.pane = node.pane;
-                nodeCopy.color = node.color; //we only care about ID, pane and color
-                decrementOrRemove(usedColors, nodeCopy.color); 
-                undoneNodes.add(nodeCopy);
-                Circle circle = (Circle) node.pane.getChildren().get(0);
-                circle.setFill(Color.WHITE);
-                node.color = Color.WHITE;
-                //number of that color = number of that color - 1
-                //if 0 then remove
-            }
-        }
-        currentGraph.currentNodeNumber--;
-        if(DEBUG) {
-            System.out.println("Colors after undo:");
-            for(Color color : usedColors.keySet()) 
-                System.out.println(color + ": " + usedColors.get(color));
-        }
-    }
-    
-    private void redoMove() {
-        if(undoneNodes.isEmpty()) {
-            showWarning("Redo is empty");
-            return;
-        }
-        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1);
-        Circle circle = (Circle) lastNode.pane.getChildren().get(0);
-        circle.setFill(lastNode.color);
-
-        currentGraph.currentNodeNumber++;
-        //add color to colors map, if doesnt exist, create one
-        usedColors.put(lastNode.color, usedColors.getOrDefault(lastNode.color, 0) + 1);
-
-        //change back the color
-        for(Node node : nodeMap.values())
-            if(node.id == lastNode.id) 
-                node.color = lastNode.color;
-
-            if(DEBUG) {
-                System.out.println("Colors after undo:");
-                for(Color color : usedColors.keySet()) 
-                    System.out.println(color + ": " + usedColors.get(color));
-            }
-        
     }
 
     private Scene createKingdomsScene() {
@@ -923,6 +566,531 @@ public class App extends Application {
         return gameScene;
     }
 
+    // backButton method
+    private Button backButton(Scene scene){
+        Button backButton = new Button("Back");
+        backButton.setId("back-button");
+
+        backButton.setOnAction(e -> {
+            currentMode = Mode.NO_MODE_SELECTED;
+            primaryStage.setScene(scene);
+        });
+
+        return backButton;
+    }
+
+    // start Dark Mode methods
+    private void moveToggleAndApply(Region handle, Scene scene) {
+        toggleDarkMode(scene);
+        if (isDarkMode) {
+            handle.setTranslateX(0); // Move handle to the left for dark mode
+        } else {
+            handle.setTranslateX(9);  // Move handle to the right for light mode
+        }
+    }
+
+    private void toggleDarkMode(Scene scene) {
+        isDarkMode = !isDarkMode;
+        applyCurrentMode(scene);
+    }
+
+    private void applyCurrentMode(Scene scene) {   
+        if (isDarkMode) {
+            scene.getStylesheets().remove(lightMode);
+            scene.getStylesheets().add(darkMode);
+        } else {
+            scene.getStylesheets().remove(darkMode);
+            scene.getStylesheets().add(lightMode);
+        }
+    }
+
+    private HBox switchToggle() {
+        // Toggle switch for light/dark mode
+        Label sunIcon = new Label("☀️");
+        sunIcon.setMinHeight(30);
+        Label moonIcon = new Label("🌙");
+        moonIcon.setMinHeight(30);
+        Region toggleSwitch = new Region();
+        toggleSwitch.setId("toggle-switch");
+        
+        handle = new Region();
+        handle.setId("handle");
+
+        switchContainer = new StackPane(toggleSwitch, handle);
+        switchContainer.setId("switch-container");
+        
+        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
+        toggleContainer.setId("toggle-container");
+
+        return toggleContainer;
+    }
+    // end Dark Mode methods
+
+    // start settings panel methods
+    private void playClickSound() {
+        if (isSoundOn) {
+            try {
+                String clickSoundPath = getClass().getResource("/sounds/clicking-sound.wav").toExternalForm();
+                Media clickSound = new Media(clickSoundPath);
+                MediaPlayer clickPlayer = new MediaPlayer(clickSound);
+                clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Free resources after playing
+                clickPlayer.play();
+                System.out.println("playClickSound called, isSoundOn = " + isSoundOn); //Trying to see when it is not being called but can't find it even when you can't hear it
+            } catch (Exception e) {
+                System.err.println("Error playing click sound: " + e.getMessage());
+            }
+        }
+    }
+
+    private void addGlobalButtonSound(Scene scene) {
+        scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
+            if (event.getTarget() instanceof Button) {
+                playClickSound(); // Play the click sound for any button press
+            }
+        });
+    }
+  
+    private HBox createToggle(String labelText) {
+        Label toggleText = new Label(labelText);
+        toggleText.getStyleClass().add("toggle-button-label");
+        
+        ToggleButton toggleButton = new ToggleButton("OFF");
+        toggleButton.getStyleClass().add("toggle-button");
+    
+        // Check if the toggle is for music control
+        if (labelText.equalsIgnoreCase("MUSIC")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.play();
+                        isMusicPlaying = true;
+                    }
+                } else {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    if (mediaPlayer != null) {
+                        mediaPlayer.pause();
+                        isMusicPlaying = false;
+                    }
+                }
+            });
+        }else if (labelText.equalsIgnoreCase("SOUND")) {
+            toggleButton.setOnAction(e -> {
+                if (toggleButton.isSelected()) {
+                    toggleButton.setText("ON");
+                    toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
+                    isSoundOn = true; // Enable sound
+                } else {
+                    toggleButton.setText("OFF");
+                    toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    isSoundOn = false; // Disable sound
+                }
+            });
+        }
+        HBox toggleBox = new HBox(10, toggleText, toggleButton);
+        toggleBox.setAlignment(Pos.CENTER);
+        return toggleBox;
+    }
+
+    private StackPane addSettingsButton() {
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+        settingsIcon.setFitWidth(50);
+        settingsIcon.setFitHeight(50);
+        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+
+        StackPane settingsPane = new StackPane();
+
+        settingsPane.setPrefSize(50, 50);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setMargin(settingsIcon, new Insets(10));
+        settingsPane.getChildren().add(settingsIcon);
+        return settingsPane;
+    }
+
+    // 2. Modify your gameScene method by adding this line after creating the BorderPane:
+    private void addSettingsToGame(BorderPane gameWindow) {
+        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-icon.png")));
+        settingsIcon.setFitWidth(50);
+        settingsIcon.setFitHeight(50);
+        settingsIcon.setOnMouseClicked(event -> {
+            showInGameSettingsPopup();
+            gameTimer.stop();
+        });
+    
+        StackPane settingsPane = new StackPane(settingsIcon);
+        settingsPane.setPrefSize(50, 50);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setMargin(settingsIcon, new Insets(10));
+        
+        gameWindow.setTop(settingsPane);
+    }
+
+    private void showInGameSettingsPopup() {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        // Settings Panel
+        BorderPane settingsPanel = new BorderPane();
+        settingsPanel.setPadding(new Insets(15));
+        settingsPanel.setPrefSize(350, 250);
+        
+        // Title at the top of the panel
+        Label title = new Label("SETTINGS");
+        title.getStyleClass().add("settings-title");
+    
+        // Close Button ("X" in the top-right corner)
+        Button closeButton = new Button("X");
+        closeButton.getStyleClass().add("settings-close-button");
+        closeButton.setOnAction(e -> {
+            popupStage.close();
+            gameTimer.start();
+        });
+
+    
+        // Top layout: BorderPane to center the title
+        BorderPane topBar = new BorderPane();
+        topBar.setPadding(new Insets(10));
+        topBar.setCenter(title);
+        topBar.setRight(closeButton);
+    
+        // Add the top bar to the settings panel
+        settingsPanel.setTop(topBar);
+        settingsPanel.getStyleClass().add("settings-popup");
+    
+        // Create UI components
+        VBox contentBox = new VBox(20);
+        contentBox.setAlignment(Pos.CENTER);
+        contentBox.setPadding(new Insets(10));
+    
+        Button restartButton = new Button("RESTART");
+        Button quitButton = new Button("QUIT GAME");
+        HBox musicToggle = createToggle("MUSIC");
+        HBox soundToggle = createToggle("SOUND");
+    
+        // Apply CSS classes for buttons
+        restartButton.getStyleClass().add("restart-quit-button");
+        quitButton.getStyleClass().add("restart-quit-button");
+    
+        // Button actions
+        quitButton.setOnAction(e -> {
+            System.out.println("Quit clicked");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            primaryStage.setScene(gameModes());
+        });
+    
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked");
+            restartGame();
+            popupStage.close();
+        });
+    
+        // Add components to the content box
+        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+    
+        // Add the content box to the settings panel
+        settingsPanel.setCenter(contentBox);
+    
+        // Apply current mode (light/dark)
+        Scene popupScene = new Scene(settingsPanel);
+        popupScene.getStylesheets().add(generalStyles);
+        applyCurrentMode(popupScene);
+        addGlobalButtonSound(popupScene);
+    
+        popupStage.setScene(popupScene);
+    
+        popupStage.show();
+    } 
+    // end settings panel methods
+
+    // start finish game popup
+    private void showFinishPopup(int score) {
+        Stage popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        // Finish Panel
+        BorderPane finishPanel = new BorderPane();
+        //finishPanel.setPadding(new Insets(15));
+        finishPanel.setPrefSize(350, 250);
+        finishPanel.getStyleClass().add("finish-panel");
+    
+        // Title and Score at the top of the panel
+        Label title = new Label("GAME FINISHED!");
+        title.getStyleClass().add("finish-title");
+    
+        Label scoreLabel = new Label("Score: " + score);
+        scoreLabel.getStyleClass().add("score-label");
+    
+        VBox topSection = new VBox(10, title, scoreLabel);
+        topSection.setAlignment(Pos.CENTER);
+        finishPanel.setTop(topSection);
+    
+        // Create UI components
+        HBox buttonBox = new HBox(6);
+        buttonBox.setAlignment(Pos.CENTER);
+    
+        Button restartButton = new Button("RESTART");
+        Button newGameButton = new Button("NEW GAME");
+    
+        // Apply CSS classes for buttons
+        restartButton.getStyleClass().add("restart-quit-button");
+        newGameButton.getStyleClass().add("restart-quit-button");
+    
+        // Button actions
+        restartButton.setOnAction(e -> {
+            System.out.println("Restart clicked");
+            restartGame();
+            popupStage.close();
+        });
+    
+        newGameButton.setOnAction(e -> {
+            System.out.println("New Game clicked");
+            currentMode = Mode.NO_MODE_SELECTED;
+            popupStage.close();
+            primaryStage.setScene(gameModes());
+        });
+    
+        buttonBox.getChildren().addAll(restartButton, newGameButton);
+        finishPanel.setBottom(buttonBox);
+        BorderPane.setMargin(buttonBox, new Insets(10, 0, 0, 0));
+    
+        // Apply current mode (light/dark)
+        Scene popupScene = new Scene(finishPanel);
+        popupScene.getStylesheets().add(generalStyles);
+        applyCurrentMode(popupScene);
+        addGlobalButtonSound(popupScene);
+    
+        popupStage.setScene(popupScene);
+        popupStage.show();
+    }
+
+// implement ScoreManager instead of calculateScore
+    private int calculateScore() {
+        return 100; //just a simple score method instead of scoremanager
+    }
+    // end finish game popup
+
+    // start getting files and names methods 
+    public Graph getGraphFromFile(String file) {
+        ReadGraph graphReader = new ReadGraph();
+        return graphReader.getGraph(file);
+    }
+
+    private List<String> getGraphFileNames(String folderPath) {
+        List<String> fileNames = new ArrayList<>();
+        File folder = new File(folderPath);
+
+        if (folder.isDirectory()) {
+            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
+            if (files != null) {
+                for (File file : files) {
+                    fileNames.add(file.getName());
+                }
+            }
+        }
+
+        fileNames.sort(new Comparator<String>() {
+            @Override
+            public int compare(String str1, String str2) {
+                for(int i = 0; i < str1.length(); i++) {
+                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
+                }
+                return str1.length() >= str2.length() ? 1 : -1;
+            }
+        });
+
+        return fileNames;
+    }
+    // end getting files and names methods 
+
+    // start game modes methods
+    private boolean orderMatters() {
+        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
+    }
+
+    private void undoMove() {
+        if(currentGraph.currentNodeNumber == 1) {
+            showWarning("First color something");
+            return;
+        }
+        for(Node node : nodeMap.values()) {
+            if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
+                Node nodeCopy = new Node(node.id);
+                nodeCopy.pane = node.pane;
+                nodeCopy.color = node.color; //we only care about ID, pane and color
+                decrementOrRemove(usedColors, nodeCopy.color); 
+                undoneNodes.add(nodeCopy);
+                Circle circle = (Circle) node.pane.getChildren().get(0);
+                circle.setFill(Color.WHITE);
+                node.color = Color.WHITE;
+                //number of that color = number of that color - 1
+                //if 0 then remove
+            }
+        }
+        currentGraph.currentNodeNumber--;
+        if(DEBUG) {
+            System.out.println("Colors after undo:");
+            for(Color color : usedColors.keySet()) 
+                System.out.println(color + ": " + usedColors.get(color));
+        }
+    }
+    
+    private void redoMove() {
+        if(undoneNodes.isEmpty()) {
+            showWarning("Redo is empty");
+            return;
+        }
+        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1);
+        Circle circle = (Circle) lastNode.pane.getChildren().get(0);
+        circle.setFill(lastNode.color);
+
+        currentGraph.currentNodeNumber++;
+        //add color to colors map, if doesnt exist, create one
+        usedColors.put(lastNode.color, usedColors.getOrDefault(lastNode.color, 0) + 1);
+
+        //change back the color
+        for(Node node : nodeMap.values())
+            if(node.id == lastNode.id) 
+                node.color = lastNode.color;
+
+            if(DEBUG) {
+                System.out.println("Colors after undo:");
+                for(Color color : usedColors.keySet()) 
+                    System.out.println(color + ": " + usedColors.get(color));
+            }
+        
+    }
+    // end game modes methods
+
+    // start coloring hint and error methods
+    private void showAlert(String title, String content) { // Display an alert for errors or validation messages
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle(title);
+        alert.setHeaderText(null);
+        alert.setContentText(content);
+        alert.showAndWait();
+    }
+    
+    private Color[] getAdjacentColors(Node node) {
+        ArrayList<Color> colors = new ArrayList<>();
+ 
+        for(Node neighbourNode : node.adjacents)
+            colors.add(neighbourNode.color);
+                
+        return colors.toArray(new Color[0]);
+    }
+
+    private void showWarning(String message) {
+        Label warning = new Label(message);
+        warning.getStyleClass().add("warning-label");
+       
+        centerPane.getChildren().add(warning);
+
+        new Thread(() -> {
+            try {
+                Thread.sleep(3000);
+                Platform.runLater(() -> centerPane.getChildren().remove(warning));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+
+    private static String getColorName(Color color) {
+        // Use reflection to find the field name corresponding to the color
+        Field[] fields = Color.class.getDeclaredFields();
+        for (Field field : fields) {
+            if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
+                try {
+                    if (color.equals(field.get(null))) {
+                        return field.getName();
+                    }
+                } catch (IllegalAccessException e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        return "Unknown Color";
+    }
+
+    private String giveHint() {
+        if (selectedNode == null)
+            return "Select a node";
+        if (usedColors.isEmpty())
+            return "Seriously?";
+        if (selectedNode.color != Color.WHITE)
+            return "Select an uncolored node";
+        
+        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors);
+        List<Color> unavailableColors = new ArrayList<Color>();    
+
+        for(Node neighbour : selectedNode.adjacents) {
+            if(neighbour.color == Color.WHITE) continue; 
+            if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
+        }
+
+        for(Color color : unavailableColors) 
+            decrementOrRemove(availableColors, color);
+
+        String colors = "";
+        if(!availableColors.isEmpty()) {
+            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
+                for(Color color : availableColors.keySet()) 
+                    colors += getColorName(color) + " or ";
+
+                return "You can use " + colors.substring(0, colors.length() - 4) + ".";
+            } 
+
+            int randomInt = (int) Math.random()*unavailableColors.size();
+            return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
+        } else if(!unavailableColors.isEmpty()){
+            if(Math.round(Math.random()) == 0) {
+                return "You should use a new color";
+            }
+            for(Color color : unavailableColors) {
+                colors += getColorName(color) + " or ";
+            }
+            return "You can't use " + colors.substring(0, colors.length()-4); 
+        } 
+
+        return "You should use a new color";  
+    }
+
+    private void showHint(String message) {
+        Label hint = new Label(message);
+        hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
+        hint.setLayoutX(225);
+        hint.setLayoutY(350);
+
+        centerPane.getChildren().add(hint);
+
+        new Thread(() -> {
+            try {
+                Thread.sleep(1200);
+                Platform.runLater(() -> centerPane.getChildren().remove(hint));
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }).start();
+    }
+    
+    //remove color if there are 0 of this color
+    public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
+        if(map.containsKey(key)) {
+            int newValue = map.get(key) - 1;
+            if(newValue > 0) map.put(key, newValue);
+            else map.remove(key);
+        }
+    }
+    // end
+
+    // start graph displaying, moving, and restarting methods
     public Pane createGraphPane(Graph graph, boolean enableComputerOrdering, double width, double height) {
         Pane graphPane = new Pane();
 
@@ -1229,7 +1397,7 @@ public class App extends Application {
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
-
+    
     private void unselectNode() {
         if(selectedNode != null) {
             Circle circle = (Circle) selectedNode.pane.getChildren().get(0); //get circle
@@ -1260,10 +1428,6 @@ public class App extends Application {
         }
     }
 
-    private boolean orderMatters() {
-        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
-    }
-
     private void updateEdges() {
         for (Edge edge : edges) {
             Line line = edge.line;
@@ -1272,143 +1436,8 @@ public class App extends Application {
             line.setEndX(edge.target.pane.getLayoutX());
             line.setEndY(edge.target.pane.getLayoutY());
         }
-    }
-        
-    private Button backButton(Scene scene){
-        Button backButton = new Button("Back");
-        backButton.setId("back-button");
-
-        backButton.setOnAction(e -> {
-            currentMode = Mode.NO_MODE_SELECTED;
-            primaryStage.setScene(scene);
-        });
-
-        return backButton;
-    }
-
-    // Display an alert for errors or validation messages
-    private void showAlert(String title, String content) {
-        Alert alert = new Alert(Alert.AlertType.ERROR);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
-    }
+    }    
     
-    private Color[] getAdjacentColors(Node node) {
-        ArrayList<Color> colors = new ArrayList<>();
- 
-        for(Node neighbourNode : node.adjacents)
-            colors.add(neighbourNode.color);
-                
-        return colors.toArray(new Color[0]);
-    }
-
-    private void showWarning(String message) {
-        Label warning = new Label(message);
-        warning.getStyleClass().add("warning-label");
-       
-        centerPane.getChildren().add(warning);
-
-        new Thread(() -> {
-            try {
-                Thread.sleep(3000);
-                Platform.runLater(() -> centerPane.getChildren().remove(warning));
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }).start();
-    }
-
-    private static String getColorName(Color color) {
-        // Use reflection to find the field name corresponding to the color
-        Field[] fields = Color.class.getDeclaredFields();
-        for (Field field : fields) {
-            if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
-                try {
-                    if (color.equals(field.get(null))) {
-                        return field.getName();
-                    }
-                } catch (IllegalAccessException e) {
-                    e.printStackTrace();
-                }
-            }
-        }
-        return "Unknown Color";
-    }
-
-    private String giveHint() {
-        if(selectedNode == null) {
-            return "Select a node";
-        }
-        if(usedColors.isEmpty()) {
-            return "Seriously?";
-        }
-        if(selectedNode.color != Color.WHITE) {
-            return "Select an uncolored node";
-        }
-        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors); // proper copy, not same reference
-        List<Color> unavailableColors = new ArrayList<Color>();    
-
-        for(Node neighbour : selectedNode.adjacents) {
-            if(neighbour.color == Color.WHITE) continue; 
-            if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
-        }
-        for(Color color : unavailableColors) 
-            decrementOrRemove(availableColors, color);
-
-        String colors = "";
-        if(!availableColors.isEmpty()) {
-            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
-                for(Color color : availableColors.keySet()) 
-                    colors += getColorName(color) + " or ";
-
-                return "You can use " + colors.substring(0, colors.length() - 4) + ".";
-            } 
-
-            int randomInt = (int) Math.random()*unavailableColors.size();
-            return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
-        } else if(!unavailableColors.isEmpty()){
-            if(Math.round(Math.random()) == 0) {
-                return "You should use a new color";
-            }
-            for(Color color : unavailableColors) {
-                colors += getColorName(color) + " or ";
-            }
-            return "You can't use " + colors.substring(0, colors.length()-4); 
-        } 
-
-        return "You should use a new color";  
-    }
-
-    private void showHint(String message) {
-        Label hint = new Label(message);
-        hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
-        hint.setLayoutX(225);
-        hint.setLayoutY(350);
-
-        centerPane.getChildren().add(hint);
-
-        new Thread(() -> {
-            try {
-                Thread.sleep(1200);
-                Platform.runLater(() -> centerPane.getChildren().remove(hint));
-            } catch (InterruptedException e) {
-                e.printStackTrace();
-            }
-        }).start();
-    }
-    
-    //remove color if there are 0 of this color
-    public static void decrementOrRemove(HashMap<Color, Integer> map, Color key) {
-        if(map.containsKey(key)) {
-            int newValue = map.get(key) - 1;
-            if(newValue > 0) map.put(key, newValue);
-            else map.remove(key);
-        }
-    }
-
-    //start
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
         
@@ -1426,101 +1455,7 @@ public class App extends Application {
         usedColors.clear();
         System.out.println("Restart completed"); // Debug print
     }
-
-    //Here comes the ScoreManager instead of calculateScore. Wasn't able to implement the ScoreManager and make the finish popup work.
-    private int calculateScore() {
-        return 100; //just a simple score method instead of scoremanager
-    }
-    
-    /*private void showGameSettingsPopup() { I THINK WE CAN DELETE THIS METHOD SINCE IT IS THE SAME AS SHOWINGAMESETTINGSPOPUP, BUT I DIDN'T WANT TO TOUCH IT!!
-        Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
-    
-        BorderPane settingsPanel = new BorderPane();
-        settingsPanel.setPadding(new Insets(15));
-        settingsPanel.setPrefSize(350, 250);
-    
-        Label title = new Label("SETTINGS");
-        title.setFont(Font.font(30));
-        title.setTextFill(Color.BLACK);
-    
-        Button closeButton = new Button("X");
-        closeButton.setFont(Font.font(20));
-        closeButton.setStyle("-fx-background-color: transparent; -fx-border-color: transparent; -fx-text-fill: black;");
-        closeButton.setOnAction(e -> popupStage.close());
-    
-        BorderPane topBar = new BorderPane();
-        topBar.setPadding(new Insets(10));
-        topBar.setCenter(title);
-        topBar.setRight(closeButton);
-    
-        settingsPanel.setTop(topBar);
-    
-        VBox contentBox = new VBox(15);
-        contentBox.setAlignment(Pos.CENTER);
-        contentBox.setPadding(new Insets(10));
-    
-        Button restartButton = new Button("RESTART");
-        Button quitButton = new Button("QUIT GAME");
-        restartButton.getStyleClass().add("settings-button");
-        quitButton.getStyleClass().add("settings-button");
-    
-        // Updated quit button action
-        quitButton.setOnAction(e -> {
-            System.out.println("Quit clicked"); // Debug print
-            currentMode = Mode.NO_MODE_SELECTED; // Reset the mode
-            popupStage.close(); // Close settings window
-            primaryStage.setScene(gameModes()); // Return to game modes
-        });
-    
-        // Updated restart button action
-        restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked"); // Debug print
-            restartGame();
-            popupStage.close();
-        });
-    
-        HBox musicToggle = createToggle("MUSIC");
-        HBox soundToggle = createToggle("SOUND");
-    
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
-    
-        ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
-        modeToggle.setOnAction(e -> {
-            toggleDarkMode(popupStage.getScene());
-            if (isDarkMode) modeToggle.setText("Switch to Light Mode");
-            else modeToggle.setText("Switch to Dark Mode");
-        });
-        contentBox.getChildren().add(modeToggle);
-    
-        settingsPanel.setCenter(contentBox);
-    
-        Scene popupScene = createSceneWithStyles(settingsPanel);
-        popupStage.setScene(popupScene);
-    
-        popupStage.show();
-    }*/
-    
-    // 2. Modify your gameScene method by adding this line after creating the BorderPane:
-    void addSettingsToGame(BorderPane gameWindow) {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-icon.png")));
-        settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> {
-            showInGameSettingsPopup();
-            gameTimer.stop();
-        });
-    
-        StackPane settingsPane = new StackPane(settingsIcon);
-        settingsPane.setPrefSize(50, 50);
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
-        StackPane.setMargin(settingsIcon, new Insets(10));
-        
-        gameWindow.setTop(settingsPane);
-    }
-    //end
+    // end graph displaying, moving, and restarting methods
 
     public static void main(String[] args) {      
         launch(args);
