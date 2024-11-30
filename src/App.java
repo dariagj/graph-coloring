@@ -7,6 +7,8 @@ import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 import javafx.application.Application;
 import javafx.application.Platform;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -57,6 +59,7 @@ public class App extends Application {
     private boolean showWarnings = true; // Set to false if you don't want warning messages
     private HashMap<Color, Integer> usedColors; // Tracks used colors and frequency
     private List<Node> undoneNodes;
+    private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
 
     private Scene menuScene;
     private StackPane centerPane;
@@ -575,15 +578,17 @@ public class App extends Application {
                 if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
                     showWarning("To finish the game, first color every node");
                 else {
-                    int numColorsUsed = usedColors.size();
-                    System.out.println("Used " + numColorsUsed + " colors, needed to use " + chromaticNumber + " colors");
-                    scoreManager.applyExtraColorPenalty(usedColors.size() - currentGraph.getChromaticNumber());
-                    scoreManager.updateLabel();
-                    gameTimer.stop();
-                    showFinishPopup(scoreManager.getFinalScore());
+                    finishGame();
                 }
             });
             bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
+        }
+        else {
+            nodeNumberListener.addListener((obs, oldVal, newVal) -> {
+                if (newVal.intValue() == currentGraph.getVertexCount() + 1) {
+                    finishGame();
+                }
+            });
         }
 
         // Add the Hint button
@@ -614,6 +619,14 @@ public class App extends Application {
         return gameScene;
     }
     
+    private void finishGame() {
+        int numColorsUsed = usedColors.size();
+        System.out.println("Used " + numColorsUsed + " colors, needed to use " + currentGraph.getChromaticNumber() + " colors");
+        scoreManager.applyExtraColorPenalty(usedColors.size() - currentGraph.getChromaticNumber());
+        scoreManager.updateLabel();
+        gameTimer.stop();
+        showFinishPopup(scoreManager.getFinalScore());
+    }
 
     // backButton method
     private Button backButton(Scene scene){
@@ -1425,11 +1438,12 @@ public class App extends Application {
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
                         playClickSound(); // Play sound when node is colored
-                        currentGraph.currentNodeNumber++;
                         undoneNodes = new ArrayList<Node>(); //reset undone nodes array every time you color a node
                         if (!usedColors.containsKey(selectedColor))
-                            usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
-                            //either initialize a new color or add 1 to the count     
+                        usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
+                        //either initialize a new color or add 1 to the count     
+                        currentGraph.currentNodeNumber++;
+                        nodeNumberListener.set(currentGraph.currentNodeNumber);
                     
                     }       
                 } else if (showWarnings) {
