@@ -183,6 +183,10 @@
     -fx-text-fill: #FFFFFF;
 }
 
+#handle{
+    -fx-translate-X: -9;
+}
+
 /* .root {
     -fx-background-color: #3B5366;
 } */

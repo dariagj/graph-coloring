@@ -214,6 +214,10 @@
     -fx-text-fill: #000000;
 }
 
+#handle{
+    -fx-translate-X: 9;
+}
+
 /*settings*/
 .settings-popup {
     -fx-background-color: #F2E9E1;     

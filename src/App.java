@@ -47,7 +47,7 @@ public class App extends Application {
 
     private Stage primaryStage; 
 
-    private static final String GRAPH_FOLDER_PATH = "src/graphs"; // "src/graphs if u are not in src folder"
+    private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
@@ -95,22 +95,12 @@ public class App extends Application {
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
-
-
         // Background music (path, looping)
         String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
         Media media = new Media(getClass().getResource(musicFile).toExternalForm());
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
     }
-
-    // private Scene createSceneWithStyles(Parent root) {  // doesnt seem to be used so just comented out
-    //     Scene scene = new Scene(root);
-    //     scene.getStylesheets().add(generalStyles);
-    //     applyCurrentMode(scene);
-    //     addGlobalButtonSound(scene);
-    //     return scene;
-    // }
 
     private Scene createSceneWithStyles(Parent root, double width, double height) {
         Scene scene = new Scene(root, width, height);
@@ -171,18 +161,23 @@ public class App extends Application {
         StackPane settingsButton = addSettingsButton();
         // settingsButton.setAlignment(Pos.TOP_RIGHT);
 
-        HBox topContainer = new HBox(40, switchToggle(), settingsButton);
+        HBox topHBox = new HBox(40, switchToggle(), settingsButton);
         switchToggle().prefWidth(180);
-        topContainer.setAlignment(Pos.TOP_RIGHT);
+        topHBox.setAlignment(Pos.TOP_RIGHT);
 
         // Center layout for title and button
         VBox centerLayout = new VBox(30, titleContainer, playButton); 
         centerLayout.setAlignment(Pos.CENTER);
         
+        BorderPane BPRoot = new BorderPane();
+        BPRoot.setTop(topHBox);
+        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
+        BPRoot.setCenter(centerLayout);
+
         // Add components to root
-        root.getChildren().addAll(backgroundPane, topContainer, centerLayout);
+        root.getChildren().addAll(backgroundPane, BPRoot);
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene);
+            toggleDarkMode(menuScene);
         });
 
         return createSceneWithStyles(root, 1440, 850);
@@ -270,7 +265,7 @@ public class App extends Application {
         // COnfigure the scene with styles and interactivity
         menuScene = createSceneWithStyles(root, 1440, 850);
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, menuScene); // Trigger mode change on click
+            toggleDarkMode(menuScene); // Trigger mode change on click
             // System.out.println("heeloo");
         });
 
@@ -415,7 +410,7 @@ public class App extends Application {
         // Creates scene and applies styles
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, scene); 
+            toggleDarkMode(scene); 
         });
         return scene;
     } 
@@ -505,7 +500,7 @@ public class App extends Application {
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         // Toggle functionality
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, scene); 
+            toggleDarkMode(scene); 
         });
         return scene;
     } 
@@ -613,7 +608,7 @@ public class App extends Application {
         // Create scene with styling
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
         switchContainer.setOnMouseClicked(e -> {
-            moveToggleAndApply(handle, gameScene); 
+            toggleDarkMode(gameScene); 
         });
 
         return gameScene;
@@ -642,15 +637,6 @@ public class App extends Application {
     }
 
     // start Dark Mode methods
-    private void moveToggleAndApply(Region handle, Scene scene) {
-        toggleDarkMode(scene);
-        if (isDarkMode) {
-            handle.setTranslateX(0); // Move handle to the left for dark mode
-        } else {
-            handle.setTranslateX(9);  // Move handle to the right for light mode
-        }
-    }
-
     // Toggle between dark and light modes
     private void toggleDarkMode(Scene scene) {
         isDarkMode = !isDarkMode; // Switch modes
