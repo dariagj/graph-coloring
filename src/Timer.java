@@ -65,7 +65,8 @@ class GameTimer extends Timer {
 
     public void restartTimer() {
 		secondsElapsed = 0;
-        timerLabel.setText("Time: 00:00");
+        updateTimerLabel();
+        start();
 	}
 
 

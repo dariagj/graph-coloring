@@ -507,7 +507,7 @@ public class App extends Application {
         gameWindow.getChildren().add(timerPane);
         gameWindow.getChildren().add(scoreBox);
         
-        Pane graphPane = createGraphPane(graph, orderMatters(), 600, 400);
+        Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
 
         initialNodePositions = new HashMap<Integer, NodePos>();
         for(Node node : nodeMap.values()) {
@@ -541,14 +541,20 @@ public class App extends Application {
                 redoMove();
             });
             Button finishButton = new Button("FINISH");
+            finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
             finishButton.setOnAction(e -> {
-                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) {
-                    showWarning("You need to color the graph completely first");
-                }  else finishGame();
-                
+                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
+                    showWarning("To finish the game, first color every node");
+                else {
+                    int numColorsUsed = usedColors.size();
+                    System.out.println("Used " + numColorsUsed + " colors, needed to use " + chromaticNumber + " colors");
+                    scoreManager.applyExtraColorPenalty(usedColors.size() - currentGraph.getChromaticNumber());
+                    scoreManager.updateLabel();
+                    gameTimer.stop();
+                    showFinishPopup(scoreManager.getFinalScore());
+                }
             });
             bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
-            bottomButtons.getChildren().addAll(undoButton, redoButton);
         }
 
         // Add the Hint button
@@ -567,14 +573,6 @@ public class App extends Application {
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
         bottomButtons.getChildren().add(resetPositionButton);
 
-        Button finishButton = new Button("FINISH");
-        finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
-        finishButton.setOnAction(e -> {
-            int finalScore = calculateScore(); // For the score
-            showFinishPopup(finalScore);
-        });
-        bottomButtons.getChildren().add(finishButton);
-
         gameWindow.setBottom(bottomButtons);
 
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
@@ -583,14 +581,6 @@ public class App extends Application {
         });
 
         return gameScene;
-    }
-
-    private void finishGame() {
-        int numColorsUsed = usedColors.size();
-        System.out.println("Used " + numColorsUsed + " colors, needed to use " + currentGraph.getChromaticNumber() + " colors");
-        scoreManager.applyExtraColorPenalty(numColorsUsed - currentGraph.getChromaticNumber());
-        scoreManager.updateLabel();
-        System.out.println(scoreManager.getFinalScore());
     }
     
 
@@ -900,7 +890,8 @@ public class App extends Application {
 
 // implement ScoreManager instead of calculateScore
     private int calculateScore() {
-        return 100; //just a simple score method instead of scoremanager
+        
+        return scoreManager.getFinalScore();
     }
     // end finish game popup
 
@@ -1480,6 +1471,8 @@ public class App extends Application {
 
         // Reset game state
         currentGraph.currentNodeNumber = 1;
+        gameTimer.restartTimer();
+        scoreManager.resetScore();
         usedColors.clear();
         System.out.println("Restart completed"); // Debug print
     }
