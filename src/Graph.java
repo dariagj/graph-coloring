@@ -9,7 +9,7 @@ class Graph {
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
-    private int chromaticNumber;
+    private int chromaticNumber = Integer.MAX_VALUE;
 	public int currentNodeNumber;
 
 
@@ -17,6 +17,7 @@ class Graph {
         this.vertexCount = vertexCount;
         this.edgeCount = edgeCount;
 		currentNodeNumber = 1;
+		timer = new ReadGraphTimer();
         this.edges = new ArrayList<>();
         this.adjacencyList = new ArrayList<>();
         for (int i = 0 ; i < vertexCount + 1; i++) {
@@ -28,6 +29,10 @@ class Graph {
         adjacencyList.get(v).add(u);
         edges.add(new ColEdge(u, v));
     }
+
+	public int getChromaticNumber() {
+		return chromaticNumber;
+	}
 
     // Generate a random connected graph with the specified number of edges
     public void generateRandomConnectedGraph() {

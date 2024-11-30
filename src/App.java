@@ -38,8 +38,8 @@ public class App extends Application {
 
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
-    private final static double GRAPH_PANE_WIDTH = 600;
-    private final static double GRAPH_PANE_HEIGHT = 400;
+    private final static double GRAPH_PANE_WIDTH = 1000;
+    private final static double GRAPH_PANE_HEIGHT = 800;
     private final static boolean DEBUG = false;
 
     private Stage primaryStage; 
@@ -49,6 +49,7 @@ public class App extends Application {
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
     private GameTimer gameTimer;
+    private ScoreManager scoreManager;
     private Node selectedNode;
 
     private ColorPalette colorPalette;
@@ -80,10 +81,13 @@ public class App extends Application {
         Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12);
 
         this.primaryStage = stage;
-
+        // Graph graph = getGraphFromFile("graph.txt");
+        // currentMode = Mode.RANDOM_ORDER_UNDO;
+        // stage.setScene(gameScene(graph));
         stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
+
 
         String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
         Media media = new Media(getClass().getResource(musicFile).toExternalForm());
@@ -479,6 +483,8 @@ public class App extends Application {
 
     private Scene gameScene(Graph graph) {
         currentGraph = graph;
+        int chromaticNumber = graph.backtrackingExact();
+
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);//new
         colorPalette = new ColorPalette();
@@ -491,10 +497,15 @@ public class App extends Application {
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
-        gameTimer = new GameTimer(timerPane);
+
+        scoreManager = new ScoreManager();
+        Pane scoreBox = new Pane(scoreManager.getLabel()); 
+
+        gameTimer = new GameTimer(timerPane,scoreManager);
         gameTimer.start();
 
         gameWindow.getChildren().add(timerPane);
+        gameWindow.getChildren().add(scoreBox);
         
         Pane graphPane = createGraphPane(graph, orderMatters(), 600, 400);
 
@@ -529,6 +540,14 @@ public class App extends Application {
             redoButton.setOnAction(e -> {
                 redoMove();
             });
+            Button finishButton = new Button("FINISH");
+            finishButton.setOnAction(e -> {
+                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) {
+                    showWarning("You need to color the graph completely first");
+                }  else finishGame();
+                
+            });
+            bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
             bottomButtons.getChildren().addAll(undoButton, redoButton);
         }
 
@@ -565,6 +584,15 @@ public class App extends Application {
 
         return gameScene;
     }
+
+    private void finishGame() {
+        int numColorsUsed = usedColors.size();
+        System.out.println("Used " + numColorsUsed + " colors, needed to use " + currentGraph.getChromaticNumber() + " colors");
+        scoreManager.applyExtraColorPenalty(numColorsUsed - currentGraph.getChromaticNumber());
+        scoreManager.updateLabel();
+        System.out.println(scoreManager.getFinalScore());
+    }
+    
 
     // backButton method
     private Button backButton(Scene scene){

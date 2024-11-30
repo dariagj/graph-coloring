@@ -83,6 +83,8 @@ public class ReadGraph {
 		} catch (IOException ex) { 
 			// catch possible io errors from readLine()
 			System.out.println("Error! Problem reading file "+inputFile);
+			System.out.println("Working Directory = " + System.getProperty("user.dir"));
+			System.out.println();
 			System.exit(0);
 		}
 
