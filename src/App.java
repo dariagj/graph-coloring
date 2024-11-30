@@ -36,6 +36,7 @@ public class App extends Application {
     private Map<Integer, NodePos> initialNodePositions;
     private Graph currentGraph;
 
+    // Layout of dimensions and behaviours of the graphs
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private final static double GRAPH_PANE_WIDTH = 600;
@@ -49,42 +50,46 @@ public class App extends Application {
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
     private GameTimer gameTimer;
-    private Node selectedNode;
+    private Node selectedNode; // currently selected graph node
 
     private ColorPalette colorPalette;
     private boolean showWarnings = true; // Set to false if you don't want warning messages
-    private HashMap<Color, Integer> usedColors; 
+    private HashMap<Color, Integer> usedColors; // Tracks used colors and frequency
     private List<Node> undoneNodes;
 
     private Scene menuScene;
     private StackPane centerPane;
-    enum Mode {
+    enum Mode { // Represents different app modes
         NO_MODE_SELECTED,
         NORMAL_MODE,
         RANDOM_ORDER,
         RANDOM_ORDER_UNDO
     }
     Mode currentMode;
-    private MediaPlayer mediaPlayer;
+    private MediaPlayer mediaPlayer; // Background music player
     private boolean isMusicPlaying = false;
     private boolean isSoundOn = false; // Default to OFF
+    // UI components for light/dark mode toggle
     private Region handle;
     private StackPane switchContainer;
 
+    // CSS file paths for styling modes
     final String lightMode = getClass().getResource("./../bin/styles/light-mode.css").toExternalForm();
     final String darkMode = getClass().getResource("./../bin/styles/dark-mode.css").toExternalForm();
     final String generalStyles = getClass().getResource("./../bin/styles/styles.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
-        Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12);
+        Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12); // Custom font
 
         this.primaryStage = stage;
 
+        // Main scene and stage setup
         stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
+        // Background music (path, looping)
         String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
         Media media = new Media(getClass().getResource(musicFile).toExternalForm());
         mediaPlayer = new MediaPlayer(media);
@@ -175,7 +180,7 @@ public class App extends Application {
         return createSceneWithStyles(root, 1440, 850);
     }
     
-    public Scene gameModes() {   
+    public Scene gameModes() {    // Sceen for selecting game modes
         StackPane root = new StackPane();
         
         // Set background image
@@ -245,14 +250,16 @@ public class App extends Application {
         HBox topHBox = new HBox(switchToggle(), addSettingsButton());
         // topHBox.setAlignment(Pos.TOP_RIGHT);
 
-        // Combine all elements
+        // Combine all elements (title, buttons)-int the center
         BorderPane BPRoot = new BorderPane();
         BPRoot.setTop(topHBox);
         BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
         BPRoot.setCenter(new VBox(30, titleBox, modesPane));
         
+        // Add elements to the root stack pane
         root.getChildren().addAll(backgroundPane, BPRoot);
     
+        // COnfigure the scene with styles and interactivity
         menuScene = createSceneWithStyles(root, 1440, 850);
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, menuScene); // Trigger mode change on click
@@ -288,7 +295,7 @@ public class App extends Application {
     
         // Set background image
         ImageView backgroundImage = new ImageView(new Image(getClass().getResourceAsStream("/images/Background_two_castles.png")));
-        backgroundImage.setFitWidth(1440);
+        backgroundImage.setFitWidth(1440); // Make the image fit the scene dimensions
         backgroundImage.setFitHeight(850);
         backgroundImage.setPreserveRatio(false);
     
@@ -301,7 +308,8 @@ public class App extends Application {
         HBox topHBox = new HBox(switchToggle(), addSettingsButton());
         // topHBox.setAlignment(Pos.TOP_RIGHT);
     
-        VBox contentLayout = new VBox(40, buttonContainer, backButton(gameModes()));
+        // Combine everything into the layout
+        VBox contentLayout = new VBox(40, buttonContainer, backButton(gameModes())); // Back button returns to modes scene
         contentLayout.setAlignment(Pos.BOTTOM_LEFT);
         VBox.setMargin(backButton(gameModes()), new Insets(20));
     
@@ -327,20 +335,23 @@ public class App extends Application {
         Button generateGraphButton = new Button("Generate a Random Graph");
         generateGraphButton.setId("header-button");
     
+        // Header layout container for the 2 buttons
         HBox header = new HBox(headerButton, generateGraphButton);
         header.setSpacing(20);
         header.setAlignment(Pos.CENTER);
         header.setPadding(new Insets(20, 20, 10, 20));
         header.setId("header");
     
-        // GridPane for file buttons
+        // GridPane to display graph file buttons
         GridPane filesGrid = new GridPane();
         filesGrid.setId("files-grid");
         filesGrid.setHgap(20);
         filesGrid.setVgap(20);
         filesGrid.setAlignment(Pos.CENTER);
     
+        // Retrieve graph name from specified folder
         List<String> graphFiles = getGraphFileNames(GRAPH_FOLDER_PATH);
+        // Display message if no graph is found
         if (graphFiles.isEmpty()) {
             Label noFilesLabel = new Label("No graph files found in the folder.");
             noFilesLabel.setId("no-files-label");
@@ -350,6 +361,7 @@ public class App extends Application {
                 String fileName = graphFiles.get(i);
                 Button fileButton = new Button(fileName);
                 fileButton.getStyleClass().add("file-button");
+                // Load the graph from file and switch to game scene where it is dislayed
                 fileButton.setOnAction(e -> {
                     Graph graph = getGraphFromFile(fileName);
                     primaryStage.setScene(gameScene(graph));
@@ -365,7 +377,7 @@ public class App extends Application {
     
         // Button previousPageButton = new Button("Previous Page");
         // previousPageButton.setId("nav-button");
-    
+        // Page indicator
         Label pageIndicator = new Label("1/1");
         pageIndicator.setId("page-indicator");
     
@@ -376,19 +388,23 @@ public class App extends Application {
         HBox footer = new HBox(pageIndicator);
         footer.setId("footer");
 
+        // Add toggle switch and settings button to top right
         HBox topHBox = new HBox(switchToggle(), addSettingsButton());
         // topHBox.setAlignment(Pos.TOP_RIGHT);
 
+        // Main layout combining background and footer
         VBox mainLayout = new VBox(background, footer);
         mainLayout.setAlignment(Pos.CENTER);
     
+        // Border pane structuring entire screen
         BorderPane fullScreen = new BorderPane();
-        fullScreen.setTop(topHBox);
+        fullScreen.setTop(topHBox); // Toggle and settings at the top
         BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
-        fullScreen.setCenter(mainLayout);
-        fullScreen.setBottom(backButton(showSelectGraph()));
+        fullScreen.setCenter(mainLayout); // Place main layout to center
+        fullScreen.setBottom(backButton(showSelectGraph())); // Back button at the bottom
         BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
     
+        // Creates scene and applies styles
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, scene); 
@@ -404,13 +420,14 @@ public class App extends Application {
         Button randomGraphButton = new Button("Generate a Random Graph");
         randomGraphButton.setId("header-title");
 
+        // Header layout for top 2 buttons
         HBox header = new HBox(selectFileButton, randomGraphButton);
         header.setSpacing(20);
         header.setAlignment(Pos.CENTER);
         header.setPadding(new Insets(20, 20, 10, 20));
         header.setId("header");
     
-        // Input Section
+        // Input Section layout
         GridPane inputGrid = new GridPane();
         inputGrid.setHgap(10);
         inputGrid.setVgap(10);
@@ -424,6 +441,7 @@ public class App extends Application {
         TextField edgesField = new TextField();
         edgesField.setId("text-input");
     
+        // Add labels and input fields to grid
         inputGrid.add(verticesLabel, 0, 0);
         inputGrid.add(verticesField, 1, 0);
         inputGrid.add(edgesLabel, 0, 1);
@@ -437,17 +455,19 @@ public class App extends Application {
                 int vertices = Integer.parseInt(verticesField.getText());
                 int edges = Integer.parseInt(edgesField.getText());
     
+                // Validate edges based on the num. of vertices
                 if (edges < vertices - 1 || edges > vertices * (vertices - 1) / 2) {
                     showAlert("Invalid number of edges", "Must be between " +
                             (vertices - 1) + " and " + (vertices * (vertices - 1) / 2) + ".");
                     return;
                 }
+                // Generate and display the graph
                 Graph graph = new Graph(vertices, edges);
                 graph.generateRandomConnectedGraph();
                 Scene game = gameScene(graph);
                 primaryStage.setScene(game);
             } catch (NumberFormatException ex) {
-                showAlert("Input Error", "Please enter valid numbers for vertices and edges.");
+                showAlert("Input Error", "Please enter valid numbers for vertices and edges."); // Show error if invalid input
             }
         });
         
@@ -457,12 +477,15 @@ public class App extends Application {
         background.setLayoutX(90);
         background.setLayoutY(135);
     
+        // Toggle switch and setting in the top right
         HBox topHBox = new HBox(switchToggle(), addSettingsButton());
         // topHBox.setAlignment(Pos.TOP_RIGHT);
 
+        // Main layout combining toggle, input section and generate button
         VBox mainLayout = new VBox(20, topHBox, background, generateButton);
         mainLayout.setAlignment(Pos.CENTER);
     
+        // Border pane structures entire scene
         BorderPane fullScreen = new BorderPane();
         fullScreen.setTop(topHBox);
         BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
@@ -470,7 +493,9 @@ public class App extends Application {
         fullScreen.setBottom(backButton(showSelectGraph()));
         BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
     
+        // Create scene and apply styles
         Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+        // Toggle functionality
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, scene); 
         });
@@ -478,16 +503,17 @@ public class App extends Application {
     } 
 
     private Scene gameScene(Graph graph) {
-        currentGraph = graph;
+        currentGraph = graph; // Set current graph to the one picked/generated
         BorderPane gameWindow = new BorderPane();
-        addSettingsToGame(gameWindow);//new
-        colorPalette = new ColorPalette();
+        addSettingsToGame(gameWindow);
+        colorPalette = new ColorPalette(); // Initialize color palette for game
         gameWindow.setLeft(colorPalette);
 
         HBox topHBox = new HBox(switchToggle(), addSettingsButton());
         // topHBox.setAlignment(Pos.TOP_RIGHT);
         gameWindow.setAlignment(topHBox, Pos.TOP_RIGHT);
 
+        // Show game timer
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
@@ -496,8 +522,10 @@ public class App extends Application {
 
         gameWindow.getChildren().add(timerPane);
         
+        // Create pane to render graph
         Pane graphPane = createGraphPane(graph, orderMatters(), 600, 400);
 
+        // Save initial position of nodes for re-setting later
         initialNodePositions = new HashMap<Integer, NodePos>();
         for(Node node : nodeMap.values()) {
             NodePos pos = new NodePos();
@@ -508,13 +536,13 @@ public class App extends Application {
 
         // gameWindow.getChildren().add(graphPane);
         centerPane = new StackPane();
-        centerPane.getChildren().add(graphPane);
+        centerPane.getChildren().add(graphPane); // Add graph pane to the center
 
         gameWindow.setCenter(centerPane);
 
-        // Add bottom buttons (Hint and optional Undo)
+        // Bottom button section (Hint and optional Undo/Redo)
         HBox bottomButtons = new HBox(10); // Container for bottom buttons
-        bottomButtons.setAlignment(Pos.CENTER_RIGHT);
+        bottomButtons.setAlignment(Pos.CENTER_RIGHT); // Align
         bottomButtons.setPadding(new Insets(10));
 
         // check if current scene requires computer order
@@ -541,6 +569,7 @@ public class App extends Application {
             showHint(giveHint());
         });
 
+        // Reset positions button
         Button resetPositionButton = new Button("RESET");
         resetPositionButton.setOnAction(e -> {
             resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
@@ -548,16 +577,18 @@ public class App extends Application {
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
         bottomButtons.getChildren().add(resetPositionButton);
 
+        // Finish button to end game and calculate score
         Button finishButton = new Button("FINISH");
         finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
         finishButton.setOnAction(e -> {
             int finalScore = calculateScore(); // For the score
-            showFinishPopup(finalScore);
+            showFinishPopup(finalScore); // Display pop up with final score
         });
         bottomButtons.getChildren().add(finishButton);
 
         gameWindow.setBottom(bottomButtons);
 
+        // Create scene with styling
         Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
         switchContainer.setOnMouseClicked(e -> {
             moveToggleAndApply(handle, gameScene); 
@@ -572,8 +603,8 @@ public class App extends Application {
         backButton.setId("back-button");
 
         backButton.setOnAction(e -> {
-            currentMode = Mode.NO_MODE_SELECTED;
-            primaryStage.setScene(scene);
+            currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
+            primaryStage.setScene(scene); // Switch to previous scene
         });
 
         return backButton;
@@ -589,11 +620,13 @@ public class App extends Application {
         }
     }
 
+    // Toggle between dark and light modes
     private void toggleDarkMode(Scene scene) {
-        isDarkMode = !isDarkMode;
-        applyCurrentMode(scene);
+        isDarkMode = !isDarkMode; // Switch modes
+        applyCurrentMode(scene); // Apply style sheet of selected mode
     }
 
+    // Method to apply selected stylesheet to scene
     private void applyCurrentMode(Scene scene) {   
         if (isDarkMode) {
             scene.getStylesheets().remove(lightMode);
@@ -604,13 +637,14 @@ public class App extends Application {
         }
     }
 
+    // Create the toggle switch
     private HBox switchToggle() {
         // Toggle switch for light/dark mode
         Label sunIcon = new Label("☀️");
         sunIcon.setMinHeight(30);
         Label moonIcon = new Label("🌙");
         moonIcon.setMinHeight(30);
-        Region toggleSwitch = new Region();
+        Region toggleSwitch = new Region(); // Switch background
         toggleSwitch.setId("toggle-switch");
         
         handle = new Region();
@@ -619,7 +653,7 @@ public class App extends Application {
         switchContainer = new StackPane(toggleSwitch, handle);
         switchContainer.setId("switch-container");
         
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon);
+        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon); // Arrangement of icons and switch 
         toggleContainer.setId("toggle-container");
 
         return toggleContainer;
@@ -627,13 +661,13 @@ public class App extends Application {
     // end Dark Mode methods
 
     // start settings panel methods
-    private void playClickSound() {
-        if (isSoundOn) {
+    private void playClickSound() { // Sound effect when clicking button
+        if (isSoundOn) { // Play only if enabled
             try {
                 String clickSoundPath = getClass().getResource("/sounds/clicking-sound.wav").toExternalForm();
                 Media clickSound = new Media(clickSoundPath);
-                MediaPlayer clickPlayer = new MediaPlayer(clickSound);
-                clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Free resources after playing
+                MediaPlayer clickPlayer = new MediaPlayer(clickSound); // Create media player for sound
+                clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Get rid of media player after playing
                 clickPlayer.play();
                 System.out.println("playClickSound called, isSoundOn = " + isSoundOn); //Trying to see when it is not being called but can't find it even when you can't hear it
             } catch (Exception e) {
@@ -642,10 +676,11 @@ public class App extends Application {
         }
     }
 
+    // Add global sound effect for all buttons clicks ina scene
     private void addGlobalButtonSound(Scene scene) {
         scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
-            if (event.getTarget() instanceof Button) {
-                playClickSound(); // Play the click sound for any button press
+            if (event.getTarget() instanceof Button) { // Check if clicked target is a button
+                playClickSound(); // Play the click sound
             }
         });
     }
@@ -658,25 +693,25 @@ public class App extends Application {
         toggleButton.getStyleClass().add("toggle-button");
     
         // Check if the toggle is for music control
-        if (labelText.equalsIgnoreCase("MUSIC")) {
+        if (labelText.equalsIgnoreCase("MUSIC")) { // Music toggle functionality
             toggleButton.setOnAction(e -> {
                 if (toggleButton.isSelected()) {
                     toggleButton.setText("ON");
                     toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
                     if (mediaPlayer != null) {
-                        mediaPlayer.play();
+                        mediaPlayer.play(); // Start music
                         isMusicPlaying = true;
                     }
                 } else {
                     toggleButton.setText("OFF");
                     toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
                     if (mediaPlayer != null) {
-                        mediaPlayer.pause();
+                        mediaPlayer.pause(); // Pause music
                         isMusicPlaying = false;
                     }
                 }
             });
-        }else if (labelText.equalsIgnoreCase("SOUND")) {
+        }else if (labelText.equalsIgnoreCase("SOUND")) { // Sound toggle functionality
             toggleButton.setOnAction(e -> {
                 if (toggleButton.isSelected()) {
                     toggleButton.setText("ON");
@@ -689,21 +724,23 @@ public class App extends Application {
                 }
             });
         }
+        // Layout for toggle components
         HBox toggleBox = new HBox(10, toggleText, toggleButton);
         toggleBox.setAlignment(Pos.CENTER);
         return toggleBox;
     }
 
+    // Add settings button to game interface
     private StackPane addSettingsButton() {
         ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup());
+        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
 
         StackPane settingsPane = new StackPane();
 
         settingsPane.setPrefSize(50, 50);
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
         StackPane.setMargin(settingsIcon, new Insets(10));
         settingsPane.getChildren().add(settingsIcon);
         return settingsPane;
