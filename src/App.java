@@ -39,8 +39,8 @@ public class App extends Application {
     // Layout of dimensions and behaviours of the graphs
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
-    private final static double GRAPH_PANE_WIDTH = 600;
-    private final static double GRAPH_PANE_HEIGHT = 400;
+    private final static double GRAPH_PANE_WIDTH = 1000;
+    private final static double GRAPH_PANE_HEIGHT = 800;
     private final static boolean DEBUG = false;
 
     private Stage primaryStage; 
@@ -50,6 +50,7 @@ public class App extends Application {
     private boolean isDarkMode = false; // Track dark mode state
     private Button modeToggleButton; // Dark/light mode button
     private GameTimer gameTimer;
+    private ScoreManager scoreManager;
     private Node selectedNode; // currently selected graph node
 
     private ColorPalette colorPalette;
@@ -83,11 +84,15 @@ public class App extends Application {
         Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12); // Custom font
 
         this.primaryStage = stage;
-
+        // Graph graph = getGraphFromFile("graph.txt");
+        // currentMode = Mode.RANDOM_ORDER_UNDO;
+        // stage.setScene(gameScene(graph));
         // Main scene and stage setup
         stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
+
+
 
         // Background music (path, looping)
         String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
@@ -503,7 +508,9 @@ public class App extends Application {
     } 
 
     private Scene gameScene(Graph graph) {
-        currentGraph = graph; // Set current graph to the one picked/generated
+        currentGraph = graph;
+        int chromaticNumber = graph.backtrackingExact();
+
         BorderPane gameWindow = new BorderPane();
         addSettingsToGame(gameWindow);
         colorPalette = new ColorPalette(); // Initialize color palette for game
@@ -517,13 +524,18 @@ public class App extends Application {
         Pane timerPane = new Pane();
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
-        gameTimer = new GameTimer(timerPane);
+
+        scoreManager = new ScoreManager();
+        Pane scoreBox = new Pane(scoreManager.getLabel()); 
+
+        gameTimer = new GameTimer(timerPane,scoreManager);
         gameTimer.start();
 
         gameWindow.getChildren().add(timerPane);
+        gameWindow.getChildren().add(scoreBox);
         
         // Create pane to render graph
-        Pane graphPane = createGraphPane(graph, orderMatters(), 600, 400);
+        Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
 
         // Save initial position of nodes for re-setting later
         initialNodePositions = new HashMap<Integer, NodePos>();
@@ -557,7 +569,21 @@ public class App extends Application {
             redoButton.setOnAction(e -> {
                 redoMove();
             });
-            bottomButtons.getChildren().addAll(undoButton, redoButton);
+            Button finishButton = new Button("FINISH");
+            finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
+            finishButton.setOnAction(e -> {
+                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
+                    showWarning("To finish the game, first color every node");
+                else {
+                    int numColorsUsed = usedColors.size();
+                    System.out.println("Used " + numColorsUsed + " colors, needed to use " + chromaticNumber + " colors");
+                    scoreManager.applyExtraColorPenalty(usedColors.size() - currentGraph.getChromaticNumber());
+                    scoreManager.updateLabel();
+                    gameTimer.stop();
+                    showFinishPopup(scoreManager.getFinalScore());
+                }
+            });
+            bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
         }
 
         // Add the Hint button
@@ -577,15 +603,6 @@ public class App extends Application {
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
         bottomButtons.getChildren().add(resetPositionButton);
 
-        // Finish button to end game and calculate score
-        Button finishButton = new Button("FINISH");
-        finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
-        finishButton.setOnAction(e -> {
-            int finalScore = calculateScore(); // For the score
-            showFinishPopup(finalScore); // Display pop up with final score
-        });
-        bottomButtons.getChildren().add(finishButton);
-
         gameWindow.setBottom(bottomButtons);
 
         // Create scene with styling
@@ -596,6 +613,7 @@ public class App extends Application {
 
         return gameScene;
     }
+    
 
     // backButton method
     private Button backButton(Scene scene){
@@ -909,7 +927,8 @@ public class App extends Application {
 
 // implement ScoreManager instead of calculateScore
     private int calculateScore() {
-        return 100; //just a simple score method instead of scoremanager
+        
+        return scoreManager.getFinalScore();
     }
     // end finish game popup
 
@@ -1489,6 +1508,8 @@ public class App extends Application {
 
         // Reset game state
         currentGraph.currentNodeNumber = 1;
+        gameTimer.restartTimer();
+        scoreManager.resetScore();
         usedColors.clear();
         System.out.println("Restart completed"); // Debug print
     }

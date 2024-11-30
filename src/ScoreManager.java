@@ -1,30 +1,35 @@
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
+import javafx.scene.control.Label;
+
 
 class ScoreManager {
     private int score;
-    private int colorConflictPenalty = 5; //Penalty for conflicting colors
     private int timePenaltyRate = 5; // Deduction rate after 2 minutes
     private int extraColorPenalty = 5; //Penalty for using extra colors
+    private Label scoreLabel;
 
     public ScoreManager() {
         score = 100; // Starting score
+        scoreLabel = new Label("" + score);
+    }
+
+    public Label getLabel() {
+        return scoreLabel;
+    }
+
+    public void updateLabel() {
+        scoreLabel.setText("" + score);
     }
 
     // Apply a time penalty based on elapsed time in seconds
     public void applyTimePenalty(int secondsElapsed) {
-        if (secondsElapsed > 120) { // Only apply penalties after 2 minutes
-            int penaltyTime = secondsElapsed - 120; // Calculate time past the second minute
-            int penaltyIntervals = penaltyTime / 20; // Count 20-second intervals
-            int timePenalty = penaltyIntervals * timePenaltyRate; // Apply 5-point penalty for each interval
-            score -= timePenalty;
+        if (secondsElapsed >= 120 && secondsElapsed % 20 == 0) { // Only apply penalties after 2 minutes
+            //keep applying penalties dynamically every 20 seconds 
+            score -= timePenaltyRate;
         }
     }
 
-    // Apply penalty for each color conflict
-    public void applyConflictPenalty(int conflicts) {
-        score -= conflicts * colorConflictPenalty;
-    }
 
     // Apply a penalty for using extra colors
     public void applyExtraColorPenalty(int extraColors){

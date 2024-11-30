@@ -1,4 +1,5 @@
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
@@ -9,7 +10,7 @@ class Graph {
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
-    private int chromaticNumber;
+    private int chromaticNumber = Integer.MAX_VALUE;
 	public int currentNodeNumber;
 
 
@@ -17,6 +18,7 @@ class Graph {
         this.vertexCount = vertexCount;
         this.edgeCount = edgeCount;
 		currentNodeNumber = 1;
+		timer = new ReadGraphTimer();
         this.edges = new ArrayList<>();
         this.adjacencyList = new ArrayList<>();
         for (int i = 0 ; i < vertexCount + 1; i++) {
@@ -29,23 +31,27 @@ class Graph {
         edges.add(new ColEdge(u, v));
     }
 
+	public int getChromaticNumber() {
+		return chromaticNumber;
+	}
+
     // Generate a random connected graph with the specified number of edges
     public void generateRandomConnectedGraph() {
         Random rand = new Random();
 
         // Step 1: Create a spanning tree to ensure the graph is connected
-        for (int i = 1; i < vertexCount; i++) {
-            int parent = rand.nextInt(i);
-            edges.add(new ColEdge(parent, i));
+        for (int i = 2; i < vertexCount; i++) {
+            int parent = rand.nextInt(i-1) + 1;
+            addEdge(parent, i);
         }
 
         // Step 2: Add random edges until the desired number of edges is reached
         while (edges.size() < edgeCount) {
-            int v1 = rand.nextInt(vertexCount);
-            int v2 = rand.nextInt(vertexCount);
+            int v1 = rand.nextInt(vertexCount) + 1;
+            int v2 = rand.nextInt(vertexCount) + 1;
 
             if (v1 != v2 && !edgeExists(v1, v2)) {
-                edges.add(new ColEdge(v1, v2));
+                addEdge(v1, v2);
             }
         }
     }
@@ -74,6 +80,10 @@ class Graph {
 		//create an array for colors
 		int[] colors = new int[vertexCount + 1];
 		timer.start();
+		int i = 0;
+		for(ArrayList<Integer> vertex : adjacencyList) 
+			System.out.println(i++ + ": "  + vertex);
+		
 		BnB(colors, 1, 1); //start from vertex 1 with 1 color
 		return chromaticNumber; //return the best found chromatic number
 	}
@@ -88,13 +98,16 @@ class Graph {
 		}
 		//if it's the last vertex, we've reached a complete coloring
 		//so update exactNumber if the solution is better
-		if (vertex == vertexCount) {
+		if (vertex == vertexCount+1) {
+			 System.out.println("Complete coloring: " + Arrays.toString(colors));
 			chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
 			return;
 		}
 
 		//try coloring the current vertex with all colors from 1 to current highest color + 1
 		for (int color = 1; color <= currentHighestColor + 1; color++) {
+			// System.out.println("Processing vertex: " + vertex + " with colors: " + Arrays.toString(colors));
+			System.out.println(color);
 			if (checkNeighbours(colors, vertex, color)) {
 				colors[vertex] = color;
 
