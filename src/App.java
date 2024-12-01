@@ -933,11 +933,31 @@ public class App extends Application {
         Button quitButton = new Button("QUIT GAME");
         HBox musicToggle = createToggle("MUSIC");
         HBox soundToggle = createToggle("SOUND");
+
+        Button rulesButton = new Button("RULES");
+        rulesButton.getStyleClass().add("settings-button");
+        rulesButton.setOnAction(e -> {
+            popupStage.close();
+            Stage rulesStage = new Stage();
+            rulesStage.initOwner(primaryStage);
+            rulesStage.initModality(Modality.APPLICATION_MODAL);
+            rulesStage.setScene(createRulesScene());
+            rulesStage.showAndWait();
+        });
+    
+        // ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
+        // modeToggle.setOnAction(e -> {
+        //     toggleDarkMode(popupStage.getScene());
+        //     if (isDarkMode) modeToggle.setText("Switch to Light Mode");
+        //     else modeToggle.setText("Switch to Dark Mode");
+        // });
+        // contentBox.getChildren().add(modeToggle);
     
         // Apply CSS classes for buttons
         restartButton.getStyleClass().add("restart-quit-button");
         quitButton.getStyleClass().add("restart-quit-button");
-    
+        rulesButton.getStyleClass().add("restart-quit-button");
+
         // Button actions
         quitButton.setOnAction(e -> {
             System.out.println("Quit clicked");
@@ -953,7 +973,7 @@ public class App extends Application {
         });
     
         // Add components to the content box
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+        contentBox.getChildren().addAll(restartButton, quitButton, rulesButton, musicToggle, soundToggle);
     
         // Add the content box to the settings panel
         settingsPanel.setCenter(contentBox);
