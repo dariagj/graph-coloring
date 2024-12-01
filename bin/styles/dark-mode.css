@@ -146,10 +146,6 @@
     -fx-stroke:  #a6f07c;
 }
 
-/*.settings-icon {
-    -fx-background-image: url('../resources/settings-dark-mode.png');
-}*/
-
 /*Daria*/
 #background {
     -fx-background-color: #55789c; 
@@ -190,45 +186,12 @@
     -fx-translate-X: -5;
 }
 
-/* .root {
-    -fx-background-color: #3B5366;
-} */
-
 .button {
     -fx-background-color: #2E3B45;
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 14px;
     -fx-padding: 10;
 }
-
-/* .text-field {
-    -fx-background-color: #5B6473;
-    -fx-text-fill: #FFFFFF;
-    -fx-font-size: 18px;
-} */
-
-/*random select graph*/
-/* .label {
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-} */
-
-/* .text-field {
-    -fx-background-color: #cfcfcf;
-    -fx-border-color: black;
-    -fx-pref-height: 30px;
-} */
-
-/* .button {
-    -fx-background-color: #004400;
-    -fx-text-fill: white;
-    -fx-font-weight: bold;
-    -fx-font-size: 14px;
-    -fx-padding: 5 10 5 10;
-    -fx-border-radius: 5;
-    -fx-background-radius: 5;
-} */
 
 .button:disabled {
     -fx-background-color: #555555;
@@ -350,4 +313,8 @@
 
 .finish-title {
     -fx-text-fill: #F2E9E1;
+}
+
+#rules-background {
+    -fx-background-color: #688BB1;
 }

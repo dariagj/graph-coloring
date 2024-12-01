@@ -287,3 +287,8 @@
 .hint-button:hover {
     -fx-background-color: #6c0d81;
 }
+
+
+#rules-background {
+    -fx-background-color: #07A0AB;
+}

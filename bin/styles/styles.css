@@ -3,7 +3,7 @@
     -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
 }
 
-#kingdoms-background {
+#images-background {
     -fx-background-size: 100% 100%;
     -fx-background-position: center;
 }
@@ -355,4 +355,30 @@
     -fx-border-radius: 10;      
     -fx-background-radius: 10;    
     -fx-cursor: hand;            
+}
+
+#rules-background {
+    -fx-max-width: 900;
+    -fx-max-height: 600;
+    -fx-padding: 5; 
+    -fx-background-radius: 20; 
+    -fx-alignment: center;
+}
+
+#rules-title {
+    -fx-text-fill: white;
+}
+
+.continue-button {
+    -fx-background-color: #2E8B57;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-padding: 10 20;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.continue-button:hover {
+    -fx-background-color: #3CB371;
 }
