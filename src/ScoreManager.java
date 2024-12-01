@@ -2,7 +2,6 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
 
-
 class ScoreManager {
     private int score;
     private int timePenaltyRate = 5; // Deduction rate after 2 minutes

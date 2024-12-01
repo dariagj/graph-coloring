@@ -29,6 +29,7 @@ import java.util.*;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.lang.reflect.Field;
+import javax.swing.border.Border;
 
 public class App extends Application {
 
@@ -42,7 +43,7 @@ public class App extends Application {
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
     private final static double GRAPH_PANE_WIDTH = 1000;
-    private final static double GRAPH_PANE_HEIGHT = 800;
+    private final static double GRAPH_PANE_HEIGHT = 700;
     private final static boolean DEBUG = false;
 
     private Stage primaryStage; 
@@ -50,7 +51,6 @@ public class App extends Application {
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
     private boolean isDarkMode = false; // Track dark mode state
-    private Button modeToggleButton; // Dark/light mode button
     private GameTimer gameTimer;
     private ScoreManager scoreManager;
     private Node selectedNode; // currently selected graph node
@@ -62,6 +62,7 @@ public class App extends Application {
     private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
 
     private Scene menuScene;
+    private Scene gameScene;
     private StackPane centerPane;
     enum Mode { // Represents different app modes
         NO_MODE_SELECTED,
@@ -146,10 +147,10 @@ public class App extends Application {
         playButton.setId("play-button");
 
         playButton.setOnMouseEntered(e -> {
-            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6);cursor:pointer;");
+            playButton.setStyle("-fx-background-color: rgba(39, 174, 96, 0.6); cursor:pointer;");
         });
         playButton.setOnMouseExited(e -> {
-            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6);cursor:normal;");
+            playButton.setStyle("-fx-background-color: rgba(46, 204, 113, 0.6); cursor:normal;");
         });
 
         playButton.setOnAction(event -> {
@@ -158,32 +159,23 @@ public class App extends Application {
             primaryStage.setScene(gameModes());
         });
         
-        StackPane settingsButton = addSettingsButton();
-        // settingsButton.setAlignment(Pos.TOP_RIGHT);
-
-        HBox topHBox = new HBox(40, switchToggle(), settingsButton);
-        switchToggle().prefWidth(180);
-        topHBox.setAlignment(Pos.TOP_RIGHT);
-
         // Center layout for title and button
         VBox centerLayout = new VBox(30, titleContainer, playButton); 
         centerLayout.setAlignment(Pos.CENTER);
         
         BorderPane BPRoot = new BorderPane();
-        BPRoot.setTop(topHBox);
-        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
+        BorderPane.setAlignment(centerLayout, Pos.CENTER);
         BPRoot.setCenter(centerLayout);
 
         // Add components to root
         root.getChildren().addAll(backgroundPane, BPRoot);
-        switchContainer.setOnMouseClicked(e -> {
-            toggleDarkMode(menuScene);
-        });
 
-        return createSceneWithStyles(root, 1440, 850);
+        menuScene = createSceneWithStyles(root, 1440, 850);
+        BPRoot.setTop(createTopHBox(menuScene));
+        return menuScene;
     }
     
-    public Scene gameModes() {    // Sceen for selecting game modes
+    private Scene gameModes() {    // Scene for selecting game modes
         StackPane root = new StackPane();
         
         // Set background image
@@ -250,32 +242,23 @@ public class App extends Application {
         modesPane.add(buttonRandomOrder, 0, 1);
         modesPane.add(buttonRandomMode, 1, 1);
     
-        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
-        // topHBox.setAlignment(Pos.TOP_RIGHT);
-
         // Combine all elements (title, buttons)-int the center
         BorderPane BPRoot = new BorderPane();
-        BPRoot.setTop(topHBox);
-        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
-        BPRoot.setCenter(new VBox(30, titleBox, modesPane));
-        
+        VBox centerLayout = new VBox(30, titleBox, modesPane);     
+        BorderPane.setAlignment(centerLayout, Pos.TOP_RIGHT);
+        BPRoot.setCenter(centerLayout);
+
         // Add elements to the root stack pane
         root.getChildren().addAll(backgroundPane, BPRoot);
     
-        // COnfigure the scene with styles and interactivity
+        // Configure the scene with styles and interactivity
         menuScene = createSceneWithStyles(root, 1440, 850);
-        switchContainer.setOnMouseClicked(e -> {
-            toggleDarkMode(menuScene); // Trigger mode change on click
-            // System.out.println("heeloo");
-        });
+        BPRoot.setTop(createTopHBox(menuScene));
 
         return menuScene;
     }
 
     private Scene showSelectGraph() {
-        // Create the dark/light mode button
-        modeToggleButton = new Button("Dark Mode");
-    
         // Create main scene components
         Button chooseGraphButton = new Button("Select Graph From File");
         chooseGraphButton.getStyleClass().add("menu-button");
@@ -307,26 +290,24 @@ public class App extends Application {
         buttonContainer.setAlignment(Pos.CENTER);
         buttonContainer.setPadding(new Insets(20));
         buttonContainer.setId("button-container");
-
-        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
-        // topHBox.setAlignment(Pos.TOP_RIGHT);
     
         // Combine everything into the layout
         VBox contentLayout = new VBox(40, buttonContainer, backButton(gameModes())); // Back button returns to modes scene
         contentLayout.setAlignment(Pos.BOTTOM_LEFT);
         VBox.setMargin(backButton(gameModes()), new Insets(20));
     
+        BorderPane BPRoot = new BorderPane(); 
+        BorderPane.setAlignment(contentLayout, Pos.TOP_RIGHT);
+        BPRoot.setCenter(contentLayout);
+
         // Root layout
         StackPane root = new StackPane();
-        root.getChildren().addAll(backgroundImage, topHBox, contentLayout);
-        root.setAlignment(topHBox, Pos.TOP_RIGHT);
+        root.getChildren().addAll(backgroundImage, BPRoot);
     
         // Initialize scene
         mainScene = createSceneWithStyles(root, 1440, 850);
         addGlobalButtonSound(mainScene);
-    
-        // Dark mode toggle
-        modeToggleButton.setOnAction(e -> toggleDarkMode(mainScene));
+        BPRoot.setTop(createTopHBox(mainScene));
     
         return mainScene;
     }
@@ -395,28 +376,21 @@ public class App extends Application {
         HBox footer = new HBox(pageIndicator);
         footer.setId("footer");
 
-        // Add toggle switch and settings button to top right
-        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
-        // topHBox.setAlignment(Pos.TOP_RIGHT);
-
         // Main layout combining background and footer
         VBox mainLayout = new VBox(background, footer);
         mainLayout.setAlignment(Pos.CENTER);
     
         // Border pane structuring entire screen
         BorderPane fullScreen = new BorderPane();
-        fullScreen.setTop(topHBox); // Toggle and settings at the top
-        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
         fullScreen.setCenter(mainLayout); // Place main layout to center
         fullScreen.setBottom(backButton(showSelectGraph())); // Back button at the bottom
         BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
-    
+
         // Creates scene and applies styles
-        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-        switchContainer.setOnMouseClicked(e -> {
-            toggleDarkMode(scene); 
-        });
-        return scene;
+        menuScene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+        fullScreen.setTop(createTopHBox(menuScene));
+        
+        return menuScene;
     } 
     
     private Scene setupRandomSelectMenu() {
@@ -488,43 +462,32 @@ public class App extends Application {
         background.setLayoutX(90);
         background.setLayoutY(135);
     
-        // Toggle switch and setting in the top right
-        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
-        // topHBox.setAlignment(Pos.TOP_RIGHT);
-
         // Main layout combining toggle, input section and generate button
-        VBox mainLayout = new VBox(20, topHBox, background, generateButton);
+        VBox mainLayout = new VBox(20, background, generateButton);
         mainLayout.setAlignment(Pos.CENTER);
     
         // Border pane structures entire scene
         BorderPane fullScreen = new BorderPane();
-        fullScreen.setTop(topHBox);
-        BorderPane.setAlignment(topHBox, Pos.TOP_RIGHT);
-        fullScreen.setCenter(mainLayout);
-        fullScreen.setBottom(backButton(showSelectGraph()));
+        fullScreen.setCenter(mainLayout); // Place main layout to center
+        fullScreen.setBottom(backButton(showSelectGraph())); // Back button at the bottom
         BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
-    
-        // Create scene and apply styles
-        Scene scene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-        // Toggle functionality
-        switchContainer.setOnMouseClicked(e -> {
-            toggleDarkMode(scene); 
-        });
-        return scene;
+
+        // Creates scene and applies styles
+        menuScene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+        fullScreen.setTop(createTopHBox(menuScene));
+        
+        return menuScene;
     } 
 
     private Scene gameScene(Graph graph) {
         currentGraph = graph;
-        int chromaticNumber = graph.backtrackingExact();
-
+        
         BorderPane gameWindow = new BorderPane();
-        addSettingsToGame(gameWindow);
+
         colorPalette = new ColorPalette(); // Initialize color palette for game
         gameWindow.setLeft(colorPalette);
 
-        HBox topHBox = new HBox(switchToggle(), addSettingsButton());
-        // topHBox.setAlignment(Pos.TOP_RIGHT);
-        gameWindow.setAlignment(topHBox, Pos.TOP_RIGHT);
+        HBox topHBox = new HBox(20, switchToggle(), addSettingsToGame());
 
         // Show game timer
         Pane timerPane = new Pane();
@@ -534,12 +497,14 @@ public class App extends Application {
         scoreManager = new ScoreManager();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
 
-        gameTimer = new GameTimer(timerPane,scoreManager);
+        gameTimer = new GameTimer(timerPane, scoreManager);
         gameTimer.start();
 
         gameWindow.getChildren().add(timerPane);
+        BorderPane.setAlignment(timerPane, Pos.TOP_LEFT);
         gameWindow.getChildren().add(scoreBox);
-        
+        BorderPane.setAlignment(scoreBox, Pos.TOP_LEFT);
+
         // Create pane to render graph
         Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
 
@@ -552,7 +517,6 @@ public class App extends Application {
             initialNodePositions.put(node.id, pos);
         }
 
-        // gameWindow.getChildren().add(graphPane);
         centerPane = new StackPane();
         centerPane.getChildren().add(graphPane); // Add graph pane to the center
 
@@ -613,11 +577,11 @@ public class App extends Application {
 
         gameWindow.setBottom(bottomButtons);
 
+        int chromaticNumber = graph.backtrackingExact();
+
         // Create scene with styling
-        Scene gameScene = createSceneWithStyles(gameWindow, 1440, 850);
-        switchContainer.setOnMouseClicked(e -> {
-            toggleDarkMode(gameScene); 
-        });
+        gameScene = createSceneWithStyles(gameWindow, 1440, 850);
+        gameWindow.setTop(createTopHBox(gameScene));
 
         return gameScene;
     }
@@ -644,6 +608,20 @@ public class App extends Application {
         return backButton;
     }
 
+    // topHBox (mode change and setting panel)
+    private HBox createTopHBox(Scene targetScene) {
+        HBox topHBox;
+        if (targetScene == gameScene) topHBox = new HBox(5, switchToggle(), addSettingsToGame());
+        else topHBox = new HBox(5, switchToggle(), addSettingsButton());
+        topHBox.setAlignment(Pos.CENTER_RIGHT);
+        topHBox.setPadding(new Insets(5, 10, 5, 5));
+    
+        // Add functionality for dark mode toggle
+        switchContainer.setOnMouseClicked(e -> toggleDarkMode(targetScene));
+    
+        return topHBox;
+    }
+
     // start Dark Mode methods
     // Toggle between dark and light modes
     private void toggleDarkMode(Scene scene) {
@@ -654,7 +632,7 @@ public class App extends Application {
     // Method to apply selected stylesheet to scene
     private void applyCurrentMode(Scene scene) {   
         if (isDarkMode) {
-            scene.getStylesheets().remove(lightMode);
+            if (!scene.getStylesheets().isEmpty()) scene.getStylesheets().remove(lightMode);
             scene.getStylesheets().add(darkMode);
         } else {
             scene.getStylesheets().remove(darkMode);
@@ -666,9 +644,10 @@ public class App extends Application {
     private HBox switchToggle() {
         // Toggle switch for light/dark mode
         Label sunIcon = new Label("☀️");
-        sunIcon.setMinHeight(30);
+        sunIcon.setStyle("-fx-font-size: 20;");
         Label moonIcon = new Label("🌙");
-        moonIcon.setMinHeight(30);
+        moonIcon.setStyle("-fx-font-size: 20;");
+
         Region toggleSwitch = new Region(); // Switch background
         toggleSwitch.setId("toggle-switch");
         
@@ -678,8 +657,9 @@ public class App extends Application {
         switchContainer = new StackPane(toggleSwitch, handle);
         switchContainer.setId("switch-container");
         
-        HBox toggleContainer = new HBox(moonIcon, switchContainer, sunIcon); // Arrangement of icons and switch 
+        HBox toggleContainer = new HBox(10, moonIcon, switchContainer, sunIcon); // Arrangement of icons and switch 
         toggleContainer.setId("toggle-container");
+        //toggleContainer.setPadding(new Insets(5));
 
         return toggleContainer;
     }
@@ -755,38 +735,49 @@ public class App extends Application {
         return toggleBox;
     }
 
-    // Add settings button to game interface
+    // Add settings button to scenes
     private StackPane addSettingsButton() {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+        ImageView settingsIcon;
+        if (isDarkMode) {
+            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
+        } else {
+            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+        }
         settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(50);
+        settingsIcon.setFitHeight(40);
         settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
 
         StackPane settingsPane = new StackPane();
 
-        settingsPane.setPrefSize(50, 50);
+        settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
         StackPane.setMargin(settingsIcon, new Insets(10));
         settingsPane.getChildren().add(settingsIcon);
         return settingsPane;
     }
 
-    // 2. Modify your gameScene method by adding this line after creating the BorderPane:
-    private void addSettingsToGame(BorderPane gameWindow) {
-        ImageView settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-icon.png")));
+    // Add settings button to the game scene
+    private StackPane addSettingsToGame() {
+        ImageView settingsIcon;
+        if (isDarkMode) {
+            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
+        } else {
+            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+        }
         settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(50);
-        settingsIcon.setOnMouseClicked(event -> {
+        settingsIcon.setFitHeight(40);
+        settingsIcon.setOnMouseClicked(e -> {
             showInGameSettingsPopup();
             gameTimer.stop();
         });
     
         StackPane settingsPane = new StackPane(settingsIcon);
-        settingsPane.setPrefSize(50, 50);
+        settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
         StackPane.setMargin(settingsIcon, new Insets(10));
-        
-        gameWindow.setTop(settingsPane);
+        // gameWindow.setTop(settingsPane);
+
+        return settingsPane;
     }
 
     private void showInGameSettingsPopup() {
@@ -930,12 +921,6 @@ public class App extends Application {
     
         popupStage.setScene(popupScene);
         popupStage.show();
-    }
-
-// implement ScoreManager instead of calculateScore
-    private int calculateScore() {
-        
-        return scoreManager.getFinalScore();
     }
     // end finish game popup
 
@@ -1513,6 +1498,14 @@ public class App extends Application {
        
         Pane newGraphPane = createGraphPane(currentGraph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         centerPane.getChildren().add(newGraphPane);
+
+        initialNodePositions = new HashMap<Integer, NodePos>();
+        for(Node node : nodeMap.values()) {
+            NodePos pos = new NodePos();
+            pos.x = node.x; 
+            pos.y = node.y;
+            initialNodePositions.put(node.id, pos);
+        }
 
         // Reset game state
         currentGraph.currentNodeNumber = 1;

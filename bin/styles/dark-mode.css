@@ -113,24 +113,27 @@
 
 .game-button {
     -fx-text-fill: white;
-    -fx-font-size: 30;
 }
 
 /* Specific Colors for Game Mode Buttons */
 .game-button.purple {
     -fx-background-color: rgba(127, 26, 149, 0.6);
+    -fx-font-size: 30; 
 }
 
 .game-button.green {
     -fx-background-color: rgba(0, 97, 52, 0.6);
+    -fx-font-size: 30;
 }
 
 .game-button.brown {
     -fx-background-color: rgba(143, 82, 10, 0.6);
+    -fx-font-size: 30;
 }
 
 .game-button.blue {
     -fx-background-color: rgba(5, 62, 125, 0.6);
+    -fx-font-size: 30;
 }
 
 .node-circle {
@@ -184,7 +187,7 @@
 }
 
 #handle{
-    -fx-translate-X: -9;
+    -fx-translate-X: -5;
 }
 
 /* .root {

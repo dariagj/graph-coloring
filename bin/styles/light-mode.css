@@ -130,7 +130,7 @@
 /* Button Styling */
 .game-button {
     -fx-text-fill: black;
-    -fx-font-size: 30;
+    /* -fx-font-size: 30; */
 }
 
 /* Specific Colors for Game Mode Buttons */
@@ -157,7 +157,7 @@
 }
 
 #toggle-switch { 
-    -fx-background-color: #ddd
+    -fx-background-color: #ddd;
 }
 
 .label {
@@ -174,11 +174,6 @@
     -fx-stroke: black;
 }
 
-/* Settings
-.settings-icon {
-    background-image: url('../resources/settings-light-mode.png');
-} */
-
 /*Daria*/
 #background {
     -fx-background-color: #07A0AB; 
@@ -187,18 +182,6 @@
 #header-title, #header-button, .file-button, .text-input {
     -fx-background-color: #D9D9D9; 
 }
-
-/* #header-button {
-    -fx-background-color: #D9D9D9; 
-}
-
-.file-button {
-    -fx-background-color: #D9D9D9; 
-}
-
-#text-input {
-    -fx-background-color: #D9D9D9;
-} */
 
 #back-button {
     -fx-background-color: #CC484C; 
@@ -215,7 +198,7 @@
 }
 
 #handle{
-    -fx-translate-X: 9;
+    -fx-translate-X: 5;
 }
 
 /*settings*/
