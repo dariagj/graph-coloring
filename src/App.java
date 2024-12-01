@@ -334,9 +334,13 @@ public class App extends Application {
     private Scene fileSelectionScene() {
         Button headerButton = new Button("Select a Graph From File");
         headerButton.setId("header-title");
-    
+
         Button generateGraphButton = new Button("Generate a Random Graph");
         generateGraphButton.setId("header-button");
+
+        generateGraphButton.setOnAction(e -> {
+            primaryStage.setScene(setupRandomSelectMenu());
+        });
     
         // Header layout container for the 2 buttons
         HBox header = new HBox(headerButton, generateGraphButton);
@@ -420,9 +424,13 @@ public class App extends Application {
         Button selectFileButton = new Button("Select a Graph from File");
         selectFileButton.setId("header-button");
     
+        selectFileButton.setOnAction(e -> {
+            primaryStage.setScene(fileSelectionScene());
+        });
+    
         Button randomGraphButton = new Button("Generate a Random Graph");
         randomGraphButton.setId("header-title");
-
+        
         // Header layout for top 2 buttons
         HBox header = new HBox(selectFileButton, randomGraphButton);
         header.setSpacing(20);
