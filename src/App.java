@@ -9,6 +9,7 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -91,8 +92,8 @@ public class App extends Application {
 
         this.primaryStage = stage;
         setupSettings();
-        // Graph graph = getGraphFromFile("graph.txt");
-        // currentMode = Mode.RANDOM_ORDER_UNDO;
+        // Graph graph = getGraphFromFile("graph05.txt");
+        // currentMode = Mode.NORMAL_MODE;
         // stage.setScene(gameScene(graph));
         // Main scene and stage setup
         stage.setScene(createKingdomsScene());
@@ -157,6 +158,7 @@ public class App extends Application {
         });
 
         playButton.setOnAction(event -> {
+            event.consume();
             // System.out.println("Play button clicked!");
             // Change to the scene for the menus
             primaryStage.setScene(createRulesScene());
@@ -242,6 +244,7 @@ public class App extends Application {
         Button continueButton = new Button("CONTINUE");
         continueButton.getStyleClass().add("continue-button");
         continueButton.setOnAction(e -> {
+            
             Stage stage = (Stage) continueButton.getScene().getWindow();
             if (stage == primaryStage) {
                 // If called from initial start
@@ -315,16 +318,19 @@ public class App extends Application {
     
         // Set button actions
         buttonNormal.setOnAction(e -> {
+            
             currentMode = Mode.NORMAL_MODE;
             primaryStage.setScene(showSelectGraph());
         });
     
         buttonUndo.setOnAction(e -> {
+            
             currentMode = Mode.RANDOM_ORDER_UNDO;
             primaryStage.setScene(showSelectGraph());
         });
     
         buttonRandomOrder.setOnAction(e -> {
+            
             currentMode = Mode.RANDOM_ORDER;
             primaryStage.setScene(showSelectGraph());
         });
@@ -420,6 +426,7 @@ public class App extends Application {
         generateGraphButton.setId("header-button");
 
         generateGraphButton.setOnAction(e -> {
+            
             primaryStage.setScene(setupRandomSelectMenu());
         });
     
@@ -451,6 +458,7 @@ public class App extends Application {
                 fileButton.getStyleClass().add("file-button");
                 // Load the graph from file and switch to game scene where it is dislayed
                 fileButton.setOnAction(e -> {
+                    
                     Graph graph = getGraphFromFile(fileName);
                     primaryStage.setScene(gameScene(graph));
                 });
@@ -499,6 +507,7 @@ public class App extends Application {
         selectFileButton.setId("header-button");
     
         selectFileButton.setOnAction(e -> {
+            
             primaryStage.setScene(fileSelectionScene());
         });
     
@@ -536,6 +545,7 @@ public class App extends Application {
         Button generateButton = new Button("Generate Graph");
         generateButton.setId("generate-button");
         generateButton.setOnAction(e -> {
+            
             try {
                 int vertices = Integer.parseInt(verticesField.getText());
                 int edges = Integer.parseInt(edgesField.getText());
@@ -630,18 +640,22 @@ public class App extends Application {
             Button undoButton = new Button("UNDO");
             undoButton.getStyleClass().addAll("game-scene-button", "undo-button");
             undoButton.setOnAction(e -> {
+                
                 undoMove();
             });
             Button redoButton = new Button("REDO");
             redoButton.getStyleClass().addAll("game-scene-button", "redo-button");
             redoButton.setOnAction(e -> {
+                
                 redoMove();
             });
             Button finishButton = new Button("FINISH");
             finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
             finishButton.setOnAction(e -> {
+                
                 if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
                     showWarning("To finish the game, first color every node");
+                    // finishGame();
                 else {
                     finishGame();
                 }
@@ -662,12 +676,14 @@ public class App extends Application {
         bottomButtons.getChildren().add(hintButton);
 
         hintButton.setOnAction(e -> {
+            
             showHint(giveHint());
         });
 
         // Reset positions button
         Button resetPositionButton = new Button("RESET");
         resetPositionButton.setOnAction(e -> {
+            
             resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         });
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
@@ -675,8 +691,8 @@ public class App extends Application {
 
         gameWindow.setBottom(bottomButtons);
 
-        int chromaticNumber = graph.backtrackingExact();
-
+        calculateChromaticNumber();
+        // int chromaticNumber = currentGraph.backtrackingExact()
         // Create scene with styling
         gameScene = createSceneWithStyles(gameWindow, 1440, 850);
         gameWindow.setTop(createTopHBox(gameScene));
@@ -715,6 +731,7 @@ public class App extends Application {
         backButton.setId("back-button");
 
         backButton.setOnAction(e -> {
+            
             currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
             primaryStage.setScene(scene); // Switch to previous scene
         });
@@ -731,7 +748,7 @@ public class App extends Application {
         topHBox.setPadding(new Insets(5, 10, 5, 5));
     
         // Add functionality for dark mode toggle
-        switchContainer.setOnMouseClicked(e -> toggleDarkMode(targetScene));
+        switchContainer.setOnMouseClicked(e -> {toggleDarkMode(targetScene);playClickSound();});
     
         return topHBox;
     }
@@ -792,13 +809,20 @@ public class App extends Application {
             } catch (Exception e) {
                 System.err.println("Error playing click sound: " + e.getMessage());
             }
-        }
+        } 
     }
 
     // Add global sound effect for all buttons clicks in a scene
     private void addGlobalButtonSound(Scene scene) {
         scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
-            if (event.getTarget() instanceof Button) { // Check if clicked target is a button
+            Object target = event.getTarget();
+
+            // Traverse up to find the button if the target is inside a button
+            while (target instanceof javafx.scene.Node && !(target instanceof Button)) {
+                target = ((javafx.scene.Node) target).getParent();
+            }
+            
+            if (target instanceof Button ) { // Check if clicked target is a button
                 playClickSound(); // Play the click sound
             }
         });
@@ -815,6 +839,7 @@ public class App extends Application {
         // Check if the toggle is for music control
         if (labelText.equalsIgnoreCase("MUSIC")) { // Music toggle functionality
             toggleButton.setOnAction(e -> {
+                playClickSound();
                 if (toggleButton.isSelected()) {
                     toggleButton.setText("ON");
                     toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
@@ -837,9 +862,11 @@ public class App extends Application {
                     toggleButton.setText("ON");
                     toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
                     isSoundOn = true; // Enable sound
+                    playClickSound();
                 } else {
                     toggleButton.setText("OFF");
                     toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
+                    playClickSound();
                     isSoundOn = false; // Disable sound
                 }
             });
@@ -863,7 +890,7 @@ public class App extends Application {
         
         StackPane settingsPane = new StackPane();
         
-        settingsPane.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
+        settingsPane.setOnMouseClicked(event -> {playClickSound(); showInGameSettingsPopup();}); // Open settings on click
         settingsPane.getStyleClass().add("settings-pane"); 
         settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
@@ -888,6 +915,7 @@ public class App extends Application {
 
         // Open settings popup and stop timer when pane is open
         settingsPane.setOnMouseClicked(e -> {
+            
             showInGameSettingsPopup();
             if(gameTimer != null) gameTimer.stop();
         });
@@ -913,6 +941,7 @@ public class App extends Application {
         Button closeButton = new Button("X");
         closeButton.getStyleClass().add("settings-close-button");
         closeButton.setOnAction(e -> {
+            
             popupStage.close(); // Close pupup when X is clicked
             if(gameTimer != null) gameTimer.start(); // Resume game timer
         });
@@ -941,6 +970,7 @@ public class App extends Application {
         Button rulesButton = new Button("RULES");
         rulesButton.getStyleClass().add("settings-button");
         rulesButton.setOnAction(e -> {
+            
             popupStage.close(); // CLose settings popup
             Stage rulesStage = new Stage(); // Create new stage for rules
             rulesStage.initOwner(primaryStage); // Set primary stage as the owner
@@ -964,6 +994,7 @@ public class App extends Application {
 
         // Button actions
         quitButton.setOnAction(e -> {
+            
             System.out.println("Quit clicked"); // Log action
             currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
             popupStage.close();
@@ -971,6 +1002,7 @@ public class App extends Application {
         });
     
         restartButton.setOnAction(e -> {
+            
             System.out.println("Restart clicked"); // Log action
             restartGame(); // Restart the game 
             popupStage.close();
@@ -1025,13 +1057,15 @@ public class App extends Application {
         usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
         Label neededColorsLabel = new Label("Needed colors: " + currentGraph.getChromaticNumber());
         neededColorsLabel.getStyleClass().addAll("finish-label", "small-label");
+        Label finishTimeLabel = new Label(gameTimer.getTimeText());
+        finishTimeLabel.getStyleClass().addAll("finish-label", "small-label");
         Label timePenaltiesLabel = new Label("Time penalties: " + scoreManager.getTimePenaltyCount());
         timePenaltiesLabel.getStyleClass().addAll("finish-label", "small-label");
 
         Label scoreLabel = new Label("Score: " + score);
         scoreLabel.getStyleClass().add("finish-label");
     
-        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, timePenaltiesLabel, scoreLabel);
+        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, finishTimeLabel, timePenaltiesLabel, scoreLabel);
         topSection.setAlignment(Pos.CENTER);
         finishPanel.setTop(topSection);
     
@@ -1048,12 +1082,14 @@ public class App extends Application {
     
         // Button actions
         restartButton.setOnAction(e -> {
+            
             System.out.println("Restart clicked");
             restartGame(); // Restart the same game
             popupStage.close();
         });
     
         newGameButton.setOnAction(e -> {
+            
             System.out.println("New Game clicked");
             currentMode = Mode.NO_MODE_SELECTED;
             popupStage.close();
@@ -1844,6 +1880,9 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 selectedNode = node;
 
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
+                dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
+                dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
+
                 Color[] adjacentColors = getAdjacentColors(node);
                 
                 // Check if a valid color is selected
@@ -1971,6 +2010,18 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
     }
     // end graph displaying, moving, and restarting methods
 
+    private void calculateChromaticNumber() {
+         Task<Integer> task = new Task<>() {
+            @Override
+            protected Integer call() throws Exception {
+                return currentGraph.backtrackingExact();
+            }
+        };
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true); // Ensure the thread doesn't prevent the application from exiting
+        thread.start();
+    }
     public static void main(String[] args) {      
         launch(args);
     }
