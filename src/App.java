@@ -9,6 +9,7 @@ import javafx.application.Application;
 import javafx.application.Platform;
 import javafx.beans.property.IntegerProperty;
 import javafx.beans.property.SimpleIntegerProperty;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 
@@ -91,11 +92,11 @@ public class App extends Application {
 
         this.primaryStage = stage;
         setupSettings();
-        // Graph graph = getGraphFromFile("graph.txt");
-        // currentMode = Mode.RANDOM_ORDER_UNDO;
-        // stage.setScene(gameScene(graph));
+        Graph graph = getGraphFromFile("graph05.txt");
+        currentMode = Mode.NORMAL_MODE;
+        stage.setScene(gameScene(graph));
         // Main scene and stage setup
-        stage.setScene(createKingdomsScene());
+        // stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
@@ -642,6 +643,7 @@ public class App extends Application {
             finishButton.setOnAction(e -> {
                 if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
                     showWarning("To finish the game, first color every node");
+                    // finishGame();
                 else {
                     finishGame();
                 }
@@ -675,8 +677,8 @@ public class App extends Application {
 
         gameWindow.setBottom(bottomButtons);
 
-        int chromaticNumber = graph.backtrackingExact();
-
+        calculateChromaticNumber();
+        // int chromaticNumber = currentGraph.backtrackingExact()
         // Create scene with styling
         gameScene = createSceneWithStyles(gameWindow, 1440, 850);
         gameWindow.setTop(createTopHBox(gameScene));
@@ -1022,13 +1024,15 @@ public class App extends Application {
         usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
         Label neededColorsLabel = new Label("Needed colors: " + currentGraph.getChromaticNumber());
         neededColorsLabel.getStyleClass().addAll("finish-label", "small-label");
+        Label finishTimeLabel = new Label(gameTimer.getTimeText());
+        finishTimeLabel.getStyleClass().addAll("finish-label", "small-label");
         Label timePenaltiesLabel = new Label("Time penalties: " + scoreManager.getTimePenaltyCount());
         timePenaltiesLabel.getStyleClass().addAll("finish-label", "small-label");
 
         Label scoreLabel = new Label("Score: " + score);
         scoreLabel.getStyleClass().add("finish-label");
     
-        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, timePenaltiesLabel, scoreLabel);
+        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, finishTimeLabel, timePenaltiesLabel, scoreLabel);
         topSection.setAlignment(Pos.CENTER);
         finishPanel.setTop(topSection);
     
@@ -1786,6 +1790,9 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 selectedNode = node;
 
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
+                dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
+                dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
+                
                 Color[] adjacentColors = getAdjacentColors(node);
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
@@ -1899,6 +1906,18 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
     }
     // end graph displaying, moving, and restarting methods
 
+    private void calculateChromaticNumber() {
+         Task<Integer> task = new Task<>() {
+            @Override
+            protected Integer call() throws Exception {
+                return currentGraph.backtrackingExact();
+            }
+        };
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true); // Ensure the thread doesn't prevent the application from exiting
+        thread.start();
+    }
     public static void main(String[] args) {      
         launch(args);
     }

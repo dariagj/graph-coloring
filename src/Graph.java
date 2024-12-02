@@ -81,8 +81,8 @@ class Graph {
 		int[] colors = new int[vertexCount + 1];
 		timer.start();
 		int i = 0;
-		for(ArrayList<Integer> vertex : adjacencyList) 
-			System.out.println(i++ + ": "  + vertex);
+		// for(ArrayList<Integer> vertex : adjacencyList) 
+		// 	System.out.println(i++ + ": "  + vertex);
 		
 		BnB(colors, 1, 1); //start from vertex 1 with 1 color
 		return chromaticNumber; //return the best found chromatic number
@@ -99,7 +99,7 @@ class Graph {
 		//if it's the last vertex, we've reached a complete coloring
 		//so update exactNumber if the solution is better
 		if (vertex == vertexCount+1) {
-			 System.out.println("Complete coloring: " + Arrays.toString(colors));
+			// System.out.println("Complete coloring: " + Arrays.toString(colors));
 			chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
 			return;
 		}
@@ -107,7 +107,7 @@ class Graph {
 		//try coloring the current vertex with all colors from 1 to current highest color + 1
 		for (int color = 1; color <= currentHighestColor + 1; color++) {
 			// System.out.println("Processing vertex: " + vertex + " with colors: " + Arrays.toString(colors));
-			System.out.println(color);
+			// System.out.println(color);
 			if (checkNeighbours(colors, vertex, color)) {
 				colors[vertex] = color;
 

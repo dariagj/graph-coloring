@@ -69,6 +69,10 @@ class GameTimer extends Timer {
         start();
 	}
 
+    public String getTimeText() {
+        return timerLabel.getText();
+    }
+
 
 }
 
