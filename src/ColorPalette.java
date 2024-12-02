@@ -4,6 +4,7 @@ import javafx.scene.text.Font;
 import javafx.scene.layout.VBox;
 import javafx.scene.layout.GridPane;
 import javafx.scene.shape.Rectangle;
+import javafx.scene.shape.StrokeType;
 import javafx.scene.control.Label;
 import javafx.geometry.Insets;
 import java.util.Arrays;
@@ -69,12 +70,15 @@ public class ColorPalette extends VBox {
             Rectangle rect = new Rectangle(35, 30, availableColors[i]);
             rect.setArcHeight(5);
             rect.setArcWidth(5);
-            rect.setStroke(Color.GRAY);
+            rect.setStroke(Color.BLACK);
             rect.setStrokeWidth(1);
             
             // Add click handler
             final int colorIndex = i;
             rect.setOnMouseClicked(e -> selectColor(availableColors[colorIndex]));
+            rect.hoverProperty().addListener(e -> {
+                rect.setCursor(javafx.scene.Cursor.HAND);
+            });
             
             colorRectangles[i] = rect;
             colorContainer.add(rect, i % 5, i / 5);
@@ -91,7 +95,7 @@ public class ColorPalette extends VBox {
         
         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
         // Add the selected stylesheet
-        this.getStylesheets().add(getClass().getResource(stylesheet).toExternalForm());
+        this.getStylesheets().add(getClass().getResource("styles/" + stylesheet).toExternalForm());
     }
     
     private void selectColor(Color color) {
@@ -103,7 +107,8 @@ public class ColorPalette extends VBox {
         // Highlight selected color
         for (Rectangle rect : colorRectangles) {
             if (rect.getFill().equals(color)) {
-                // rect.setStrokeWidth(3);
+                rect.setStrokeWidth(3);
+                rect.setStrokeType(StrokeType.INSIDE);
                 break;
             }
         }

@@ -21,6 +21,7 @@ public class ReadGraph {
 	public ColEdge[] getEdgeList() {
 		return e;
 	}
+
 	public Graph getGraph(String pathToGraph) {
 		inputFile = GRAPH_FOLDER + pathToGraph;
 		boolean seen[] = null;
@@ -82,6 +83,8 @@ public class ReadGraph {
 		} catch (IOException ex) { 
 			// catch possible io errors from readLine()
 			System.out.println("Error! Problem reading file "+inputFile);
+			System.out.println("Working Directory = " + System.getProperty("user.dir"));
+			System.out.println();
 			System.exit(0);
 		}
 
@@ -92,7 +95,13 @@ public class ReadGraph {
 		}
 
 		Graph graph = new Graph(n,m);
-		
+		Arrays.sort(e, (e1, e2) -> {
+            if (e1.u != e2.u) {
+                return Integer.compare(e1.u, e2.u);
+            }
+            return Integer.compare(e1.v, e2.v);
+        });
+
 		for (int i = 0; i < m; i++) 
 			graph.addEdge(e[i].v, e[i].u);
 		

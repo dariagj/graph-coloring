@@ -1,0 +1,399 @@
+/* General that don't depend on the mode" */
+* {
+    -fx-font-family: "Luckiest Guy", url("LuckiestGuy-Regular.ttf");
+}
+
+#images-background {
+    -fx-background-size: 100% 100%;
+    -fx-background-position: center;
+}
+
+/* I think that makes sense (Andrew) */
+.button {
+    -fx-cursor: hand;
+}
+
+#kingdom-title {
+    -fx-alignment: center;
+    -fx-wrap-text: true; 
+    -fx-text-alignment: center; 
+    -fx-font-size: 65;
+    -fx-text-fill: black;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+#kingdom-title-stack {
+    -fx-alignment: center;
+    -fx-padding: 20;
+    -fx-background-color: rgba(128, 0, 128, 0.6); 
+    -fx-background-radius: 10;
+    /* prevent from stretching horizontally */
+    -fx-max-width: -1; /* same as Region.USE_PREF_SIZE */
+    -fx-pref-width: -1; /* same as Region.USE_COMPUTED_SIZE */
+}
+
+#play-button {
+    -fx-background-color: rgba(46, 204, 113, 0.6);
+    -fx-text-fill: black; 
+    -fx-background-radius: 10; 
+    -fx-padding: 10 40 10 40;
+    -fx-font-size: 35;
+}
+
+#play-buton:hover {
+    -fx-text-fill: black; 
+    -fx-background-radius: 10;
+}
+
+.node-circle {
+    -fx-border-width: 1;
+}
+
+#mode-switch {
+    -fx-background-color: #ddd;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 4, 0.5, 0, 0);
+    -fx-background-radius: 15;
+}
+
+#modes-pane {
+    -fx-alignment: center;
+    -fx-hgap: 40;
+    -fx-vgap: 40;
+}
+
+#files-grid {
+    -fx-alignment: center;
+    -fx-hgap: 10;
+    -fx-vgap: 10;
+    -fx-padding: 10;
+    -fx-pref-width: 895;
+    -fx-pref-height: 495;
+
+}
+
+.file-button {
+    -fx-pref-width: 150;
+    -fx-padding: 25; 
+    -fx-font-size: 18;
+}
+
+.game-button {
+    -fx-pref-width: 320;
+    -fx-pref-height: 180;
+    -fx-font-size: 30;
+    -fx-background-radius: 20;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+}
+
+.pick-game-mode-label {
+    -fx-font-size: 65;
+    -fx-background-color: rgba(165, 3, 135, 0.8);
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-pref-width: 680;
+    -fx-pref-height: 120;
+    -fx-alignment: center;
+}
+
+#text-input {
+    -fx-pref-width: 70;
+}
+
+.toggle-button-label {
+    -fx-font-size: 25;
+    -fx-pref-width: 80px; /* Since music and sound have lengths making sure the toggles do not misalign */
+    -fx-alignment: center-left; /* Align text within the label */
+}
+
+.toggle-button {
+    -fx-text-fill: black;
+    -fx-font-size: 25;
+    -fx-background-color: #AAAAAA; 
+    -fx-border-radius: 15; 
+    -fx-pref-width: 100;
+    -fx-background-radius: 15;
+    -fx-cursor: hand;
+}
+
+.restart-quit-button {
+    -fx-background-color: #f1d8c3;
+    -fx-font-size: 25;
+    -fx-border-color: black;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: black;
+    -fx-pref-width: 200;
+    -fx-text-alignment: center;
+}
+
+.game-button {
+    -fx-pref-width: 320;
+    -fx-pref-height: 180;
+    -fx-font-size: 30;
+    -fx-background-radius: 20;
+    -fx-border-width: 0;
+    -fx-cursor: hand;
+    -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
+}
+
+#toggle-switch {
+    -fx-pref-width: 50;
+    -fx-max-height: 30;
+    -fx-background-color: #756363;
+    -fx-background-radius: 15;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 4, 0.5, 0, 0);
+}
+
+#handle {
+    -fx-background-radius: 15; 
+    -fx-background-color: rgb(122, 122, 122);
+    -fx-max-width: 40;
+    -fx-max-height: 30;
+    -fx-cursor: hand;
+}
+
+#switch-container{
+    -fx-pref-width: 50;
+    -fx-max-height: 30;
+}
+
+#toggle-container {
+    /* -fx-padding: 20 15 26 1240; */
+    /* -fx-padding: 5; */
+    -fx-pref-width: 180;
+    -fx-max-height: 30;
+}
+
+/*Nisrine*/
+.menu-button {
+    -fx-border-radius: 20;
+    -fx-background-radius: 20;
+    -fx-text-fill: black;
+    -fx-alignment: center;
+    -fx-wrap-text: true; /* Enable text wrapping so it writes the text inside the box not just horizontally */
+    -fx-text-alignment: center; /* Center align the text */
+    -fx-padding: 8; /* Add padding around text looks better*/
+    -fx-cursor: hand;
+    -fx-font-weight: bold;
+    -fx-pref-width: 350; /* Wider */
+    -fx-pref-height: 150; /* Taller */
+    -fx-font-size: 35; 
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
+}
+
+#select-graph-button {
+    -fx-background-color: rgba(42, 152, 101, 0.6);
+}
+
+#generate-graph-button {
+    -fx-background-color: rgba(154, 33, 180, 0.6);
+}
+
+#button-container {
+    -fx-translate-y: -250 /* Adjusts vertical position */
+}
+
+.finish-panel {
+    -fx-border-width: 2;
+    -fx-border-radius: 5;
+    -fx-padding: 15;
+}
+
+.finish-title {
+    -fx-font-size: 40;
+    -fx-text-fill: #333;
+    -fx-font-weight: bold;
+}
+
+.finish-label {
+    -fx-font-size: 30;
+    -fx-text-fill: #555;
+}
+
+.small-label {
+    -fx-font-size: 20;
+}
+
+/*Daria*/
+#background {
+    -fx-background-radius: 15; 
+    -fx-border-radius: 15;
+    -fx-padding: 97 90; 
+    -fx-max-width: 1260;
+    -fx-max-height: 606;
+    -fx-min-width: 1260;
+    -fx-min-height: 606;
+    -fx-alignment: center;
+}
+
+#header {
+    -fx-pref-width: 962;
+    -fx-pref-height: 66;
+    -fx-alignment: center;
+    -fx-spacing: 30;
+    -fx-background-radius: 15; 
+    -fx-padding: 15;
+}
+
+#header-title {
+    -fx-pref-width: 390;
+    -fx-pref-height: 65;
+    -fx-font-size: 28; 
+    -fx-font-weight: bold;
+    -fx-text-fill: #000000;
+}
+
+#header-button {
+    -fx-pref-width: 390;
+    -fx-pref-height: 65;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-font-size: 28;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+    -fx-text-fill: #000000;
+    -fx-opacity: 0.5;
+}
+
+#files-grid {
+    -fx-pref-width: 1160;
+    -fx-max-height: 358;
+    -fx-hgap: 55;
+    -fx-vgap: 35;
+    -fx-alignment: center;
+}
+
+.file-button {
+    -fx-pref-width: 188;
+    -fx-pref-height: 72;
+    -fx-font-size: 14;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+    -fx-text-fill: #000000;
+    -fx-background-color: #D9D9D9; 
+}
+
+#footer {
+    -fx-pref-width: 1210;
+    -fx-pref-height: 55;
+    -fx-alignment: center;
+    -fx-spacing: 350;
+    -fx-background-radius: 15;
+    -fx-font-size: 18; 
+    -fx-text-fill: #000000;
+    -fx-padding: 15 47;
+}
+
+#nav-button {
+    -fx-pref-width: 182;
+    -fx-pref-height: 55;
+    -fx-font-size: 18;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+    -fx-text-fill: #000000;
+    -fx-font-style: normal;
+    -fx-font-weight: 400;
+    -fx-line-height: normal;
+    /* -fx-background-color: #D9D9D9;  */
+}
+
+#page-indicator {
+    -fx-pref-width: 116;
+    -fx-pref-height: 30;
+    -fx-alignment: center;
+    -fx-font-size: 16;
+    -fx-text-fill: #000000;
+    -fx-background-color: #D9D9D9; 
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+}
+
+#back-button {
+    -fx-pref-width: 185;
+    -fx-pref-height: 52;
+    -fx-padding: 10 20;
+    -fx-background-radius: 5;
+    -fx-border-radius: 5;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 2, 0, 1, 1);
+    -fx-cursor: hand;
+    -fx-alignment: center;
+    -fx-font-size: 32;
+    -fx-font-weight: bold;
+    -fx-translate-x: 35;
+    -fx-translate-y: -13;
+}
+
+#generate-button{
+    -fx-pref-width: 250;
+    -fx-pref-height: 72;
+    -fx-font-size: 20;
+    -fx-background-radius: 5; 
+    -fx-border-radius: 5;
+    -fx-cursor: hand;
+    -fx-text-fill: #000000;
+    -fx-background-color: rgba(42, 152, 101); 
+}
+
+/*Settings*/
+.settings-popup {
+    -fx-background-color: #F2E9E1;
+}
+
+.settings-title {
+    -fx-text-fill: #f1d8c3; /* For light mode */
+    -fx-font-size: 35;
+    -fx-alignment: center;
+}
+
+.settings-close-button {
+    -fx-background-color: #f6e4d5;
+    -fx-border-color: black;
+    -fx-text-fill: black; /* For light mode */
+    -fx-font-size: 25;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-cursor: hand;
+}
+
+.game-scene-button {
+    -fx-font-size: 20;           
+    -fx-font-family: "Luckiest Guy"; 
+    -fx-padding: 10;        
+    -fx-border-radius: 10;      
+    -fx-background-radius: 10;    
+    -fx-cursor: hand;            
+}
+
+#rules-background {
+    -fx-max-width: 900;
+    -fx-max-height: 600;
+    -fx-padding: 5; 
+    -fx-background-radius: 20; 
+    -fx-alignment: center;
+}
+
+#rules-title {
+    -fx-text-fill: white;
+}
+
+.continue-button {
+    -fx-background-color: #2E8B57;
+    -fx-text-fill: white;
+    -fx-font-size: 18px;
+    -fx-padding: 10 20;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+    -fx-cursor: hand;
+}
+
+.continue-button:hover {
+    -fx-background-color: #3CB371;
+}
+
+.settings-pane {
+    -fx-cursor: hand;
+}
