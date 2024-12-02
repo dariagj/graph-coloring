@@ -42,7 +42,7 @@ public class App extends Application {
     // Layout of dimensions and behaviours of the graphs
     private final static int CIRCLE_RADIUS = 17;
     private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
-    private final static double GRAPH_PANE_WIDTH = 1000;
+    private final static double GRAPH_PANE_WIDTH = 800;
     private final static double GRAPH_PANE_HEIGHT = 700;
     private final static boolean DEBUG = false;
 
@@ -795,7 +795,7 @@ public class App extends Application {
         }
     }
 
-    // Add global sound effect for all buttons clicks ina scene
+    // Add global sound effect for all buttons clicks in a scene
     private void addGlobalButtonSound(Scene scene) {
         scene.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
             if (event.getTarget() instanceof Button) { // Check if clicked target is a button
@@ -864,18 +864,18 @@ public class App extends Application {
         StackPane settingsPane = new StackPane();
         
         settingsPane.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
-        settingsPane.getStyleClass().add("settings-pane");
+        settingsPane.getStyleClass().add("settings-pane"); 
         settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
         StackPane.setMargin(settingsIcon, new Insets(10));
-        settingsPane.getChildren().add(settingsIcon);
+        settingsPane.getChildren().add(settingsIcon); // Add settings icon to the pane
         return settingsPane;
     }
 
     // Add settings button to the game scene
     private StackPane addSettingsToGame() {
         ImageView settingsIcon;
-        if (isDarkMode) {
+        if (isDarkMode) { // Load appropriate settings icon base on mode (D/L)
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
         } else {
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
@@ -886,17 +886,19 @@ public class App extends Application {
         StackPane settingsPane = new StackPane(settingsIcon);
         settingsPane.setPrefSize(50, 40);
 
+        // Open settings popup and stop timer when pane is open
         settingsPane.setOnMouseClicked(e -> {
             showInGameSettingsPopup();
             if(gameTimer != null) gameTimer.stop();
         });
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
+        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align setting icon to the top right of the game
         StackPane.setMargin(settingsIcon, new Insets(10));
         // gameWindow.setTop(settingsPane);
 
         return settingsPane;
     }
 
+    // Config settings UI components and layout
     private void setupSettings() {
         // Settings Panel
         BorderPane settingsPanel = new BorderPane();
@@ -911,8 +913,8 @@ public class App extends Application {
         Button closeButton = new Button("X");
         closeButton.getStyleClass().add("settings-close-button");
         closeButton.setOnAction(e -> {
-            popupStage.close();
-            if(gameTimer != null) gameTimer.start();
+            popupStage.close(); // Close pupup when X is clicked
+            if(gameTimer != null) gameTimer.start(); // Resume game timer
         });
 
     
@@ -939,12 +941,12 @@ public class App extends Application {
         Button rulesButton = new Button("RULES");
         rulesButton.getStyleClass().add("settings-button");
         rulesButton.setOnAction(e -> {
-            popupStage.close();
-            Stage rulesStage = new Stage();
-            rulesStage.initOwner(primaryStage);
-            rulesStage.initModality(Modality.APPLICATION_MODAL);
-            rulesStage.setScene(createRulesScene());
-            rulesStage.showAndWait();
+            popupStage.close(); // CLose settings popup
+            Stage rulesStage = new Stage(); // Create new stage for rules
+            rulesStage.initOwner(primaryStage); // Set primary stage as the owner
+            rulesStage.initModality(Modality.APPLICATION_MODAL); // Make rules window modal
+            rulesStage.setScene(createRulesScene()); 
+            rulesStage.showAndWait(); // SHow rules window until closed
         });
     
         // ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
@@ -962,15 +964,15 @@ public class App extends Application {
 
         // Button actions
         quitButton.setOnAction(e -> {
-            System.out.println("Quit clicked");
-            currentMode = Mode.NO_MODE_SELECTED;
+            System.out.println("Quit clicked"); // Log action
+            currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
             popupStage.close();
-            primaryStage.setScene(gameModes());
+            primaryStage.setScene(gameModes()); // Resturn to game modes scene
         });
     
         restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked");
-            restartGame();
+            System.out.println("Restart clicked"); // Log action
+            restartGame(); // Restart the game 
             popupStage.close();
         });
     
@@ -983,16 +985,16 @@ public class App extends Application {
         // Apply current mode (light/dark)
         popupScene = new Scene(settingsPanel);
         popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene);
-        addGlobalButtonSound(popupScene);
+        applyCurrentMode(popupScene); // Apply current mode to the scene
+        addGlobalButtonSound(popupScene); // Add click sound for buttons
     
     }
-
+    // Show the in game settins popup
     private void showInGameSettingsPopup() {
         popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
+        popupStage.initOwner(primaryStage); // Set the primary stage as the owner
+        popupStage.initModality(Modality.APPLICATION_MODAL); // Make the popup modal
+        popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
     
         
         popupStage.setScene(popupScene);
@@ -1004,9 +1006,9 @@ public class App extends Application {
     // start finish game popup
     private void showFinishPopup(int score) {
         Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
+        popupStage.initOwner(primaryStage); // Set the primary stage as the owner
+        popupStage.initModality(Modality.APPLICATION_MODAL); // Make the popup modal
+        popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
     
         // Finish Panel
         BorderPane finishPanel = new BorderPane();
@@ -1018,6 +1020,7 @@ public class App extends Application {
         Label title = new Label("GAME FINISHED!");
         title.getStyleClass().add("finish-title");
     
+        // Show stats (time penalty, colors used, colors needed)
         Label usedColorsLabel = new Label("Used colors: " + usedColors.size());
         usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
         Label neededColorsLabel = new Label("Needed colors: " + currentGraph.getChromaticNumber());
@@ -1046,7 +1049,7 @@ public class App extends Application {
         // Button actions
         restartButton.setOnAction(e -> {
             System.out.println("Restart clicked");
-            restartGame();
+            restartGame(); // Restart the same game
             popupStage.close();
         });
     
@@ -1054,7 +1057,7 @@ public class App extends Application {
             System.out.println("New Game clicked");
             currentMode = Mode.NO_MODE_SELECTED;
             popupStage.close();
-            primaryStage.setScene(gameModes());
+            primaryStage.setScene(gameModes()); // Go to game modes page
         });
     
         buttonBox.getChildren().addAll(restartButton, newGameButton);
@@ -1063,8 +1066,8 @@ public class App extends Application {
     
         // Apply current mode (light/dark)
         Scene popupScene = new Scene(finishPanel);
-        popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene);
+        popupScene.getStylesheets().add(generalStyles); // Add general styles to the scene
+        applyCurrentMode(popupScene); // Current mode (D/L)
         addGlobalButtonSound(popupScene);
     
         popupStage.setScene(popupScene);
@@ -1075,15 +1078,16 @@ public class App extends Application {
     // start getting files and names methods 
     public Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
-        return graphReader.getGraph(file);
+        return graphReader.getGraph(file); // Read and return graph from file
     }
 
+    // Get the name of graph files from a specific folder
     private List<String> getGraphFileNames(String folderPath) {
-        List<String> fileNames = new ArrayList<>();
+        List<String> fileNames = new ArrayList<>(); // List to store file names
         File folder = new File(folderPath);
 
         if (folder.isDirectory()) {
-            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt"));
+            File[] files = folder.listFiles((dir, name) -> name.endsWith(".txt")); // Filter to only show .txt files
             if (files != null) {
                 for (File file : files) {
                     fileNames.add(file.getName());
@@ -1091,13 +1095,14 @@ public class App extends Application {
             }
         }
 
+        // Sort file names based on lexicographical order
         fileNames.sort(new Comparator<String>() {
             @Override
             public int compare(String str1, String str2) {
                 for(int i = 0; i < str1.length(); i++) {
-                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i);
+                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i); // COmpare characters
                 }
-                return str1.length() >= str2.length() ? 1 : -1;
+                return str1.length() >= str2.length() ? 1 : -1; // Compare lengths if characters are the same
             }
         });
 
@@ -1106,30 +1111,33 @@ public class App extends Application {
     // end getting files and names methods 
 
     // start game modes methods
+    // Check if the current mode requires ordering of actions
     private boolean orderMatters() {
         return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
     }
 
+    // Undo the last coloring action in the game
     private void undoMove() {
-        if(currentGraph.currentNodeNumber == 1) {
+        if(currentGraph.currentNodeNumber == 1) { // If no actions were taken yet show message
             showWarning("First color something");
             return;
         }
+        // Iterate over all nodes to find the last colored node
         for(Node node : nodeMap.values()) {
             if(node.numberInOrder == currentGraph.currentNodeNumber - 1) { //last colored node
-                Node nodeCopy = new Node(node.id);
+                Node nodeCopy = new Node(node.id); // Create a copy of the node
                 nodeCopy.pane = node.pane;
                 nodeCopy.color = node.color; //we only care about ID, pane and color
-                decrementOrRemove(usedColors, nodeCopy.color); 
+                decrementOrRemove(usedColors, nodeCopy.color); // Update color usage count
                 undoneNodes.add(nodeCopy);
                 Circle circle = (Circle) node.pane.getChildren().get(0);
-                circle.setFill(Color.WHITE);
+                circle.setFill(Color.WHITE); // Reset the visual color to white
                 node.color = Color.WHITE;
                 //number of that color = number of that color - 1
                 //if 0 then remove
             }
         }
-        currentGraph.currentNodeNumber--;
+        currentGraph.currentNodeNumber--; // Decrement the current node count
         if(DEBUG) {
             System.out.println("Colors after undo:");
             for(Color color : usedColors.keySet()) 
@@ -1137,20 +1145,21 @@ public class App extends Application {
         }
     }
     
+    // Redo the last undone coloring action
     private void redoMove() {
-        if(undoneNodes.isEmpty()) {
+        if(undoneNodes.isEmpty()) { // If no moves are available to redo, show message
             showWarning("Redo is empty");
             return;
         }
-        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1);
+        Node lastNode = undoneNodes.remove(undoneNodes.size() - 1); // Retrieve the last undone node
         Circle circle = (Circle) lastNode.pane.getChildren().get(0);
-        circle.setFill(lastNode.color);
+        circle.setFill(lastNode.color); // Restore the visual color
 
         currentGraph.currentNodeNumber++;
         //add color to colors map, if doesnt exist, create one
         usedColors.put(lastNode.color, usedColors.getOrDefault(lastNode.color, 0) + 1);
 
-        //change back the color
+        //change back the color of the specific node
         for(Node node : nodeMap.values())
             if(node.id == lastNode.id) 
                 node.color = lastNode.color;
@@ -1169,25 +1178,27 @@ public class App extends Application {
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        alert.setContentText(content); // Set content of alert
+        alert.showAndWait(); // Show the alert and wait for user response
     }
     
     private Color[] getAdjacentColors(Node node) {
-        ArrayList<Color> colors = new ArrayList<>();
+        ArrayList<Color> colors = new ArrayList<>(); // List to store adjacent node colors
  
         for(Node neighbourNode : node.adjacents)
             colors.add(neighbourNode.color);
                 
-        return colors.toArray(new Color[0]);
+        return colors.toArray(new Color[0]); // Return the colors as an arra
     }
 
+    // Show a temporary warning message on the center pane
     private void showWarning(String message) {
         Label warning = new Label(message);
         warning.getStyleClass().add("warning-label");
        
         centerPane.getChildren().add(warning);
 
+        // Remove the warning after 3 seconds
         new Thread(() -> {
             try {
                 Thread.sleep(3000);
@@ -1204,49 +1215,54 @@ public class App extends Application {
         for (Field field : fields) {
             if (Modifier.isStatic(field.getModifiers()) && field.getType().equals(Color.class)) {
                 try {
-                    if (color.equals(field.get(null))) {
-                        return field.getName();
+                    if (color.equals(field.get(null))) { // Compare the color with the field value
+                        return field.getName(); // Return the name of the matching color
                     }
                 } catch (IllegalAccessException e) {
                     e.printStackTrace();
                 }
             }
         }
-        return "Unknown Color";
+        return "Unknown Color"; // Return a default name if no match is found
     }
 
+    // Provide a hint for the player based on the current graph state
     private String giveHint() {
-        if (selectedNode == null)
+        if (selectedNode == null) // Ensure a node is selected
             return "Select a node";
-        if (usedColors.isEmpty())
+        if (usedColors.isEmpty()) // Make sure there are used colors to provide hints
             return "Seriously?";
         if (selectedNode.color != Color.WHITE)
             return "Select an uncolored node";
         
-        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors);
+        HashMap<Color, Integer> availableColors = new HashMap<>(usedColors); // Initialize available colors as a copy of used colors
         List<Color> unavailableColors = new ArrayList<Color>();    
 
+        // Check adjacent nodes and collect their colors as unavailable
         for(Node neighbour : selectedNode.adjacents) {
-            if(neighbour.color == Color.WHITE) continue; 
-            if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color);
+            if(neighbour.color == Color.WHITE) continue; // Skip uncolored neighbors
+            if(!unavailableColors.contains(neighbour.color)) unavailableColors.add(neighbour.color); // Add different unavailable color
         }
 
+        // Remove unavailable colors from the available colors 
         for(Color color : unavailableColors) 
             decrementOrRemove(availableColors, color);
 
+        // Construct the hint message
         String colors = "";
         if(!availableColors.isEmpty()) {
-            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) {
+            if(Math.round(Math.random()) == 0 || unavailableColors.isEmpty()) { // There are available colors to suggest
                 for(Color color : availableColors.keySet()) 
                     colors += getColorName(color) + " or ";
 
                 return "You can use " + colors.substring(0, colors.length() - 4) + ".";
             } 
 
+            // Randomly pick an unavailable color to avoid
             int randomInt = (int) Math.random()*unavailableColors.size();
             return "You shouldn't use " + getColorName(unavailableColors.get(randomInt)); 
         } else if(!unavailableColors.isEmpty()){
-            if(Math.round(Math.random()) == 0) {
+            if(Math.round(Math.random()) == 0) { // No available colors, suggest using a new color or avoiding specific ones
                 return "You should use a new color";
             }
             for(Color color : unavailableColors) {
@@ -1258,6 +1274,7 @@ public class App extends Application {
         return "You should use a new color";  
     }
 
+    // Display a hint message temporarily on the screen
     private void showHint(String message) {
         Label hint = new Label(message);
         hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
@@ -1266,6 +1283,7 @@ public class App extends Application {
 
         centerPane.getChildren().add(hint);
 
+        // Remove the hint after a delay
         new Thread(() -> {
             try {
                 Thread.sleep(1200);
@@ -1298,6 +1316,7 @@ public class App extends Application {
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();
 
+        // Create nodes nd edges based on graph's structure
         for (ColEdge edge : graph.getEdges()) {
             Node sourceNode = createNode(edge.v);
             Node targetNode = createNode(edge.u);
@@ -1313,10 +1332,11 @@ public class App extends Application {
             }
         }
 
+        // Find and layout connected components
         List<Set<Node>> components = detectComponents();
         layoutComponents(components, width, height);
 
-        //if there needs to be random  numbering
+        //if necessary, assign random numbering to nodes
         int i = 0;
         int[] random_ints = new Random()
                 .ints(1, nodeMap.size()+1)
@@ -1328,7 +1348,7 @@ public class App extends Application {
             Pane paneNode = node.pane;
             paneNode.setLayoutX(node.x);
             paneNode.setLayoutY(node.y);
-            if(enableComputerOrdering) {
+            if(enableComputerOrdering) { // Check if random numbering is enabled
                 Circle circle = (Circle) paneNode.getChildren().get(0);
                 node.numberInOrder = random_ints[i];
                 Text nodeOrderText = new Text("" + node.numberInOrder);
@@ -1343,12 +1363,13 @@ public class App extends Application {
             graphPane.getChildren().add(paneNode);
         }
 
+        // Draw edges between nodes
         for (Edge edge : edges) {
             if(edge.line != null) {
-                graphPane.getChildren().remove(edge.line);
+                graphPane.getChildren().remove(edge.line); //Remove old edges if they exist
             }
-            Line line = connectNode(edge.source.pane, edge.target.pane);
-            graphPane.getChildren().add(line);
+            Line line = connectNode(edge.source.pane, edge.target.pane); // Create line
+            graphPane.getChildren().add(line); // Add line to graph
             line.getStyleClass().add("node-line");
             line.toBack();
             edge.line = line;
@@ -1362,6 +1383,7 @@ public class App extends Application {
         List<Set<Node>> components = new ArrayList<>();
         Set<Node> visited = new HashSet<>();
 
+        // Check unvidited noded to find connected ones
         for (Node node : nodeMap.values()) {
             if (!visited.contains(node)) {
                 Set<Node> component = new HashSet<>();
@@ -1373,6 +1395,7 @@ public class App extends Application {
         return components;
     }
 
+
     private void exploreComponent(Node node, Set<Node> visited, Set<Node> component) {
         Queue<Node> queue = new LinkedList<>();
         queue.add(node);
@@ -1382,6 +1405,7 @@ public class App extends Application {
             Node current = queue.poll();
             component.add(current);
 
+            // Add unvisited neighbors to queue
             for (Node neighbor : current.adjacents) {
                 if (!visited.contains(neighbor)) {
                     visited.add(neighbor);
@@ -1391,7 +1415,27 @@ public class App extends Application {
         }
     }
 
+    // Layout conected components
     private void layoutComponents(List<Set<Node>> components, double width, double height) {
+        int numComponents = components.size(); //Total number of connected components in the graph
+        int gridSize = (int) Math.ceil(Math.sqrt(numComponents)); // Define a grid for components
+
+        double componentWidth = width / gridSize;
+        double componentHeight = height / gridSize;
+
+        int row = 0;
+        int col = 0;
+
+        for (Set<Node> component : components) {
+            double centerX = componentWidth * col + componentWidth / 2;
+            double centerY = componentHeight * row + componentHeight / 2;
+            // Arrange nodes of the component within the claculated cell above
+            layoutComponent(component, centerX, centerY, Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS * 2);
+
+            col++;
+            if (col >= gridSize) { // If current row is full, move to next row
+                col = 0;
+                row++;
         if (components.size() == 1) {
             Set<Node> connectedComponent = components.get(0);
             double centerX = width / 2;
@@ -1450,32 +1494,34 @@ public class App extends Application {
     }
 
     //NEW METHODS
+    // Save the position of nodes ina component
 private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {
     Map<Integer, NodePos> positions = new HashMap<>();
     for (Node node : component) {
         NodePos pos = new NodePos();
         pos.x = node.x;
         pos.y = node.y;
-        positions.put(node.id, pos);
+        positions.put(node.id, pos); // Map node id to its position
     }
     return positions;
 }
 
+// Restore node position
 private void restoreNodePositions(Set<Node> component, Map<Integer, NodePos> positions) {
     for (Node node : component) {
         NodePos pos = positions.get(node.id);
         node.x = pos.x;
         node.y = pos.y;
-        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutX(node.x); // Update visual pos. in layout
         node.pane.setLayoutY(node.y);
     }
 }
 
 
-
+// Initialize node pos. in a circular layout
 private void initializeCircularPositions(Set<Node> component, double centerX, double centerY, double radius) {
     int numNodes = component.size();
-    double angleIncrement = 2 * Math.PI / numNodes;
+    double angleIncrement = 2 * Math.PI / numNodes; // Angle between nodes
 
     int i = 0;
     for (Node node : component) {
@@ -1490,7 +1536,7 @@ private void initializeCircularPositions(Set<Node> component, double centerX, do
 }
 
 
-
+// Count the num. of edge crossings
 private int calculateEdgeCrossings(Set<Node> component) {
     int crossings = 0;
     List<Edge> componentEdges = new ArrayList<>();
@@ -1505,7 +1551,7 @@ private int calculateEdgeCrossings(Set<Node> component) {
     // Check each unique pair of edges for crossings
     for (int i = 0; i < componentEdges.size(); i++) {
         Edge e1 = componentEdges.get(i);
-        for (int j = i + 1; j < componentEdges.size(); j++) {
+        for (int j = i + 1; j < componentEdges.size(); j++) { // Check if two edges intersect
             Edge e2 = componentEdges.get(j);
             if (edgesIntersect(e1, e2)) {
                 crossings++;
@@ -1515,6 +1561,7 @@ private int calculateEdgeCrossings(Set<Node> component) {
     return crossings;
 }
 
+// Metod to determine whether two edges intersect
 private boolean edgesIntersect(Edge e1, Edge e2) {
     // Coordinates of the edges
     double x1 = e1.source.x, y1 = e1.source.y;
@@ -1522,14 +1569,17 @@ private boolean edgesIntersect(Edge e1, Edge e2) {
     double x3 = e2.source.x, y3 = e2.source.y;
     double x4 = e2.target.x, y4 = e2.target.y;
 
+    // Denominator of line seg.
     double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
     if (denom == 0) return false; // Parallel or coincident lines
 
+    // Intersection parameters
     double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
     double ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
 
     return ua > 0 && ua < 1 && ub > 0 && ub < 1;
 }
+// Layout nodes in a circle
 private void layoutCircular(Set<Node> component, double centerX, double centerY, double radius) {
     int numNodes = component.size();
     double angleIncrement = 2 * Math.PI / numNodes;
@@ -1539,7 +1589,7 @@ private void layoutCircular(Set<Node> component, double centerX, double centerY,
     sortedNodes.sort((a, b) -> b.adjacents.size() - a.adjacents.size());
 
     int i = 0;
-    for (Node node : sortedNodes) {
+    for (Node node : sortedNodes) { // Calculate coordinates based on angle
         node.x = centerX + radius * Math.cos(i * angleIncrement);
         node.y = centerY + radius * Math.sin(i * angleIncrement);
 
@@ -1550,12 +1600,13 @@ private void layoutCircular(Set<Node> component, double centerX, double centerY,
     }
 }
 
+// Show nodes in a linear way with specified apacing
 private void layoutLinear(Set<Node> component, double centerX, double centerY, double spacing) {
     int numNodes = component.size();
-    double startX = centerX - (numNodes - 1) * spacing / 2;
+    double startX = centerX - (numNodes - 1) * spacing / 2; 
 
     int i = 0;
-    for (Node node : component) {
+    for (Node node : component) { // Set x-coordinates with uniform spacing - keep y constant
         node.x = startX + i * spacing;
         node.y = centerY;
 
@@ -1565,6 +1616,7 @@ private void layoutLinear(Set<Node> component, double centerX, double centerY, d
         i++;
     }
 }
+// Minimize edge crossings by swapping node positions
 private void minimizeCrossings(Set<Node> component) {
     boolean crossingsReduced;
     int iterations = 100; // Limit iterations to avoid infinite loops
@@ -1594,7 +1646,7 @@ private void minimizeCrossings(Set<Node> component) {
                         u.x = tempX;
                         u.y = tempY;
                     } else {
-                        crossingsReduced = true;
+                        crossingsReduced = true; // Mark that a reduction occurred
                     }
                 }
             }
@@ -1608,10 +1660,11 @@ private void minimizeCrossings(Set<Node> component) {
         node.pane.setLayoutY(node.y);
     }
 }
+// Randomly initialize node positions within a circular region
 private void initializeRandomPositions(Set<Node> component, double centerX, double centerY, double radius) {
     Random random = new Random();
     for (Node node : component) {
-        if (node.x == 0 && node.y == 0) {
+        if (node.x == 0 && node.y == 0) { // If unset, initialize
             double angle = 2 * Math.PI * random.nextDouble();
             double distance = radius * random.nextDouble();
             node.x = centerX + distance * Math.cos(angle);
@@ -1624,12 +1677,12 @@ private void initializeRandomPositions(Set<Node> component, double centerX, doub
     }
 }
 
-
+// Random pos. for nodes is needed
 private void initializeRandomPositionsIfNeeded(Set<Node> component, double centerX, double centerY, double radius) {
     Random random = new Random();
     for (Node node : component) {
         // Only initialize if positions are unset
-        if (node.x == 0 && node.y == 0) {
+        if (node.x == 0 && node.y == 0) { // Set randpm pos. with a certain radius
             node.x = centerX + random.nextDouble() * radius - radius / 2;
             node.y = centerY + random.nextDouble() * radius - radius / 2;
 
@@ -1666,14 +1719,14 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
     private void applyForceDirectedLayout(Set<Node> component, double centerX, double centerY, double radius) {
         int iterations = component.size() * 10; // 10 iterations per node, adjust as needed
         double temperature = radius / 2;
-        double coolingRate = 0.90; // Adjust cooling rate as needed
+        double coolingRate = 0.90; // Factor to reduce temp. each iteration
     
         // Assign initial random positions
         // Use circular initialization
         initializeCircularPositions(component, radius, centerX, centerY);
 
         for (int i = 0; i < iterations; i++) {
-            for (Node v : component) {
+            for (Node v : component) { // Reset displacement vector
                 v.dx = 0;
                 v.dy = 0;
             }
@@ -1686,7 +1739,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                         double deltaY = v.y - u.y;
                         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
     
-                        double force = (radius * radius) / distance;
+                        double force = (radius * radius) / distance; // Repulsive force
                         v.dx += (deltaX / distance) * force;
                         v.dy += (deltaY / distance) * force;
                     }
@@ -1702,7 +1755,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                     double deltaY = v.y - u.y;
                     double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
     
-                    double force = (distance * distance) / radius;
+                    double force = (distance * distance) / radius; // Atractive force 
                     v.dx -= (deltaX / distance) * force;
                     v.dy -= (deltaY / distance) * force;
                     u.dx += (deltaX / distance) * force;
@@ -1710,7 +1763,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 }
             }
     
-            // Update positions and constrain to bounds
+            // Update node positions based on calculated forces and constrain them within bounds
             for (Node v : component) {
                 double dx = v.dx;
                 double dy = v.dy;
@@ -1733,14 +1786,15 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 v.pane.setLayoutY(v.y);
             }
     
-            temperature *= coolingRate;
+            temperature *= coolingRate; //Reduce temp. to stabilize the layout
         }
     }
 
+    // Create node if it doesn't exist on the node map
     private Node createNode(int id) {
         Node node = nodeMap.get(id);
         if (node == null) {
-            Circle circle = new Circle(CIRCLE_RADIUS);
+            Circle circle = new Circle(CIRCLE_RADIUS); // Visual representation of the node
             circle.getStyleClass().add("node-circle");
     
             Pane nodePane = new Pane(circle);
@@ -1751,14 +1805,16 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
     
             node = new Node(id);
             node.pane = nodePane;
-            enableDragAndColoring(circle, node);
+            enableDragAndColoring(circle, node); // Enable drag-and-drop and coloring
     
             nodeMap.put(id, node);
         }
         return node;
     }
 
+    // Connect 2 nodes using a line
     private Line connectNode(Pane node1, Pane node2) {
+        // Retrieve circles from their panes
         Circle circle1 = (Circle) node1.getChildren().get(0);
         Circle circle2 = (Circle) node2.getChildren().get(0);
 
@@ -1771,8 +1827,10 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         return line;
     }
 
+
+    // Add drag-and-drop functionality and color-changing interactions to nodes
     private void enableDragAndColoring(Circle circle, Node node) {
-        final Delta dragDelta = new Delta();
+        final Delta dragDelta = new Delta(); // Track mouse movement during dragging
         Pane nodePane = node.pane;
         circle.setOnMousePressed(event -> {
             if (event.isPrimaryButtonDown()) { // Left click for dragging
@@ -1781,24 +1839,27 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 
                 unselectNode();
 
-                circle.setStroke(Color.BLUE);
+                circle.setStroke(Color.BLUE); // Hilight selected node
                 circle.setCursor(javafx.scene.Cursor.MOVE);
                 selectedNode = node;
 
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
                 
+                // Check if a valid color is selected
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
                     showWarning("Choose a color.");
                 } else if(orderMatters() && node.numberInOrder != currentGraph.currentNodeNumber) {
                     showWarning("You need to color node " + currentGraph.currentNodeNumber);
                 } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
+                    // Apply selected color if it's a valid move
                     if(node.color == Color.WHITE) {
                         Color selectedColor = colorPalette.getSelectedColor();
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
                         playClickSound(); // Play sound when node is colored
                         undoneNodes = new ArrayList<Node>(); //reset undone nodes array every time you color a node
+                        // Update the used color coun
                         if (!usedColors.containsKey(selectedColor))
                         usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
                         //either initialize a new color or add 1 to the count     
@@ -1807,11 +1868,12 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                     
                     }       
                 } else if (showWarnings) {
-                    showWarning("Invalid move! Adjacent nodes cannot share the same color.");
+                    showWarning("Invalid move! Adjacent nodes cannot share the same color."); // Show warning if coloring move is invalid
                 }
             }
         });
 
+        // Mouse drag events
         circle.setOnMouseDragged((MouseEvent event) -> {
             double newX = event.getSceneX() + dragDelta.x;
             double newY = event.getSceneY() + dragDelta.y;
@@ -1821,6 +1883,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
             updateEdges();
         });
 
+        // Mouse release events
         circle.setOnMouseReleased((MouseEvent event) -> {
             circle.setCursor(javafx.scene.Cursor.HAND);
         });
@@ -1828,17 +1891,21 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
     
+    // De-select currently selected node
     private void unselectNode() {
         if(selectedNode != null) {
+            // Reset stroke color of previously selected node
             Circle circle = (Circle) selectedNode.pane.getChildren().get(0); //get circle
             circle.setStroke(Color.BLACK);
         }
     }
     
+    // Rest graph layout to its initial pos.
     private void resetGraphPosition(double width, double height) {
         List<Set<Node>> components = detectComponents();
-        layoutComponents(components, width, height);
+        layoutComponents(components, width, height); // Layout components within boundry
 
+        // Restore to initial positions of nodes
         for (Node node : nodeMap.values()) {
             Pane paneNode = node.pane;
             NodePos pos = initialNodePositions.get(node.id);
@@ -1848,9 +1915,9 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         Pane graphPane = (Pane) centerPane.getChildren().get(0);
         for (Edge edge : edges) {
             if(edge.line != null) {
-                graphPane.getChildren().remove(edge.line);
+                graphPane.getChildren().remove(edge.line); // Remove old edge lines
             }
-            Line line = connectNode(edge.source.pane, edge.target.pane);
+            Line line = connectNode(edge.source.pane, edge.target.pane); // Create new line
             graphPane.getChildren().add(line);
             line.getStyleClass().add("node-line");
             line.toBack();
@@ -1858,9 +1925,11 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         }
     }
 
+    // Updates the positions of all edges based on the connected nodes' positions
     private void updateEdges() {
         for (Edge edge : edges) {
             Line line = edge.line;
+            // Update the start and end points of the line
             line.setStartX(edge.source.pane.getLayoutX());
             line.setStartY(edge.source.pane.getLayoutY());
             line.setEndX(edge.target.pane.getLayoutX());
@@ -1868,6 +1937,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         }
     }    
     
+    // Restarts the game by resetting the graph and game state
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
 
@@ -1879,9 +1949,11 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         
         centerPane.getChildren().remove(0); //remove graph pane
        
+        // New graph pane
         Pane newGraphPane = createGraphPane(currentGraph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         centerPane.getChildren().add(newGraphPane);
 
+        // Initailize pos. of nodes
         initialNodePositions = new HashMap<Integer, NodePos>();
         for(Node node : nodeMap.values()) {
             NodePos pos = new NodePos();
@@ -1903,20 +1975,22 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         launch(args);
     }
 
-    class Node {
-        int id;
+    class Node { // Represents a node
+        int id; // Unique node identifier
         double x, y;
-        double dx, dy;
-        List<Node> adjacents;
+        double dx, dy; // Displacement values for force-directed layout
+        List<Node> adjacents; // List of adjacent nodes
         Pane pane;
-        Color color;
-        int numberInOrder;
+        Color color; // Current color of the node
+        int numberInOrder; // Order for coloring in specific game modes
 
+        // Initializes the node
         public Node(int id) {
             this.id = id;
             adjacents = new ArrayList<>();
-            this.color = Color.WHITE;
+            this.color = Color.WHITE; // Default color
         }
+        // Overide to ensure equality is based in node id
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -1931,11 +2005,13 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         }
     }
 
+    // Represents an edge
     class Edge {
         Node source;
         Node target;
         Line line;
 
+        // Creates the edge
         public Edge(Node source, Node target) {
             // Ensure consistent ordering of nodes for comparison
             if (source.id < target.id) {
@@ -1946,6 +2022,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
                 this.target = source;
             }
         }
+        // Ensures equality is based on src and target nodes
         @Override
         public boolean equals(Object o) {
             if (this == o) return true;
@@ -1960,10 +2037,11 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         }
     }
 
+    // Stores displcement values for drag/drop functionality
     private class Delta {
         double x, y;
     }
-
+    // Stores initial pos. of nodes
     private class NodePos {
         double x, y;
     }
