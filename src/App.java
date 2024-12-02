@@ -92,11 +92,11 @@ public class App extends Application {
 
         this.primaryStage = stage;
         setupSettings();
-        Graph graph = getGraphFromFile("graph05.txt");
-        currentMode = Mode.NORMAL_MODE;
-        stage.setScene(gameScene(graph));
+        // Graph graph = getGraphFromFile("graph05.txt");
+        // currentMode = Mode.NORMAL_MODE;
+        // stage.setScene(gameScene(graph));
         // Main scene and stage setup
-        // stage.setScene(createKingdomsScene());
+        stage.setScene(createKingdomsScene());
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
@@ -1792,7 +1792,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
-                
+
                 Color[] adjacentColors = getAdjacentColors(node);
                 
                 if(colorPalette.getSelectedColor() == Color.WHITE) {
