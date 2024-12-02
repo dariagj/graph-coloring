@@ -8,6 +8,11 @@
     -fx-background-position: center;
 }
 
+/* I think that makes sense (Andrew) */
+.button {
+    -fx-cursor: hand;
+}
+
 #kingdom-title {
     -fx-alignment: center;
     -fx-wrap-text: true; 
@@ -109,6 +114,7 @@
     -fx-border-radius: 15; 
     -fx-pref-width: 100;
     -fx-background-radius: 15;
+    -fx-cursor: hand;
 }
 
 .restart-quit-button {
@@ -145,6 +151,7 @@
     -fx-background-color: rgb(122, 122, 122);
     -fx-max-width: 40;
     -fx-max-height: 30;
+    -fx-cursor: hand;
 }
 
 #switch-container{
@@ -200,9 +207,13 @@
     -fx-font-weight: bold;
 }
 
-.score-label {
+.finish-label {
     -fx-font-size: 30;
     -fx-text-fill: #555;
+}
+
+.small-label {
+    -fx-font-size: 20;
 }
 
 /*Daria*/
@@ -381,4 +392,8 @@
 
 .continue-button:hover {
     -fx-background-color: #3CB371;
+}
+
+.settings-pane {
+    -fx-cursor: hand;
 }

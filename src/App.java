@@ -77,6 +77,8 @@ public class App extends Application {
     // UI components for light/dark mode toggle
     private Region handle;
     private StackPane switchContainer;
+    private Scene popupScene;
+    private Stage popupStage;
 
     // CSS file paths for styling modes
     final String lightMode = getClass().getResource("./../bin/styles/light-mode.css").toExternalForm();
@@ -88,6 +90,7 @@ public class App extends Application {
         Font.loadFont(getClass().getResourceAsStream("LuckiestGuy-Regular.ttf"), 12); // Custom font
 
         this.primaryStage = stage;
+        setupSettings();
         // Graph graph = getGraphFromFile("graph.txt");
         // currentMode = Mode.RANDOM_ORDER_UNDO;
         // stage.setScene(gameScene(graph));
@@ -247,6 +250,7 @@ public class App extends Application {
                 // If called from settings
                 stage.close();
                 Scene currentGameScene = primaryStage.getScene();
+                applyCurrentMode(currentGameScene);
                 primaryStage.setScene(currentGameScene);
             }
         });
@@ -805,6 +809,7 @@ public class App extends Application {
         toggleText.getStyleClass().add("toggle-button-label");
         
         ToggleButton toggleButton = new ToggleButton("OFF");
+        System.out.println("creating toggle");
         toggleButton.getStyleClass().add("toggle-button");
     
         // Check if the toggle is for music control
@@ -855,10 +860,11 @@ public class App extends Application {
         }
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(40);
-        settingsIcon.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
-
+        
         StackPane settingsPane = new StackPane();
-
+        
+        settingsPane.setOnMouseClicked(event -> showInGameSettingsPopup()); // Open settings on click
+        settingsPane.getStyleClass().add("settings-pane");
         settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
         StackPane.setMargin(settingsIcon, new Insets(10));
@@ -876,13 +882,14 @@ public class App extends Application {
         }
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(40);
-        settingsIcon.setOnMouseClicked(e -> {
-            showInGameSettingsPopup();
-            gameTimer.stop();
-        });
     
         StackPane settingsPane = new StackPane(settingsIcon);
         settingsPane.setPrefSize(50, 40);
+
+        settingsPane.setOnMouseClicked(e -> {
+            showInGameSettingsPopup();
+            if(gameTimer != null) gameTimer.stop();
+        });
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT);
         StackPane.setMargin(settingsIcon, new Insets(10));
         // gameWindow.setTop(settingsPane);
@@ -890,12 +897,7 @@ public class App extends Application {
         return settingsPane;
     }
 
-    private void showInGameSettingsPopup() {
-        Stage popupStage = new Stage();
-        popupStage.initOwner(primaryStage);
-        popupStage.initModality(Modality.APPLICATION_MODAL);
-        popupStage.initStyle(StageStyle.UNDECORATED);
-    
+    private void setupSettings() {
         // Settings Panel
         BorderPane settingsPanel = new BorderPane();
         settingsPanel.setPadding(new Insets(15));
@@ -910,7 +912,7 @@ public class App extends Application {
         closeButton.getStyleClass().add("settings-close-button");
         closeButton.setOnAction(e -> {
             popupStage.close();
-            gameTimer.start();
+            if(gameTimer != null) gameTimer.start();
         });
 
     
@@ -979,11 +981,20 @@ public class App extends Application {
         settingsPanel.setCenter(contentBox);
     
         // Apply current mode (light/dark)
-        Scene popupScene = new Scene(settingsPanel);
+        popupScene = new Scene(settingsPanel);
         popupScene.getStylesheets().add(generalStyles);
         applyCurrentMode(popupScene);
         addGlobalButtonSound(popupScene);
     
+    }
+
+    private void showInGameSettingsPopup() {
+        popupStage = new Stage();
+        popupStage.initOwner(primaryStage);
+        popupStage.initModality(Modality.APPLICATION_MODAL);
+        popupStage.initStyle(StageStyle.UNDECORATED);
+    
+        
         popupStage.setScene(popupScene);
     
         popupStage.show();
@@ -1007,10 +1018,17 @@ public class App extends Application {
         Label title = new Label("GAME FINISHED!");
         title.getStyleClass().add("finish-title");
     
+        Label usedColorsLabel = new Label("Used colors: " + usedColors.size());
+        usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
+        Label neededColorsLabel = new Label("Needed colors: " + currentGraph.getChromaticNumber());
+        neededColorsLabel.getStyleClass().addAll("finish-label", "small-label");
+        Label timePenaltiesLabel = new Label("Time penalties: " + scoreManager.getTimePenaltyCount());
+        timePenaltiesLabel.getStyleClass().addAll("finish-label", "small-label");
+
         Label scoreLabel = new Label("Score: " + score);
-        scoreLabel.getStyleClass().add("score-label");
+        scoreLabel.getStyleClass().add("finish-label");
     
-        VBox topSection = new VBox(10, title, scoreLabel);
+        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, timePenaltiesLabel, scoreLabel);
         topSection.setAlignment(Pos.CENTER);
         finishPanel.setTop(topSection);
     
@@ -1396,6 +1414,200 @@ public class App extends Application {
         }
     }
 
+    //NEW METHODS
+private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {
+    Map<Integer, NodePos> positions = new HashMap<>();
+    for (Node node : component) {
+        NodePos pos = new NodePos();
+        pos.x = node.x;
+        pos.y = node.y;
+        positions.put(node.id, pos);
+    }
+    return positions;
+}
+
+private void restoreNodePositions(Set<Node> component, Map<Integer, NodePos> positions) {
+    for (Node node : component) {
+        NodePos pos = positions.get(node.id);
+        node.x = pos.x;
+        node.y = pos.y;
+        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutY(node.y);
+    }
+}
+
+
+
+private void initializeCircularPositions(Set<Node> component, double centerX, double centerY, double radius) {
+    int numNodes = component.size();
+    double angleIncrement = 2 * Math.PI / numNodes;
+
+    int i = 0;
+    for (Node node : component) {
+        node.x = centerX + radius * Math.cos(i * angleIncrement);
+        node.y = centerY + radius * Math.sin(i * angleIncrement);
+        i++;
+
+        // Apply initial positions to the visual Pane
+        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutY(node.y);
+    }
+}
+
+
+
+private int calculateEdgeCrossings(Set<Node> component) {
+    int crossings = 0;
+    List<Edge> componentEdges = new ArrayList<>();
+
+    // Collect edges within the component
+    for (Edge edge : edges) {
+        if (component.contains(edge.source) && component.contains(edge.target)) {
+            componentEdges.add(edge);
+        }
+    }
+
+    // Check each unique pair of edges for crossings
+    for (int i = 0; i < componentEdges.size(); i++) {
+        Edge e1 = componentEdges.get(i);
+        for (int j = i + 1; j < componentEdges.size(); j++) {
+            Edge e2 = componentEdges.get(j);
+            if (edgesIntersect(e1, e2)) {
+                crossings++;
+            }
+        }
+    }
+    return crossings;
+}
+
+private boolean edgesIntersect(Edge e1, Edge e2) {
+    // Coordinates of the edges
+    double x1 = e1.source.x, y1 = e1.source.y;
+    double x2 = e1.target.x, y2 = e1.target.y;
+    double x3 = e2.source.x, y3 = e2.source.y;
+    double x4 = e2.target.x, y4 = e2.target.y;
+
+    double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+    if (denom == 0) return false; // Parallel or coincident lines
+
+    double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+    double ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+
+    return ua > 0 && ua < 1 && ub > 0 && ub < 1;
+}
+private void layoutCircular(Set<Node> component, double centerX, double centerY, double radius) {
+    int numNodes = component.size();
+    double angleIncrement = 2 * Math.PI / numNodes;
+
+    // Sort nodes by degree (higher-degree nodes first)
+    List<Node> sortedNodes = new ArrayList<>(component);
+    sortedNodes.sort((a, b) -> b.adjacents.size() - a.adjacents.size());
+
+    int i = 0;
+    for (Node node : sortedNodes) {
+        node.x = centerX + radius * Math.cos(i * angleIncrement);
+        node.y = centerY + radius * Math.sin(i * angleIncrement);
+
+        // Apply the calculated positions to the visual node
+        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutY(node.y);
+        i++;
+    }
+}
+
+private void layoutLinear(Set<Node> component, double centerX, double centerY, double spacing) {
+    int numNodes = component.size();
+    double startX = centerX - (numNodes - 1) * spacing / 2;
+
+    int i = 0;
+    for (Node node : component) {
+        node.x = startX + i * spacing;
+        node.y = centerY;
+
+        // Apply the calculated positions to the visual node
+        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutY(node.y);
+        i++;
+    }
+}
+private void minimizeCrossings(Set<Node> component) {
+    boolean crossingsReduced;
+    int iterations = 100; // Limit iterations to avoid infinite loops
+
+    do {
+        crossingsReduced = false;
+        for (Node v : component) {
+            for (Node u : component) {
+                if (v != u) {
+                    double originalCrossings = calculateEdgeCrossings(component);
+
+                    // Temporarily swap positions
+                    double tempX = v.x, tempY = v.y;
+                    v.x = u.x;
+                    v.y = u.y;
+                    u.x = tempX;
+                    u.y = tempY;
+
+                    double newCrossings = calculateEdgeCrossings(component);
+
+                    // Revert if the swap increases crossings
+                    if (newCrossings >= originalCrossings) {
+                        tempX = v.x;
+                        tempY = v.y;
+                        v.x = u.x;
+                        v.y = u.y;
+                        u.x = tempX;
+                        u.y = tempY;
+                    } else {
+                        crossingsReduced = true;
+                    }
+                }
+            }
+        }
+        iterations--;
+    } while (crossingsReduced && iterations > 0);
+
+    // Apply the final positions to the visual nodes
+    for (Node node : component) {
+        node.pane.setLayoutX(node.x);
+        node.pane.setLayoutY(node.y);
+    }
+}
+private void initializeRandomPositions(Set<Node> component, double centerX, double centerY, double radius) {
+    Random random = new Random();
+    for (Node node : component) {
+        if (node.x == 0 && node.y == 0) {
+            double angle = 2 * Math.PI * random.nextDouble();
+            double distance = radius * random.nextDouble();
+            node.x = centerX + distance * Math.cos(angle);
+            node.y = centerY + distance * Math.sin(angle);
+
+            // Apply initial positions to the visual Pane
+            node.pane.setLayoutX(node.x);
+            node.pane.setLayoutY(node.y);
+        }
+    }
+}
+
+
+private void initializeRandomPositionsIfNeeded(Set<Node> component, double centerX, double centerY, double radius) {
+    Random random = new Random();
+    for (Node node : component) {
+        // Only initialize if positions are unset
+        if (node.x == 0 && node.y == 0) {
+            node.x = centerX + random.nextDouble() * radius - radius / 2;
+            node.y = centerY + random.nextDouble() * radius - radius / 2;
+
+            // Apply the random positions to the visual Pane
+            node.pane.setLayoutX(node.x);
+            node.pane.setLayoutY(node.y);
+        }
+    }
+}
+
+
+//NEW METHODS end
+
     // Layout each component within a bounded area
     private void layoutComponent(Set<Node> component, double centerX, double centerY, double radius) {
         int numNodes = component.size();
@@ -1619,7 +1831,9 @@ public class App extends Application {
     
     private void restartGame() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-        
+
+        if(nodeMap == null) { primaryStage.setScene(createKingdomsScene()); return;} //graph hasn't been created yet
+
         // Clear all colors from nodes and reset node numbers if in random order mode
         for (Node node : nodeMap.values()) 
             node.color = Color.WHITE;

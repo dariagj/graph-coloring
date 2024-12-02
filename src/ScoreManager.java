@@ -5,12 +5,18 @@ import javafx.scene.control.Label;
 class ScoreManager {
     private int score;
     private int timePenaltyRate = 5; // Deduction rate after 2 minutes
+    private int timePenaltyCount;
     private int extraColorPenalty = 5; //Penalty for using extra colors
     private Label scoreLabel;
 
     public ScoreManager() {
         score = 100; // Starting score
         scoreLabel = new Label("" + score);
+        timePenaltyCount = 0;
+    }
+
+    public int getTimePenaltyCount() {
+        return timePenaltyCount;
     }
 
     public Label getLabel() {
@@ -26,6 +32,7 @@ class ScoreManager {
         if (secondsElapsed >= 120 && secondsElapsed % 20 == 0) { // Only apply penalties after 2 minutes
             //keep applying penalties dynamically every 20 seconds 
             score -= timePenaltyRate;
+            timePenaltyCount++;
         }
     }
 
