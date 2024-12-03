@@ -1453,25 +1453,6 @@ public class App extends Application {
 
     // Layout conected components
     private void layoutComponents(List<Set<Node>> components, double width, double height) {
-        int numComponents = components.size(); //Total number of connected components in the graph
-        int gridSize = (int) Math.ceil(Math.sqrt(numComponents)); // Define a grid for components
-
-        double componentWidth = width / gridSize;
-        double componentHeight = height / gridSize;
-
-        int row = 0;
-        int col = 0;
-
-        for (Set<Node> component : components) {
-            double centerX = componentWidth * col + componentWidth / 2;
-            double centerY = componentHeight * row + componentHeight / 2;
-            // Arrange nodes of the component within the claculated cell above
-            layoutComponent(component, centerX, centerY, Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS * 2);
-
-            col++;
-            if (col >= gridSize) { // If current row is full, move to next row
-                col = 0;
-                row++;
         if (components.size() == 1) {
             Set<Node> connectedComponent = components.get(0);
             double centerX = width / 2;
