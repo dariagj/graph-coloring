@@ -30,7 +30,6 @@ import java.util.*;
 import java.lang.reflect.Modifier;
 import java.net.URL;
 import java.lang.reflect.Field;
-import javax.swing.border.Border;
 
 public class App extends Application {
 
@@ -602,21 +601,21 @@ public class App extends Application {
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
         timerPane.setPrefSize(180, 60);
-        timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
+        // timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
         timerPane.getStyleClass().add("timer-pane");
 
         scoreManager = new ScoreManager();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
         scoreBox.setPrefSize(180, 60);
         scoreBox.setLayoutX(700);
-        scoreBox.setLayoutY(10);
+        scoreBox.setLayoutY(20);
         scoreBox.getStyleClass().add("score-pane");
 
-        Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
-        // timerPane.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");
-        scorePaneLabel.getStyleClass().add("score-pane");
+        // Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
+        // scoreBox.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");
+        // scorePaneLabel.getStyleClass().add("score-pane");
 
-        scoreBox.getChildren().add(scorePaneLabel);
+        // scoreBox.getChildren().add(scorePaneLabel);
 
         gameTimer = new GameTimer(timerPane, scoreManager);
         gameTimer.start();
@@ -1439,7 +1438,6 @@ public class App extends Application {
         return components;
     }
 
-
     private void exploreComponent(Node node, Set<Node> visited, Set<Node> component) {
         Queue<Node> queue = new LinkedList<>();
         queue.add(node);
@@ -1520,205 +1518,205 @@ public class App extends Application {
 
     //NEW METHODS
     // Save the position of nodes ina component
-private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {
-    Map<Integer, NodePos> positions = new HashMap<>();
-    for (Node node : component) {
-        NodePos pos = new NodePos();
-        pos.x = node.x;
-        pos.y = node.y;
-        positions.put(node.id, pos); // Map node id to its position
+    private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {
+        Map<Integer, NodePos> positions = new HashMap<>();
+        for (Node node : component) {
+            NodePos pos = new NodePos();
+            pos.x = node.x;
+            pos.y = node.y;
+            positions.put(node.id, pos); // Map node id to its position
+        }
+        return positions;
     }
-    return positions;
-}
 
-// Restore node position
-private void restoreNodePositions(Set<Node> component, Map<Integer, NodePos> positions) {
-    for (Node node : component) {
-        NodePos pos = positions.get(node.id);
-        node.x = pos.x;
-        node.y = pos.y;
-        node.pane.setLayoutX(node.x); // Update visual pos. in layout
-        node.pane.setLayoutY(node.y);
-    }
-}
-
-
-// Initialize node pos. in a circular layout
-private void initializeCircularPositions(Set<Node> component, double centerX, double centerY, double radius) {
-    int numNodes = component.size();
-    double angleIncrement = 2 * Math.PI / numNodes; // Angle between nodes
-
-    int i = 0;
-    for (Node node : component) {
-        node.x = centerX + radius * Math.cos(i * angleIncrement);
-        node.y = centerY + radius * Math.sin(i * angleIncrement);
-        i++;
-
-        // Apply initial positions to the visual Pane
-        node.pane.setLayoutX(node.x);
-        node.pane.setLayoutY(node.y);
-    }
-}
-
-
-// Count the num. of edge crossings
-private int calculateEdgeCrossings(Set<Node> component) {
-    int crossings = 0;
-    List<Edge> componentEdges = new ArrayList<>();
-
-    // Collect edges within the component
-    for (Edge edge : edges) {
-        if (component.contains(edge.source) && component.contains(edge.target)) {
-            componentEdges.add(edge);
+    // Restore node position
+    private void restoreNodePositions(Set<Node> component, Map<Integer, NodePos> positions) {
+        for (Node node : component) {
+            NodePos pos = positions.get(node.id);
+            node.x = pos.x;
+            node.y = pos.y;
+            node.pane.setLayoutX(node.x); // Update visual pos. in layout
+            node.pane.setLayoutY(node.y);
         }
     }
 
-    // Check each unique pair of edges for crossings
-    for (int i = 0; i < componentEdges.size(); i++) {
-        Edge e1 = componentEdges.get(i);
-        for (int j = i + 1; j < componentEdges.size(); j++) { // Check if two edges intersect
-            Edge e2 = componentEdges.get(j);
-            if (edgesIntersect(e1, e2)) {
-                crossings++;
-            }
-        }
-    }
-    return crossings;
-}
+    // Initialize node pos. in a circular layout
+    private void initializeCircularPositions(Set<Node> component, double centerX, double centerY, double radius) {
+        int numNodes = component.size();
+        double angleIncrement = 2 * Math.PI / numNodes; // Angle between nodes
 
-// Metod to determine whether two edges intersect
-private boolean edgesIntersect(Edge e1, Edge e2) {
-    // Coordinates of the edges
-    double x1 = e1.source.x, y1 = e1.source.y;
-    double x2 = e1.target.x, y2 = e1.target.y;
-    double x3 = e2.source.x, y3 = e2.source.y;
-    double x4 = e2.target.x, y4 = e2.target.y;
-
-    // Denominator of line seg.
-    double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
-    if (denom == 0) return false; // Parallel or coincident lines
-
-    // Intersection parameters
-    double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
-    double ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
-
-    return ua > 0 && ua < 1 && ub > 0 && ub < 1;
-}
-// Layout nodes in a circle
-private void layoutCircular(Set<Node> component, double centerX, double centerY, double radius) {
-    int numNodes = component.size();
-    double angleIncrement = 2 * Math.PI / numNodes;
-
-    // Sort nodes by degree (higher-degree nodes first)
-    List<Node> sortedNodes = new ArrayList<>(component);
-    sortedNodes.sort((a, b) -> b.adjacents.size() - a.adjacents.size());
-
-    int i = 0;
-    for (Node node : sortedNodes) { // Calculate coordinates based on angle
-        node.x = centerX + radius * Math.cos(i * angleIncrement);
-        node.y = centerY + radius * Math.sin(i * angleIncrement);
-
-        // Apply the calculated positions to the visual node
-        node.pane.setLayoutX(node.x);
-        node.pane.setLayoutY(node.y);
-        i++;
-    }
-}
-
-// Show nodes in a linear way with specified apacing
-private void layoutLinear(Set<Node> component, double centerX, double centerY, double spacing) {
-    int numNodes = component.size();
-    double startX = centerX - (numNodes - 1) * spacing / 2; 
-
-    int i = 0;
-    for (Node node : component) { // Set x-coordinates with uniform spacing - keep y constant
-        node.x = startX + i * spacing;
-        node.y = centerY;
-
-        // Apply the calculated positions to the visual node
-        node.pane.setLayoutX(node.x);
-        node.pane.setLayoutY(node.y);
-        i++;
-    }
-}
-// Minimize edge crossings by swapping node positions
-private void minimizeCrossings(Set<Node> component) {
-    boolean crossingsReduced;
-    int iterations = 100; // Limit iterations to avoid infinite loops
-
-    do {
-        crossingsReduced = false;
-        for (Node v : component) {
-            for (Node u : component) {
-                if (v != u) {
-                    double originalCrossings = calculateEdgeCrossings(component);
-
-                    // Temporarily swap positions
-                    double tempX = v.x, tempY = v.y;
-                    v.x = u.x;
-                    v.y = u.y;
-                    u.x = tempX;
-                    u.y = tempY;
-
-                    double newCrossings = calculateEdgeCrossings(component);
-
-                    // Revert if the swap increases crossings
-                    if (newCrossings >= originalCrossings) {
-                        tempX = v.x;
-                        tempY = v.y;
-                        v.x = u.x;
-                        v.y = u.y;
-                        u.x = tempX;
-                        u.y = tempY;
-                    } else {
-                        crossingsReduced = true; // Mark that a reduction occurred
-                    }
-                }
-            }
-        }
-        iterations--;
-    } while (crossingsReduced && iterations > 0);
-
-    // Apply the final positions to the visual nodes
-    for (Node node : component) {
-        node.pane.setLayoutX(node.x);
-        node.pane.setLayoutY(node.y);
-    }
-}
-// Randomly initialize node positions within a circular region
-private void initializeRandomPositions(Set<Node> component, double centerX, double centerY, double radius) {
-    Random random = new Random();
-    for (Node node : component) {
-        if (node.x == 0 && node.y == 0) { // If unset, initialize
-            double angle = 2 * Math.PI * random.nextDouble();
-            double distance = radius * random.nextDouble();
-            node.x = centerX + distance * Math.cos(angle);
-            node.y = centerY + distance * Math.sin(angle);
+        int i = 0;
+        for (Node node : component) {
+            node.x = centerX + radius * Math.cos(i * angleIncrement);
+            node.y = centerY + radius * Math.sin(i * angleIncrement);
+            i++;
 
             // Apply initial positions to the visual Pane
             node.pane.setLayoutX(node.x);
             node.pane.setLayoutY(node.y);
         }
     }
-}
 
-// Random pos. for nodes is needed
-private void initializeRandomPositionsIfNeeded(Set<Node> component, double centerX, double centerY, double radius) {
-    Random random = new Random();
-    for (Node node : component) {
-        // Only initialize if positions are unset
-        if (node.x == 0 && node.y == 0) { // Set randpm pos. with a certain radius
-            node.x = centerX + random.nextDouble() * radius - radius / 2;
-            node.y = centerY + random.nextDouble() * radius - radius / 2;
+    // Count the num. of edge crossings
+    private int calculateEdgeCrossings(Set<Node> component) {
+        int crossings = 0;
+        List<Edge> componentEdges = new ArrayList<>();
 
-            // Apply the random positions to the visual Pane
+        // Collect edges within the component
+        for (Edge edge : edges) {
+            if (component.contains(edge.source) && component.contains(edge.target)) {
+                componentEdges.add(edge);
+            }
+        }
+
+        // Check each unique pair of edges for crossings
+        for (int i = 0; i < componentEdges.size(); i++) {
+            Edge e1 = componentEdges.get(i);
+            for (int j = i + 1; j < componentEdges.size(); j++) { // Check if two edges intersect
+                Edge e2 = componentEdges.get(j);
+                if (edgesIntersect(e1, e2)) {
+                    crossings++;
+                }
+            }
+        }
+        return crossings;
+    }
+
+    // Metod to determine whether two edges intersect
+    private boolean edgesIntersect(Edge e1, Edge e2) {
+        // Coordinates of the edges
+        double x1 = e1.source.x, y1 = e1.source.y;
+        double x2 = e1.target.x, y2 = e1.target.y;
+        double x3 = e2.source.x, y3 = e2.source.y;
+        double x4 = e2.target.x, y4 = e2.target.y;
+
+        // Denominator of line seg.
+        double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
+        if (denom == 0) return false; // Parallel or coincident lines
+
+        // Intersection parameters
+        double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
+        double ub = ((x2 - x1) * (y1 - y3) - (y2 - y1) * (x1 - x3)) / denom;
+
+        return ua > 0 && ua < 1 && ub > 0 && ub < 1;
+    }
+
+    // Layout nodes in a circle
+    private void layoutCircular(Set<Node> component, double centerX, double centerY, double radius) {
+        int numNodes = component.size();
+        double angleIncrement = 2 * Math.PI / numNodes;
+
+        // Sort nodes by degree (higher-degree nodes first)
+        List<Node> sortedNodes = new ArrayList<>(component);
+        sortedNodes.sort((a, b) -> b.adjacents.size() - a.adjacents.size());
+
+        int i = 0;
+        for (Node node : sortedNodes) { // Calculate coordinates based on angle
+            node.x = centerX + radius * Math.cos(i * angleIncrement);
+            node.y = centerY + radius * Math.sin(i * angleIncrement);
+
+            // Apply the calculated positions to the visual node
+            node.pane.setLayoutX(node.x);
+            node.pane.setLayoutY(node.y);
+            i++;
+        }
+    }
+
+    // Show nodes in a linear way with specified apacing
+    private void layoutLinear(Set<Node> component, double centerX, double centerY, double spacing) {
+        int numNodes = component.size();
+        double startX = centerX - (numNodes - 1) * spacing / 2; 
+
+        int i = 0;
+        for (Node node : component) { // Set x-coordinates with uniform spacing - keep y constant
+            node.x = startX + i * spacing;
+            node.y = centerY;
+
+            // Apply the calculated positions to the visual node
+            node.pane.setLayoutX(node.x);
+            node.pane.setLayoutY(node.y);
+            i++;
+        }
+    }
+
+    // Minimize edge crossings by swapping node positions
+    private void minimizeCrossings(Set<Node> component) {
+        boolean crossingsReduced;
+        int iterations = 100; // Limit iterations to avoid infinite loops
+
+        do {
+            crossingsReduced = false;
+            for (Node v : component) {
+                for (Node u : component) {
+                    if (v != u) {
+                        double originalCrossings = calculateEdgeCrossings(component);
+
+                        // Temporarily swap positions
+                        double tempX = v.x, tempY = v.y;
+                        v.x = u.x;
+                        v.y = u.y;
+                        u.x = tempX;
+                        u.y = tempY;
+
+                        double newCrossings = calculateEdgeCrossings(component);
+
+                        // Revert if the swap increases crossings
+                        if (newCrossings >= originalCrossings) {
+                            tempX = v.x;
+                            tempY = v.y;
+                            v.x = u.x;
+                            v.y = u.y;
+                            u.x = tempX;
+                            u.y = tempY;
+                        } else {
+                            crossingsReduced = true; // Mark that a reduction occurred
+                        }
+                    }
+                }
+            }
+            iterations--;
+        } while (crossingsReduced && iterations > 0);
+
+        // Apply the final positions to the visual nodes
+        for (Node node : component) {
             node.pane.setLayoutX(node.x);
             node.pane.setLayoutY(node.y);
         }
     }
-}
 
-//NEW METHODS end
+    // Randomly initialize node positions within a circular region
+    private void initializeRandomPositions(Set<Node> component, double centerX, double centerY, double radius) {
+        Random random = new Random();
+        for (Node node : component) {
+            if (node.x == 0 && node.y == 0) { // If unset, initialize
+                double angle = 2 * Math.PI * random.nextDouble();
+                double distance = radius * random.nextDouble();
+                node.x = centerX + distance * Math.cos(angle);
+                node.y = centerY + distance * Math.sin(angle);
+
+                // Apply initial positions to the visual Pane
+                node.pane.setLayoutX(node.x);
+                node.pane.setLayoutY(node.y);
+            }
+        }
+    }
+
+    // Random pos. for nodes is needed
+    private void initializeRandomPositionsIfNeeded(Set<Node> component, double centerX, double centerY, double radius) {
+        Random random = new Random();
+        for (Node node : component) {
+            // Only initialize if positions are unset
+            if (node.x == 0 && node.y == 0) { // Set randpm pos. with a certain radius
+                node.x = centerX + random.nextDouble() * radius - radius / 2;
+                node.y = centerY + random.nextDouble() * radius - radius / 2;
+
+                // Apply the random positions to the visual Pane
+                node.pane.setLayoutX(node.x);
+                node.pane.setLayoutY(node.y);
+            }
+        }
+    }
+    //NEW METHODS end
 
     // Layout each component within a bounded area
     private void layoutComponent(Set<Node> component, double centerX, double centerY, double radius) {
@@ -1851,7 +1849,6 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
 
         return line;
     }
-
 
     // Add drag-and-drop functionality and color-changing interactions to nodes
     private void enableDragAndColoring(Circle circle, Node node) {
@@ -2011,11 +2008,13 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
         thread.setDaemon(true); // Ensure the thread doesn't prevent the application from exiting
         thread.start();
     }
+    
     public static void main(String[] args) {      
         launch(args);
     }
 
-    class Node { // Represents a node
+    // Represents a node
+    class Node { 
         int id; // Unique node identifier
         double x, y;
         double dx, dy; // Displacement values for force-directed layout
@@ -2081,6 +2080,7 @@ private void initializeRandomPositionsIfNeeded(Set<Node> component, double cente
     private class Delta {
         double x, y;
     }
+    
     // Stores initial pos. of nodes
     private class NodePos {
         double x, y;

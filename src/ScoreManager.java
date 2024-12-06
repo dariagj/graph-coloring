@@ -36,7 +36,6 @@ class ScoreManager {
         }
     }
 
-
     // Apply a penalty for using extra colors
     public void applyExtraColorPenalty(int extraColors){
         score -= extraColors * extraColorPenalty;

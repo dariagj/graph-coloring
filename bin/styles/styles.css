@@ -417,11 +417,11 @@
     -fx-padding: 20 0; 
     -fx-pref-width: 180; 
     -fx-pref-height: 60; 
-}
+/* }
 
-.timer-pane.label {
-    -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy"; 
+.timer-pane.label { */
+    /* -fx-text-fill: #FFFFFF; 
+    -fx-font-family: "Luckiest Guy";  */
     -fx-font-size: 24; 
     -fx-alignment: center; 
 }
@@ -430,14 +430,14 @@
     -fx-background-color: #78DFFF;  
     -fx-border-radius: 20; 
     -fx-background-radius: 20;
-    -fx-padding: 10; 
+    -fx-padding: 20 0; 
     -fx-pref-width: 180; 
     -fx-pref-height: 60; 
-}
+/* }
 
-.score-pane.label {
-    -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy"; 
+.score-pane.label { */
+    /* -fx-text-fill: #FFFFFF; 
+    -fx-font-family: "Luckiest Guy";  */
     -fx-font-size: 24; 
     -fx-alignment: center; 
 } 
