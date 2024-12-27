@@ -1,0 +1,133 @@
+package ui.scenes;
+
+import java.util.HashMap;
+
+import javafx.geometry.Insets;
+import javafx.geometry.Pos;
+import javafx.scene.Scene;
+import javafx.scene.control.Button;
+import javafx.scene.layout.BorderPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.StackPane;
+
+public class Game {
+    private Scene gameScene(Graph graph) {
+        currentGraph = graph;
+        
+        BorderPane gameWindow = new BorderPane();
+
+        ColorPalette = new ColorPalette(); // Initialize color palette for game
+        gameWindow.setLeft(ColorPalette);
+
+        // Show game timer
+        Pane timerPane = new Pane();
+        timerPane.setLayoutX(400);
+        timerPane.setLayoutY(20);
+        timerPane.setPrefSize(180, 60);
+        // timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
+        timerPane.getStyleClass().add("timer-pane");
+
+        scoreManager = new ScoreManager();
+        Pane scoreBox = new Pane(scoreManager.getLabel()); 
+        scoreBox.setPrefSize(180, 60);
+        scoreBox.setLayoutX(700);
+        scoreBox.setLayoutY(20);
+        scoreBox.getStyleClass().add("score-pane");
+
+        // Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
+        // scoreBox.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");
+        // scorePaneLabel.getStyleClass().add("score-pane");
+
+        // scoreBox.getChildren().add(scorePaneLabel);
+
+        gameTimer = new GameTimer(timerPane, scoreManager);
+        gameTimer.start();
+        
+        gameWindow.getChildren().add(scoreBox);
+        BorderPane.setAlignment(scoreBox, Pos.TOP_CENTER);
+        gameWindow.getChildren().add(timerPane);
+        BorderPane.setAlignment(timerPane, Pos.TOP_LEFT);
+    
+        // Create pane to render graph
+        Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+
+        // Save initial position of nodes for re-setting later
+        initialNodePositions = new HashMap<Integer, NodePos>();
+        for(Node node : nodeMap.values()) {
+            NodePos pos = new NodePos();
+            pos.x = node.x; 
+            pos.y = node.y;
+            initialNodePositions.put(node.id, pos);
+        }
+
+        centerPane = new StackPane();
+        centerPane.getStyleClass().add("game-center-pane");
+        centerPane.getChildren().add(graphPane); // Add graph pane to the center
+
+        gameWindow.setCenter(centerPane);
+
+        // Bottom button section (Hint and optional Undo/Redo)
+        HBox bottomButtons = new HBox(10); // Container for bottom buttons
+        bottomButtons.setAlignment(Pos.CENTER_RIGHT); // Align
+        bottomButtons.setPadding(new Insets(10));
+
+        // check if current scene requires computer order
+        if(currentMode == Mode.RANDOM_ORDER_UNDO) {
+            Button undoButton = new Button("UNDO");
+            undoButton.getStyleClass().addAll("game-scene-button", "undo-button");
+            undoButton.setOnAction(e -> {
+                undoMove();
+            });
+            Button redoButton = new Button("REDO");
+            redoButton.getStyleClass().addAll("game-scene-button", "redo-button");
+            redoButton.setOnAction(e -> {
+                redoMove();
+            });
+            Button finishButton = new Button("FINISH");
+            finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
+            finishButton.setOnAction(e -> {
+                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
+                    showWarning("To finish the game, first color every node");
+                    // finishGame();
+                else {
+                    finishGame();
+                }
+            });
+            bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
+        } else {
+            nodeNumberListener.addListener((obs, oldVal, newVal) -> {
+                if (newVal.intValue() == currentGraph.getVertexCount() + 1) {
+                    finishGame();
+                }
+            });
+        }
+
+        // Add the Hint button
+        Button hintButton = new Button("HINT");
+        hintButton.getStyleClass().addAll("game-scene-button", "hint-button");
+        bottomButtons.getChildren().add(hintButton);
+
+        hintButton.setOnAction(e -> {
+            showHint(giveHint());
+        });
+
+        // Reset positions button
+        Button resetPositionButton = new Button("RESET");
+        resetPositionButton.setOnAction(e -> {
+            resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        });
+        resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
+        bottomButtons.getChildren().add(resetPositionButton);
+
+        gameWindow.setBottom(bottomButtons);
+
+        calculateChromaticNumber();
+        // int chromaticNumber = currentGraph.backtrackingExact()
+        // Create scene with styling
+        gameScene = createSceneWithStyles(gameWindow, 1440, 850);
+        gameWindow.setTop(createTopHBox(gameScene));
+
+        return gameScene;
+    }    
+}

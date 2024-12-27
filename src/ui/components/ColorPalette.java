@@ -1,3 +1,4 @@
+package ui.components;
 // import java.awt.Color;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
