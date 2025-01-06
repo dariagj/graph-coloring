@@ -1,5 +1,5 @@
 package graph;
- class ColEdge {
+public class ColEdge {
     int u;
     int v;
     public ColEdge(int u, int v) {

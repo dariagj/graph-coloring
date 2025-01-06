@@ -7,7 +7,7 @@ import java.util.Random;
 
 import ReadGraphTimer;
 
-class Graph {
+public class Graph {
     private int vertexCount;
     private ArrayList<ColEdge> edges;
     private int edgeCount;
