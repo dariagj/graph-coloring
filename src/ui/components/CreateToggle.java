@@ -5,8 +5,8 @@ import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
 
-public class CreateToggle {
-    private HBox createToggle(String labelText) {
+public class SettingsToggle {
+    private HBox settingsToggle(String labelText) {
         Label toggleText = new Label(labelText);
         toggleText.getStyleClass().add("toggle-button-label");
         

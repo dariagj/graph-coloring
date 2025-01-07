@@ -5,7 +5,6 @@ import java.util.Objects;
 import javafx.scene.shape.Line;
 
 public class Edge {
-    class Edge {
         Node source;
         Node target;
         Line line;
@@ -20,6 +19,19 @@ public class Edge {
                 this.source = target;
                 this.target = source;
             }
+        }
+
+        public Line getLine() {
+            return line;
+        }
+        public void setLine(Line line) {
+            this.line = line;
+        }
+        public Node getSource() {
+            return source;
+        }
+        public Node getTarget() {
+            return target;
         }
         // Ensures equality is based on src and target nodes
         @Override

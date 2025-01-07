@@ -2,6 +2,7 @@ package ui.components;
 
 import javafx.scene.control.Label;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
 public class SwitchToggle {

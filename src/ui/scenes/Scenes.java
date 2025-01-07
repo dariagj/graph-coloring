@@ -10,7 +10,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
 
-public class Scene {
+public class Scenes {
     
     private Scene createSceneWithStyles(Parent root, double width, double height) {
         String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
