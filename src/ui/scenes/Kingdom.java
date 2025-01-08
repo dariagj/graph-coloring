@@ -11,16 +11,17 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import util.ResourceLoader;
 
 public class Kingdom {
-    private Scene createKingdomsScene() {
+    public static Scene init() {
         // Root layout
         StackPane root = new StackPane();
     
         // Set background image
         Pane backgroundPane = new Pane();
         backgroundPane.setId("images-background");
-        URL imagePath = getClass().getResource("/images/Background_option_1.png");
+        URL imagePath = ResourceLoader.getInstance().getKingdomBackgroundImage();
         if (imagePath == null) {
             System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
             return new Scene(new Label("Background image not found"), 1440, 850);
@@ -73,8 +74,7 @@ public class Kingdom {
         // Add components to root
         root.getChildren().addAll(backgroundPane, BPRoot);
 
-        menuScene = createSceneWithStyles(root, 1440, 850);
-        BPRoot.setTop(createTopHBox(menuScene));
+        Scene menuScene = new Scenes().createSceneWithStyles(root, 1440, 850);
         return menuScene;
     }        
 }

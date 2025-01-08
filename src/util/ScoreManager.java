@@ -4,6 +4,11 @@ import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Label;
 
 public class ScoreManager {
+    private static ScoreManager instance = new ScoreManager();
+    public static ScoreManager getInstance() {
+        return instance;
+    }
+
     private int score;
     private int timePenaltyRate = 5; // Deduction rate after 2 minutes
     private int timePenaltyCount;

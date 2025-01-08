@@ -24,11 +24,14 @@ public class ColorPalette extends VBox {
         Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,
         Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
     };
+    private static ColorPalette instance = new ColorPalette();
+    public static ColorPalette getInstance() {
+        return instance;
+    }
 
     private Color selectedColor;
     private Rectangle[] colorRectangles;
-    private final int NUM_COLORS = 50; 
-    private boolean isDarkMode = false;
+    private final int NUM_COLORS = 50;
     
     public ColorPalette() {
         this.selectedColor = Color.WHITE;
@@ -93,10 +96,6 @@ public class ColorPalette extends VBox {
         this.setMaxSize(280, 700);
         this.setLayoutX(90); 
         this.setLayoutY(140);
-        
-        String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-        // Add the selected stylesheet
-        this.getStylesheets().add(getClass().getResource("styles/" + stylesheet).toExternalForm());
     }
     
     private void selectColor(Color color) {

@@ -6,7 +6,7 @@ import java.lang.reflect.Modifier;
 import javafx.scene.paint.Color;
 
 public class GetColorName {
-        private static String getColorName(Color color) {
+    public static String of(Color color) {
         // Use reflection to find the field name corresponding to the color
         Field[] fields = Color.class.getDeclaredFields();
         for (Field field : fields) {

@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import graph.Graph;
 import graph.ReadGraph;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -17,7 +18,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class FileSelection {
-    private Scene fileSelectionScene() {
+    public static Scene init() {
         Button headerButton = new Button("Select a Graph From File");
         headerButton.setId("header-title");
 
@@ -25,8 +26,7 @@ public class FileSelection {
         generateGraphButton.setId("header-button");
 
         generateGraphButton.setOnAction(e -> {
-            
-            primaryStage.setScene(setupRandomSelectMenu());
+            SceneManager.getInstance().switchScene(RandomGraph.setupRandomSelectMenu());
         });
     
         // Header layout container for the 2 buttons
@@ -57,9 +57,8 @@ public class FileSelection {
                 fileButton.getStyleClass().add("file-button");
                 // Load the graph from file and switch to game scene where it is dislayed
                 fileButton.setOnAction(e -> {
-                    
                     Graph graph = getGraphFromFile(fileName);
-                    primaryStage.setScene(gameScene(graph));
+                    SceneManager.getInstance().switchScene(Game.gameScene(graph));
                 });
                 filesGrid.add(fileButton, i % 5, i / 5); // 5 columns
             }
@@ -94,13 +93,12 @@ public class FileSelection {
         BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
 
         // Creates scene and applies styles
-        menuScene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-        fullScreen.setTop(createTopHBox(menuScene));
+        Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
         
         return menuScene;
     }
         // start getting files and names methods 
-    public Graph getGraphFromFile(String file) {
+    public static Graph getGraphFromFile(String file) {
         ReadGraph graphReader = new ReadGraph();
         return graphReader.getGraph(file); // Read and return graph from file
     }

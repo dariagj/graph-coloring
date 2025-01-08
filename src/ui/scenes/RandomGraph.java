@@ -13,7 +13,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 
 public class RandomGraph {
-    private Scene setupRandomSelectMenu() {
+    public static Scene setupRandomSelectMenu() {
             // Top Buttons
             Button selectFileButton = new Button("Select a Graph from File");
             selectFileButton.setId("header-button");
@@ -95,8 +95,7 @@ public class RandomGraph {
             BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
 
             // Creates scene and applies styles
-            menuScene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-            fullScreen.setTop(createTopHBox(menuScene));
+            Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
             
         return menuScene;
     }    

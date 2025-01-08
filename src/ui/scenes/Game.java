@@ -1,7 +1,12 @@
 package ui.scenes;
 
 import java.util.HashMap;
+import java.util.Map;
 
+import graph.Graph;
+import graph.Node;
+import graph.NodePos;
+import javafx.concurrent.Task;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -10,15 +15,48 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.paint.Color;
+import ui.components.ColorPalette;
+import ui.components.GameTimer;
+import ui.components.GraphComponent;
+import ui.components.buttons.HintButton;
+import ui.components.buttons.RedoButton;
+import ui.components.buttons.UndoButton;
+import util.ScoreManager;
 
 public class Game {
-    private Scene gameScene(Graph graph) {
-        currentGraph = graph;
-        
+
+    public final static double GRAPH_PANE_WIDTH = 800;
+    public final static double GRAPH_PANE_HEIGHT = 700;
+
+    private static GameTimer gameTimer;
+    public static GameTimer getGameTimer() {
+        return gameTimer;
+    }
+    private static Map<Integer, NodePos> initialNodePositions;
+    public static Map<Integer, NodePos> getInitialNodePositions() {
+        return initialNodePositions;
+    }
+    public static enum Mode { // Represents different app modes
+        NO_MODE_SELECTED,
+        NORMAL_MODE,
+        RANDOM_ORDER,
+        RANDOM_ORDER_UNDO
+    }
+    public static Mode currentMode = Mode.NO_MODE_SELECTED;
+    public static boolean isSoundOn = false;
+    private static StackPane centerPane;
+    public static StackPane getCenterPane() {
+        return centerPane;
+    }
+
+
+
+    public static Scene init(Graph graph) {
         BorderPane gameWindow = new BorderPane();
 
-        ColorPalette = new ColorPalette(); // Initialize color palette for game
-        gameWindow.setLeft(ColorPalette);
+        ColorPalette colorPalette = ColorPalette.getInstance();
+        gameWindow.setLeft(colorPalette);
 
         // Show game timer
         Pane timerPane = new Pane();
@@ -28,7 +66,7 @@ public class Game {
         // timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
         timerPane.getStyleClass().add("timer-pane");
 
-        scoreManager = new ScoreManager();
+        ScoreManager scoreManager = ScoreManager.getInstance();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
         scoreBox.setPrefSize(180, 60);
         scoreBox.setLayoutX(700);
@@ -50,14 +88,15 @@ public class Game {
         BorderPane.setAlignment(timerPane, Pos.TOP_LEFT);
     
         // Create pane to render graph
-        Pane graphPane = createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+        Graph currentGraph = GraphComponent.getInstance().getGraph();
+        Pane graphPane = GraphComponent.getInstance().createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
 
         // Save initial position of nodes for re-setting later
         initialNodePositions = new HashMap<Integer, NodePos>();
-        for(Node node : nodeMap.values()) {
+        for(Node node : GraphComponent.getInstance().getNodeMap().values()) {
             NodePos pos = new NodePos();
-            pos.x = node.x; 
-            pos.y = node.y;
+            pos.x = node.getX(); 
+            pos.y = node.getY();
             initialNodePositions.put(node.id, pos);
         }
 
@@ -74,16 +113,8 @@ public class Game {
 
         // check if current scene requires computer order
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
-            Button undoButton = new Button("UNDO");
-            undoButton.getStyleClass().addAll("game-scene-button", "undo-button");
-            undoButton.setOnAction(e -> {
-                undoMove();
-            });
-            Button redoButton = new Button("REDO");
-            redoButton.getStyleClass().addAll("game-scene-button", "redo-button");
-            redoButton.setOnAction(e -> {
-                redoMove();
-            });
+            Button undoButton = new UndoButton();
+            Button redoButton = new RedoButton();
             Button finishButton = new Button("FINISH");
             finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
             finishButton.setOnAction(e -> {
@@ -104,13 +135,9 @@ public class Game {
         }
 
         // Add the Hint button
-        Button hintButton = new Button("HINT");
-        hintButton.getStyleClass().addAll("game-scene-button", "hint-button");
+        Button hintButton = new HintButton();
+      
         bottomButtons.getChildren().add(hintButton);
-
-        hintButton.setOnAction(e -> {
-            showHint(giveHint());
-        });
 
         // Reset positions button
         Button resetPositionButton = new Button("RESET");
@@ -130,4 +157,21 @@ public class Game {
 
         return gameScene;
     }    
+
+    public static boolean orderMatters() {
+        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
+    }
+
+    private void calculateChromaticNumber() {
+         Task<Integer> task = new Task<>() {
+            @Override
+            protected Integer call() throws Exception {
+                return currentGraph.backtrackingExact();
+            }
+        };
+
+        Thread thread = new Thread(task);
+        thread.setDaemon(true); // Ensure the thread doesn't prevent the application from exiting
+        thread.start();
+    }
 }

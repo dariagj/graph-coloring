@@ -6,19 +6,43 @@ import javafx.scene.Parent;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.input.MouseEvent;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.StackPane;
 import javafx.scene.media.Media;
 import javafx.scene.media.MediaPlayer;
+import ui.components.Settings;
+import ui.components.SwitchToggle;
+import util.ClickSound;
+import util.ResourceLoader;
 
 public class Scenes {
-    
-    private Scene createSceneWithStyles(Parent root, double width, double height) {
-        String musicFile = "/sounds/background.music.mp3"; // Simplified path since it's in the bin
-        Media media = new Media(getClass().getResource(musicFile).toExternalForm());
+
+    private static MediaPlayer mediaPlayer;
+    public static MediaPlayer getMediaPlayer() {
+        return mediaPlayer;
+    }
+    public static boolean isDarkMode = false;
+
+    public Scene createSceneWithStyles(Parent root, double width, double height) {
+         // Simplified path since it's in the bin
+        Media media = new Media(ResourceLoader.getInstance().getMusicFile());
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
-        Scene scene = new Scene(root, width, height);
-        scene.getStylesheets().add(generalStyles);
+
+        BorderPane rootPane = (BorderPane) root;
+        SwitchToggle switchToggle = new SwitchToggle();
+        HBox topHBox = new HBox(5, switchToggle, Settings.getInstance().addSettingsToGame());
+        topHBox.setAlignment(Pos.CENTER_RIGHT);
+        topHBox.setPadding(new Insets(5, 10, 5, 5));
+    
+        // Add functionality for dark mode toggle
+        rootPane.setTop(topHBox);
+        
+        Scene scene = new Scene(rootPane, width, height);
+        StackPane switchContainer = (StackPane) switchToggle.getChildren().get(1);
+        switchContainer.setOnMouseClicked(e -> {toggleDarkMode(scene);ClickSound.play();});
+        scene.getStylesheets().add(ResourceLoader.getInstance().getGeneralStyles());
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);
         return scene;
@@ -34,33 +58,22 @@ public class Scenes {
             }
             
             if (target instanceof Button ) { // Check if clicked target is a button
-                playClickSound(); // Play the click sound
+                ClickSound.play(); // Play the click sound
             }
         });
     }
         // Method to apply selected stylesheet to scene
-    private void applyCurrentMode(Scene scene) {   
+    public void applyCurrentMode(Scene scene) {   
+        ResourceLoader rLoader = ResourceLoader.getInstance();
         if (isDarkMode) {
-            if (!scene.getStylesheets().isEmpty()) scene.getStylesheets().remove(lightMode);
-            scene.getStylesheets().add(darkMode);
+            if (!scene.getStylesheets().isEmpty()) scene.getStylesheets().remove(ResourceLoader.getInstance().getLightMode());
+            scene.getStylesheets().add(rLoader.getDarkMode());
         } else {
-            scene.getStylesheets().remove(darkMode);
-            scene.getStylesheets().add(lightMode);
+            scene.getStylesheets().remove(rLoader.getDarkMode());
+            scene.getStylesheets().add(rLoader.getLightMode());
         }
     }
         // topHBox (mode change and setting panel)
-    private HBox createTopHBox(Scene targetScene) {
-        HBox topHBox;
-        if (targetScene == gameScene) topHBox = new HBox(5, switchToggle(), addSettingsToGame());
-        else topHBox = new HBox(5, switchToggle(), addSettingsButton());
-        topHBox.setAlignment(Pos.CENTER_RIGHT);
-        topHBox.setPadding(new Insets(5, 10, 5, 5));
-    
-        // Add functionality for dark mode toggle
-        switchContainer.setOnMouseClicked(e -> {toggleDarkMode(targetScene);playClickSound();});
-    
-        return topHBox;
-    }
     
     // start Dark Mode methods
     // Toggle between dark and light modes

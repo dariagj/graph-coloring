@@ -1,3 +1,4 @@
+package app;
 import javafx.scene.*;
 import javafx.scene.control.*;
 import javafx.scene.image.Image;
@@ -22,6 +23,9 @@ import javafx.scene.text.TextAlignment;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import util.GameTimer;
+import util.ScoreManager;
+
 import java.io.File;
 import java.util.*;
 
@@ -42,23 +46,14 @@ public class App extends Application {
     private Graph currentGraph;
 
     // Layout of dimensions and behaviours of the graphs
-    private final static int CIRCLE_RADIUS = 17;
-    private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
-    private final static double GRAPH_PANE_WIDTH = 800;
-    private final static double GRAPH_PANE_HEIGHT = 700;
-    private final static boolean DEBUG = false;
+    public final static boolean DEBUG = false;
+    public final static boolean showWarnings = true; // Set to false if you don't want warning messages
 
     private Stage primaryStage; 
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
-    private boolean isDarkMode = false; // Track dark mode state
-    private GameTimer gameTimer;
-    private ScoreManager scoreManager;
-    private Node selectedNode; // currently selected graph node
-
-    private ColorPalette colorPalette;
-    private boolean showWarnings = true; // Set to false if you don't want warning messages
+    
     private HashMap<Color, Integer> usedColors; // Tracks used colors and frequency
     private List<Node> undoneNodes;
     private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
@@ -83,9 +78,6 @@ public class App extends Application {
     private Stage popupStage;
 
     // CSS file paths for styling modes
-    final String lightMode = getClass().getResource("./../bin/styles/light-mode.css").toExternalForm();
-    final String darkMode = getClass().getResource("./../bin/styles/dark-mode.css").toExternalForm();
-    final String generalStyles = getClass().getResource("./../bin/styles/styles.css").toExternalForm();
 
     @Override
     public void start(Stage stage) {
@@ -103,11 +95,6 @@ public class App extends Application {
 
         // Background music (path, looping)
       
-    }
-
-    // Check if the current mode requires ordering of actions
-    private boolean orderMatters() {
-        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
     }
 
     public static void main(String[] args) {      

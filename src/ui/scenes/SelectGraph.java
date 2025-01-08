@@ -12,7 +12,7 @@ import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 
 public class SelectGraph {
-    private Scene showSelectGraph() {
+    public static Scene init() {
             // Create main scene components
             Button chooseGraphButton = new Button("Select Graph From File");
             chooseGraphButton.getStyleClass().add("menu-button");

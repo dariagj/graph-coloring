@@ -47,4 +47,3 @@ public class Edge {
             return Objects.hash(source, target);
         }
     }
-}

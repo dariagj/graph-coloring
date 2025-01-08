@@ -6,9 +6,14 @@ import javafx.stage.Stage;
 public class SceneManager {
     private static SceneManager instance = new SceneManager();
     private Stage primaryStage;
+    
 
     public static SceneManager getInstance() {
         return instance;
+    }
+
+    public Stage getPrimaryStage() {
+        return primaryStage;
     }
 
     public void setPrimaryStage(Stage stage) {

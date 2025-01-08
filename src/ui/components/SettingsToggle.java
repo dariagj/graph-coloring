@@ -4,9 +4,13 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.layout.HBox;
+import javafx.scene.media.MediaPlayer;
+import ui.scenes.Game;
+import ui.scenes.Scenes;
+import util.ClickSound;
 
-public class SettingsToggle {
-    private HBox settingsToggle(String labelText) {
+public class SettingsToggle extends HBox {
+    public SettingsToggle(String labelText) {
         Label toggleText = new Label(labelText);
         toggleText.getStyleClass().add("toggle-button-label");
         
@@ -17,20 +21,19 @@ public class SettingsToggle {
         // Check if the toggle is for music control
         if (labelText.equalsIgnoreCase("MUSIC")) { // Music toggle functionality
             toggleButton.setOnAction(e -> {
-                playClickSound();
+                ClickSound.play();
+                MediaPlayer mediaPlayer = Scenes.getMediaPlayer();
                 if (toggleButton.isSelected()) {
                     toggleButton.setText("ON");
                     toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
                     if (mediaPlayer != null) {
                         mediaPlayer.play(); // Start music
-                        isMusicPlaying = true;
                     }
                 } else {
                     toggleButton.setText("OFF");
                     toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
                     if (mediaPlayer != null) {
                         mediaPlayer.pause(); // Pause music
-                        isMusicPlaying = false;
                     }
                 }
             });
@@ -39,19 +42,19 @@ public class SettingsToggle {
                 if (toggleButton.isSelected()) {
                     toggleButton.setText("ON");
                     toggleButton.setStyle("-fx-background-color: #5BC236; -fx-text-fill: white;");
-                    isSoundOn = true; // Enable sound
-                    playClickSound();
+                    Game.isSoundOn = true; // Enable sound
+                    ClickSound.play();
                 } else {
                     toggleButton.setText("OFF");
                     toggleButton.setStyle("-fx-background-color: #AAAAAA; -fx-text-fill: black;");
-                    playClickSound();
-                    isSoundOn = false; // Disable sound
+                    ClickSound.play();
+                    Game.isSoundOn = false; // Disable sound
                 }
             });
         }
         // Layout for toggle components
-        HBox toggleBox = new HBox(10, toggleText, toggleButton);
-        toggleBox.setAlignment(Pos.CENTER);
-        return toggleBox;
+        this.setSpacing(10);
+        this.getChildren().addAll(toggleText, toggleButton);
+        this.setAlignment(Pos.CENTER);
     }
 }

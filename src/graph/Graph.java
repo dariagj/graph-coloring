@@ -5,8 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 
-import ReadGraphTimer;
-
 public class Graph {
     private int vertexCount;
     private ArrayList<ColEdge> edges;
@@ -94,7 +92,7 @@ public class Graph {
 	
 	private void BnB(int[] colors, int currentHighestColor, int vertex) {
 		//stop execution if over time limit
-		if(timer.secondsElapsed >= timer.TIME_LIMIT) {
+		if(timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
             timer.stop();
             timer.isRunning = false;
 			return;

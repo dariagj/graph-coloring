@@ -12,15 +12,16 @@ import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Pane;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import util.ResourceLoader;
 
 public class GameModes {
-private Scene gameModes() {    // Scene for selecting game modes
+    public static Scene init() {    // Scene for selecting game modes
         StackPane root = new StackPane();
         
         // Set background image
         Pane backgroundPane = new Pane();
         backgroundPane.setId("images-background");
-        URL imagePath = getClass().getResource("/images/Background_four_castles.png");
+        URL imagePath = ResourceLoader.getInstance().getGamemodesBackgroundImage();
         if (imagePath == null) {
             System.out.println("Image file not found! Ensure it's in src/images and correctly built to the output directory.");
             return new Scene(new Label("Background image not found"), 1440, 850);
@@ -94,21 +95,8 @@ private Scene gameModes() {    // Scene for selecting game modes
         root.getChildren().addAll(backgroundPane, BPRoot);
     
         // Configure the scene with styles and interactivity
-        menuScene = createSceneWithStyles(root, 1440, 850);
-        BPRoot.setTop(createTopHBox(menuScene));
+        Scene menuScene = new Scenes().createSceneWithStyles(root, 1440, 850);
 
         return menuScene;
     }    
-    private void calculateChromaticNumber() {
-         Task<Integer> task = new Task<>() {
-            @Override
-            protected Integer call() throws Exception {
-                return currentGraph.backtrackingExact();
-            }
-        };
-
-        Thread thread = new Thread(task);
-        thread.setDaemon(true); // Ensure the thread doesn't prevent the application from exiting
-        thread.start();
-    }
 }

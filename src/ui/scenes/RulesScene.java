@@ -12,7 +12,7 @@ import javafx.scene.text.Text;
 import javafx.stage.Stage;
 
 public class RulesScene {
-    private Scene createRulesScene() {
+    public static Scene init() {
             BorderPane BPRoot = new BorderPane();
             BPRoot.setId("rules-background");
         
@@ -78,15 +78,16 @@ public class RulesScene {
             continueButton.setOnAction(e -> {
                 
                 Stage stage = (Stage) continueButton.getScene().getWindow();
-                if (stage == primaryStage) {
+                if (stage == SceneManager.getInstance().getPrimaryStage()) {
                     // If called from initial start
-                    primaryStage.setScene(gameModes());
+                    SceneManager.getInstance().switchScene(GameModes.init());
                 } else {
                     // If called from settings
                     stage.close();
-                    Scene currentGameScene = primaryStage.getScene();
-                    applyCurrentMode(currentGameScene);
-                    primaryStage.setScene(currentGameScene);
+                    Scene currentGameScene = SceneManager.getInstance().getPrimaryStage().getScene();
+                    Scenes scenes = new Scenes();
+                    scenes.applyCurrentMode(currentGameScene);
+                    SceneManager.getInstance().switchScene(currentGameScene);
                 }
             });
             
@@ -104,9 +105,7 @@ public class RulesScene {
             fullScreen.setCenter(BPRoot);
 
             // Creates scene and applies styles
-            menuScene = createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-            fullScreen.setTop(createTopHBox(menuScene));
-
+            Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
             return menuScene;
         }
     private HBox createRuleItem(String title, String content) {

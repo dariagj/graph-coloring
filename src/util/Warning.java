@@ -1,21 +1,23 @@
 package util;
 
 import javafx.application.Platform;
+import javafx.scene.control.Label;
+import ui.scenes.Game;
 
-public class ShowWarning {
+public class Warning {
     
     // Show a temporary warning message on the center pane
-    private void showWarning(String message) {
+    public Warning(String message) {
         Label warning = new Label(message);
         warning.getStyleClass().add("warning-label");
        
-        centerPane.getChildren().add(warning);
+        Game.getCenterPane().getChildren().add(warning);
 
         // Remove the warning after 3 seconds
         new Thread(() -> {
             try {
                 Thread.sleep(3000);
-                Platform.runLater(() -> centerPane.getChildren().remove(warning));
+                Platform.runLater(() -> Game.getCenterPane().getChildren().remove(warning));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }

@@ -14,12 +14,27 @@ import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.stage.StageStyle;
+import ui.scenes.Game;
+import ui.scenes.GameModes;
+import ui.scenes.RulesScene;
+import ui.scenes.SceneManager;
+import ui.scenes.Scenes;
+import util.ClickSound;
+import util.RestartGame;
 
 public class Settings {
+
+    private static Settings instance = new Settings();
+    public static Settings getInstance() {
+        return instance;
+    } 
+
+    Scene popupScene;
+    Stage popupStage;
     // Add settings button to scenes
-    private StackPane addSettingsButton() {
+    public StackPane addSettingsButton() {
         ImageView settingsIcon;
-        if (isDarkMode) {
+        if (Scenes.isDarkMode) {
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
         } else {
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
@@ -29,7 +44,7 @@ public class Settings {
         
         StackPane settingsPane = new StackPane();
         
-        settingsPane.setOnMouseClicked(event -> {playClickSound(); showInGameSettingsPopup();}); // Open settings on click
+        settingsPane.setOnMouseClicked(event -> {ClickSound.play(); showInGameSettingsPopup();}); // Open settings on click
         settingsPane.getStyleClass().add("settings-pane"); 
         settingsPane.setPrefSize(50, 40);
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
@@ -38,9 +53,9 @@ public class Settings {
         return settingsPane;
     }
     // Add settings button to the game scene
-    private StackPane addSettingsToGame() {
+    public StackPane addSettingsToGame() {
         ImageView settingsIcon;
-        if (isDarkMode) { // Load appropriate settings icon base on mode (D/L)
+        if (Scenes.isDarkMode) { // Load appropriate settings icon base on mode (D/L)
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
         } else {
             settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
@@ -53,9 +68,8 @@ public class Settings {
 
         // Open settings popup and stop timer when pane is open
         settingsPane.setOnMouseClicked(e -> {
-            
             showInGameSettingsPopup();
-            if(gameTimer != null) gameTimer.stop();
+            if(Game.getGameTimer() != null) Game.getGameTimer().stop();
         });
         StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align setting icon to the top right of the game
         StackPane.setMargin(settingsIcon, new Insets(10));
@@ -64,7 +78,7 @@ public class Settings {
         return settingsPane;
     }
         // Config settings UI components and layout
-    private void setupSettings() {
+    public void setupSettings() {
         // Settings Panel
         BorderPane settingsPanel = new BorderPane();
         settingsPanel.setPadding(new Insets(15));
@@ -80,7 +94,7 @@ public class Settings {
         closeButton.setOnAction(e -> {
             
             popupStage.close(); // Close pupup when X is clicked
-            if(gameTimer != null) gameTimer.start(); // Resume game timer
+            if(Game.getGameTimer() != null) Game.getGameTimer().start(); // Resume game timer
         });
 
     
@@ -101,8 +115,8 @@ public class Settings {
     
         Button restartButton = new Button("RESTART");
         Button quitButton = new Button("QUIT GAME");
-        HBox musicToggle = createToggle("MUSIC");
-        HBox soundToggle = createToggle("SOUND");
+        HBox musicToggle = new SettingsToggle("MUSIC");
+        HBox soundToggle = new SettingsToggle("SOUND");
 
         Button rulesButton = new Button("RULES");
         rulesButton.getStyleClass().add("settings-button");
@@ -110,9 +124,9 @@ public class Settings {
             
             popupStage.close(); // CLose settings popup
             Stage rulesStage = new Stage(); // Create new stage for rules
-            rulesStage.initOwner(primaryStage); // Set primary stage as the owner
+            rulesStage.initOwner(SceneManager.getInstance().getPrimaryStage()); // Set primary stage as the owner
             rulesStage.initModality(Modality.APPLICATION_MODAL); // Make rules window modal
-            rulesStage.setScene(createRulesScene()); 
+            SceneManager.getInstance().switchScene(RulesScene.init()); 
             rulesStage.showAndWait(); // SHow rules window until closed
         });
     
@@ -133,15 +147,16 @@ public class Settings {
         quitButton.setOnAction(e -> {
             
             System.out.println("Quit clicked"); // Log action
-            currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
+            Game.currentMode = Game.Mode.NO_MODE_SELECTED; // Reset game mode
             popupStage.close();
-            primaryStage.setScene(gameModes()); // Resturn to game modes scene
+            SceneManager.getInstance().switchScene(GameModes.init()); // Resturn to game modes scene
         });
     
         restartButton.setOnAction(e -> {
             
             System.out.println("Restart clicked"); // Log action
-            restartGame(); // Restart the game 
+            RestartGame game = new RestartGame();
+            game.restart(); // Restart the game 
             popupStage.close();
         });
     
@@ -152,16 +167,13 @@ public class Settings {
         settingsPanel.setCenter(contentBox);
     
         // Apply current mode (light/dark)
-        popupScene = new Scene(settingsPanel);
-        popupScene.getStylesheets().add(generalStyles);
-        applyCurrentMode(popupScene); // Apply current mode to the scene
-        addGlobalButtonSound(popupScene); // Add click sound for buttons
+        popupScene = new Scenes().createSceneWithStyles(settingsPanel, 1400, 1000);
     
     }
      // Show the in game settins popup
     private void showInGameSettingsPopup() {
-        popupStage = new Stage();
-        popupStage.initOwner(primaryStage); // Set the primary stage as the owner
+        Stage popupStage = new Stage();
+        popupStage.initOwner(SceneManager.getInstance().getPrimaryStage()); // Set the primary stage as the owner
         popupStage.initModality(Modality.APPLICATION_MODAL); // Make the popup modal
         popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
     

@@ -2,40 +2,46 @@ package util;
 
 import java.util.HashMap;
 
+import graph.Graph;
+import graph.Node;
+import graph.NodePos;
 import javafx.scene.layout.Pane;
 import javafx.scene.paint.Color;
+import ui.components.GraphComponent;
+import ui.scenes.Game;
+import ui.scenes.Kingdom;
+import ui.scenes.SceneManager;
 
 public class RestartGame {
      // Restarts the game by resetting the graph and game state
-    private void restartGame() {
+    public void restart() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-
-        if(nodeMap == null) { primaryStage.setScene(createKingdomsScene()); return;} //graph hasn't been created yet
+    
+        if(GraphComponent.getInstance().getNodeMap() == null) { SceneManager.getInstance().switchScene(Kingdom.init()); return;} //graph hasn't been created yet
 
         // Clear all colors from nodes and reset node numbers if in random order mode
-        for (Node node : nodeMap.values()) 
-            node.color = Color.WHITE;
+        for (Node node : GraphComponent.getInstance().getNodeMap().values()) 
+            node.setColor(Color.WHITE);
         
-        centerPane.getChildren().remove(0); //remove graph pane
+        Game.getCenterPane().getChildren().remove(0); //remove graph pane
        
         // New graph pane
-        Pane newGraphPane = createGraphPane(currentGraph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
-        centerPane.getChildren().add(newGraphPane);
+        Pane newGraphPane = GraphComponent.getInstance().createGraphPane(GraphComponent.getInstance().getGraph(), Game.orderMatters(), Game.GRAPH_PANE_WIDTH, Game.GRAPH_PANE_HEIGHT);
+        Game.getCenterPane().getChildren().add(newGraphPane);
 
         // Initailize pos. of nodes
-        initialNodePositions = new HashMap<Integer, NodePos>();
-        for(Node node : nodeMap.values()) {
+        for(Node node : GraphComponent.getInstance().getNodeMap().values()) {
             NodePos pos = new NodePos();
-            pos.x = node.x; 
-            pos.y = node.y;
-            initialNodePositions.put(node.id, pos);
+            pos.x = node.getX(); 
+            pos.y = node.getY();
+            Game.getInitialNodePositions().put(node.id, pos);
         }
 
         // Reset game state
-        currentGraph.currentNodeNumber = 1;
-        gameTimer.restartTimer();
-        scoreManager.resetScore();
-        usedColors.clear();
+        GraphComponent.getInstance().getGraph().currentNodeNumber = 1;
+        Game.getGameTimer().restartTimer();
+        ScoreManager.getInstance().resetScore();
+        GraphComponent.getInstance().getUsedColors().clear();
         System.out.println("Restart completed"); // Debug print
     }
     // end graph displaying, moving, and restarting methods

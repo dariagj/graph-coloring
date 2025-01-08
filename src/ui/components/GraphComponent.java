@@ -10,12 +10,15 @@ import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
 
+import app.App;
 import graph.ColEdge;
 import graph.Edge;
 import graph.Graph;
 import graph.Node;
 import graph.NodePos;
 import javafx.application.Platform;
+import javafx.beans.property.IntegerProperty;
+import javafx.beans.property.SimpleIntegerProperty;
 import javafx.scene.control.Label;
 import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.Pane;
@@ -23,10 +26,17 @@ import javafx.scene.paint.Color;
 import javafx.scene.shape.Circle;
 import javafx.scene.shape.Line;
 import javafx.scene.text.Text;
+import ui.scenes.Game;
+import util.ClickSound;
+import util.Warning;
 
 public class GraphComponent {
 
+    private final static int CIRCLE_RADIUS = 17;
+    private final static int MIN_DISTANCE = CIRCLE_RADIUS * 3;
+
     private static GraphComponent instance = new GraphComponent();
+
     public static GraphComponent getInstance() {
         return instance;
     }
@@ -46,20 +56,31 @@ public class GraphComponent {
     private ArrayList<Edge> edges;
     private List<Node> undoneNodes;
 
-    public List<Node> undoneNodes() {
+    public List<Node> getUndoneNodes() {
         return undoneNodes;
     }
 
     Node selectedNode;
+    public Node getSelectedNode() {
+        return selectedNode;
+    }  
+    Graph graph;
+
+    public Graph getGraph() {
+        return graph;
+    }
+
+    private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
 
     private Color[] getAdjacentColors(Node node) {
         ArrayList<Color> colors = new ArrayList<>(); // List to store adjacent node colors
- 
-        for(Node neighbourNode : node.getAdjacents())
+
+        for (Node neighbourNode : node.getAdjacents())
             colors.add(neighbourNode.getColor());
-                
+
         return colors.toArray(new Color[0]); // Return the colors as an arra
     }
+
     // Display a hint message temporarily on the screen
     private void showHint(String message) {
         Label hint = new Label(message);
@@ -67,19 +88,20 @@ public class GraphComponent {
         hint.setLayoutX(225);
         hint.setLayoutY(350);
 
-        centerPane.getChildren().add(hint);
+        Game.getCenterPane().getChildren().add(hint);
 
         // Remove the hint after a delay
         new Thread(() -> {
             try {
                 Thread.sleep(1200);
-                Platform.runLater(() -> centerPane.getChildren().remove(hint));
+                Platform.runLater(() -> Game.getCenterPane().getChildren().remove(hint));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }
         }).start();
     }
-       // start graph displaying, moving, and restarting methods
+
+    // start graph displaying, moving, and restarting methods
     public Pane createGraphPane(Graph graph, boolean enableComputerOrdering, double width, double height) {
         Pane graphPane = new Pane();
 
@@ -93,8 +115,8 @@ public class GraphComponent {
 
         // Create nodes nd edges based on graph's structure
         for (ColEdge edge : graph.getEdges()) {
-            Node sourceNode = createNode(edge.v);
-            Node targetNode = createNode(edge.u);
+            Node sourceNode = createNode(edge.getV());
+            Node targetNode = createNode(edge.getU());
             // Node sourceNode = nodeMap.computeIfAbsent(edge.u, Node::new);
             // Node targetNode = nodeMap.computeIfAbsent(edge.v, Node::new);
             sourceNode.getAdjacents().add(targetNode);
@@ -111,10 +133,10 @@ public class GraphComponent {
         List<Set<Node>> components = detectComponents();
         layoutComponents(components, width, height);
 
-        //if necessary, assign random numbering to nodes
+        // if necessary, assign random numbering to nodes
         int i = 0;
         int[] random_ints = new Random()
-                .ints(1, nodeMap.size()+1)
+                .ints(1, nodeMap.size() + 1)
                 .distinct()
                 .limit(nodeMap.size())
                 .toArray();
@@ -123,15 +145,17 @@ public class GraphComponent {
             Pane paneNode = node.getPane();
             paneNode.setLayoutX(node.getX());
             paneNode.setLayoutY(node.getY());
-            if(enableComputerOrdering) { // Check if random numbering is enabled
+            if (enableComputerOrdering) { // Check if random numbering is enabled
                 Circle circle = (Circle) paneNode.getChildren().get(0);
                 node.setNumberInOrder(random_ints[i]);
                 Text nodeOrderText = new Text("" + node.getNumberInOrder());
                 nodeOrderText.setMouseTransparent(true);
 
-                nodeOrderText.xProperty().bind(circle.centerXProperty().subtract(nodeOrderText.layoutBoundsProperty().get().getWidth() / 2));
-                nodeOrderText.yProperty().bind(circle.centerYProperty().add(nodeOrderText.layoutBoundsProperty().get().getHeight() / 4));
-                
+                nodeOrderText.xProperty().bind(
+                        circle.centerXProperty().subtract(nodeOrderText.layoutBoundsProperty().get().getWidth() / 2));
+                nodeOrderText.yProperty()
+                        .bind(circle.centerYProperty().add(nodeOrderText.layoutBoundsProperty().get().getHeight() / 4));
+
                 paneNode.getChildren().add(nodeOrderText);
                 i++;
             }
@@ -140,8 +164,8 @@ public class GraphComponent {
 
         // Draw edges between nodes
         for (Edge edge : edges) {
-            if(edge.getLine() != null) {
-                graphPane.getChildren().remove(edge.getLine()); //Remove old edges if they exist
+            if (edge.getLine() != null) {
+                graphPane.getChildren().remove(edge.getLine()); // Remove old edges if they exist
             }
             Line line = connectNode(edge.getSource().getPane(), edge.getTarget().getPane()); // Create line
             graphPane.getChildren().add(line); // Add line to graph
@@ -152,7 +176,8 @@ public class GraphComponent {
 
         return graphPane;
     }
-        private void exploreComponent(Node node, Set<Node> visited, Set<Node> component) {
+
+    private void exploreComponent(Node node, Set<Node> visited, Set<Node> component) {
         Queue<Node> queue = new LinkedList<>();
         queue.add(node);
         visited.add(node);
@@ -170,7 +195,8 @@ public class GraphComponent {
             }
         }
     }
-        // Detect connected components in the graph
+
+    // Detect connected components in the graph
     private List<Set<Node>> detectComponents() {
         List<Set<Node>> components = new ArrayList<>();
         Set<Node> visited = new HashSet<>();
@@ -186,6 +212,7 @@ public class GraphComponent {
 
         return components;
     }
+
     // Layout conected components
     private void layoutComponents(List<Set<Node>> components, double width, double height) {
         if (components.size() == 1) {
@@ -193,49 +220,50 @@ public class GraphComponent {
             double centerX = width / 2;
             double centerY = height / 2;
             double radius = Math.min(width, height) / 3;
-    
+
             int bestCrossings = Integer.MAX_VALUE;
             Map<Integer, NodePos> bestPositions = null;
             int runs = 3; // Number of runs, adjust as needed
-    
+
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
-    
+
                 // Optionally apply crossing minimization
                 if (connectedComponent.size() <= 20) {
                     minimizeCrossings(connectedComponent);
                 }
-    
+
                 int crossings = calculateEdgeCrossings(connectedComponent);
                 if (crossings < bestCrossings) {
                     bestCrossings = crossings;
                     bestPositions = saveNodePositions(connectedComponent);
                 }
             }
-    
+
             // Restore the best positions
             if (bestPositions != null) {
                 restoreNodePositions(connectedComponent, bestPositions);
             }
-    
+
         } else {
             // Handle disconnected graph components
             double componentWidth = width / Math.sqrt(components.size());
             double componentHeight = height / Math.sqrt(components.size());
             int row = 0, col = 0;
-    
+
             for (Set<Node> component : components) {
                 double centerX = col * componentWidth + componentWidth / 2;
                 double centerY = row * componentHeight + componentHeight / 2;
-    
+
                 // Step 1: Apply circular layout
-                layoutCircular(component, centerX, centerY, Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
-    
+                layoutCircular(component, centerX, centerY,
+                        Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
+
                 // Step 2: Minimize edge crossings for smaller components
                 if (component.size() <= 10) {
                     minimizeCrossings(component);
                 }
-    
+
                 col++;
                 if (col >= Math.sqrt(components.size())) {
                     col = 0;
@@ -245,7 +273,7 @@ public class GraphComponent {
         }
     }
 
-    //NEW METHODS
+    // NEW METHODS
     // Save the position of nodes ina component
     private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {
         Map<Integer, NodePos> positions = new HashMap<>();
@@ -321,7 +349,8 @@ public class GraphComponent {
 
         // Denominator of line seg.
         double denom = (y4 - y3) * (x2 - x1) - (x4 - x3) * (y2 - y1);
-        if (denom == 0) return false; // Parallel or coincident lines
+        if (denom == 0)
+            return false; // Parallel or coincident lines
 
         // Intersection parameters
         double ua = ((x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)) / denom;
@@ -350,8 +379,6 @@ public class GraphComponent {
             i++;
         }
     }
-
-
 
     // Minimize edge crossings by swapping node positions
     private void minimizeCrossings(Set<Node> component) {
@@ -398,13 +425,13 @@ public class GraphComponent {
         }
     }
 
-    //NEW METHODS end
+    // NEW METHODS end
 
     private void applyForceDirectedLayout(Set<Node> component, double centerX, double centerY, double radius) {
         int iterations = component.size() * 10; // 10 iterations per node, adjust as needed
         double temperature = radius / 2;
         double coolingRate = 0.90; // Factor to reduce temp. each iteration
-    
+
         // Assign initial random positions
         // Use circular initialization
         initializeCircularPositions(component, radius, centerX, centerY);
@@ -414,7 +441,7 @@ public class GraphComponent {
                 v.setDx(0);
                 v.setDy(0);
             }
-    
+
             // Apply repulsive forces
             for (Node v : component) {
                 for (Node u : component) {
@@ -422,14 +449,14 @@ public class GraphComponent {
                         double deltaX = v.getX() - u.getX();
                         double deltaY = v.getY() - u.getY();
                         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
-    
+
                         double force = (radius * radius) / distance; // Repulsive force
-                        v.setDx(v.getDx() + (deltaX / distance) * force); //same as v.dx += (deltaX / distance) * force
+                        v.setDx(v.getDx() + (deltaX / distance) * force); // same as v.dx += (deltaX / distance) * force
                         v.setDy(v.getDy() + (deltaY / distance) * force);
                     }
                 }
             }
-    
+
             // Apply attractive forces for edges
             for (Edge e : edges) {
                 if (component.contains(e.getSource()) && component.contains(e.getTarget())) {
@@ -438,39 +465,41 @@ public class GraphComponent {
                     double deltaX = v.getX() - u.getX();
                     double deltaY = v.getY() - u.getY();
                     double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
-    
-                    double force = (distance * distance) / radius; // Atractive force 
+
+                    double force = (distance * distance) / radius; // Atractive force
                     v.setDx(v.getDx() - (deltaX / distance) * force);
                     v.setDy(v.getDy() - (deltaY / distance) * force);
                     u.setDx(u.getDx() + (deltaX / distance) * force);
                     u.setDy(u.getDy() + (deltaY / distance) * force);
                 }
             }
-    
-            // Update node positions based on calculated forces and constrain them within bounds
+
+            // Update node positions based on calculated forces and constrain them within
+            // bounds
             for (Node v : component) {
                 double dx = v.getDx();
                 double dy = v.getDy();
                 double displacement = Math.sqrt(dx * dx + dy * dy) + 0.01;
-    
+
                 double limitedDist = Math.min(displacement, temperature);
                 v.setDx(v.getDx() + (dx / displacement) * limitedDist);
                 v.setY(v.getY() + (dy / displacement) * limitedDist);
-    
+
                 // Constrain positions within the radius bounds
-                double distFromCenter = Math.sqrt((v.getX() - centerX) * (v.getX() - centerX) + (v.getY() - centerY) * (v.getY() - centerY));
+                double distFromCenter = Math.sqrt(
+                        (v.getX() - centerX) * (v.getX() - centerX) + (v.getY() - centerY) * (v.getY() - centerY));
                 if (distFromCenter > radius) {
                     double scalingFactor = radius / distFromCenter;
                     v.setX(centerX + (v.getX() - centerX) * scalingFactor);
                     v.setY(centerY + (v.getY() - centerY) * scalingFactor);
                 }
-    
+
                 // Apply updated positions to the visual Pane
                 v.getPane().setLayoutX(v.getX());
                 v.getPane().setLayoutY(v.getY());
             }
-    
-            temperature *= coolingRate; //Reduce temp. to stabilize the layout
+
+            temperature *= coolingRate; // Reduce temp. to stabilize the layout
         }
     }
 
@@ -480,17 +509,16 @@ public class GraphComponent {
         if (node == null) {
             Circle circle = new Circle(CIRCLE_RADIUS); // Visual representation of the node
             circle.getStyleClass().add("node-circle");
-    
+
             Pane nodePane = new Pane(circle);
             nodePane.setLayoutX(0);
             nodePane.setLayoutY(0);
             nodePane.setId("node" + id);
-            vertices.add(id);
-    
+
             node = new Node(id);
             node.setPane(nodePane);
             enableDragAndColoring(circle, node); // Enable drag-and-drop and coloring
-    
+
             nodeMap.put(id, node);
         }
         return node;
@@ -519,7 +547,7 @@ public class GraphComponent {
             if (event.isPrimaryButtonDown()) { // Left click for dragging
                 dragDelta.x = nodePane.getLayoutX() - event.getSceneX();
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
-                
+
                 unselectNode();
 
                 circle.setStroke(Color.BLUE); // Hilight selected node
@@ -531,30 +559,32 @@ public class GraphComponent {
                 dragDelta.y = nodePane.getLayoutY() - event.getSceneY();
 
                 Color[] adjacentColors = getAdjacentColors(node);
-                
+
                 // Check if a valid color is selected
-                if(ColorPalette.getSelectedColor() == Color.WHITE) {
-                    showWarning("Choose a color.");
-                } else if(orderMatters() && node.getNumberInOrder() != currentGraph.currentNodeNumber) {
-                    showWarning("You need to color node " + currentGraph.currentNodeNumber);
-                } else if (ColorPalette.isValidMove(node.getColor(), adjacentColors)) {
+                if (ColorPalette.getInstance().getSelectedColor() == Color.WHITE) {
+                    Warning warning = new Warning("Choose a color.");
+                } else if (Game.orderMatters() && node.getNumberInOrder() != graph.currentNodeNumber) {
+                    Warning warning = new Warning("You need to color node " + graph.currentNodeNumber);
+                } else if (ColorPalette.getInstance().isValidMove(node.getColor(), adjacentColors)) {
                     // Apply selected color if it's a valid move
-                    if(node.getColor() == Color.WHITE) {
-                        Color selectedColor = ColorPalette.getSelectedColor();
+                    if (node.getColor() == Color.WHITE) {
+                        Color selectedColor = ColorPalette.getInstance().getSelectedColor();
                         circle.setFill(selectedColor);
                         node.setColor(selectedColor);
-                        playClickSound(); // Play sound when node is colored
-                        undoneNodes = new ArrayList<Node>(); //reset undone nodes array every time you color a node
+                        ClickSound.play(); // Play sound when node is colored
+                        undoneNodes = new ArrayList<Node>(); // reset undone nodes array every time you color a node
                         // Update the used color coun
                         if (!usedColors.containsKey(selectedColor))
-                        usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);   
-                        //either initialize a new color or add 1 to the count     
-                        currentGraph.currentNodeNumber++;
-                        nodeNumberListener.set(currentGraph.currentNodeNumber);
-                    
-                    }       
-                } else if (showWarnings) {
-                    showWarning("Invalid move! Adjacent nodes cannot share the same color."); // Show warning if coloring move is invalid
+                            usedColors.put(selectedColor, usedColors.getOrDefault(selectedColor, 0) + 1);
+                        // either initialize a new color or add 1 to the count
+                        graph.currentNodeNumber++;
+                        nodeNumberListener.set(graph.currentNodeNumber);
+
+                    }
+                } else if (App.showWarnings) {
+                    Warning warning = new Warning("Invalid move! Adjacent nodes cannot share the same color."); // Show warning if
+                                                                                                      // coloring move
+                                                                                                      // is invalid
                 }
             }
         });
@@ -576,17 +606,17 @@ public class GraphComponent {
 
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
-    
+
     // De-select currently selected node
-    //WONT BE A SEPARATE METHOD
+    // WONT BE A SEPARATE METHOD
     private void unselectNode() {
-        if(selectedNode != null) {
+        if (selectedNode != null) {
             // Reset stroke color of previously selected node
-            Circle circle = (Circle) selectedNode.getPane().getChildren().get(0); //get circle
+            Circle circle = (Circle) selectedNode.getPane().getChildren().get(0); // get circle
             circle.setStroke(Color.BLACK);
         }
     }
-    
+
     // Rest graph layout to its initial pos.
     private void resetGraphPosition(double width, double height) {
         List<Set<Node>> components = detectComponents();
@@ -595,13 +625,13 @@ public class GraphComponent {
         // Restore to initial positions of nodes
         for (Node node : nodeMap.values()) {
             Pane paneNode = node.getPane();
-            NodePos pos = initialNodePositions.get(node.id);
+            NodePos pos = Game.getInitialNodePositions().get(node.id);
             paneNode.setLayoutX(pos.x);
             paneNode.setLayoutY(pos.y);
         }
-        Pane graphPane = (Pane) centerPane.getChildren().get(0);
+        Pane graphPane = (Pane) Game.getCenterPane().getChildren().get(0);
         for (Edge edge : edges) {
-            if(edge.getLine() != null) {
+            if (edge.getLine() != null) {
                 graphPane.getChildren().remove(edge.getLine()); // Remove old edge lines
             }
             Line line = connectNode(edge.getSource().getPane(), edge.getTarget().getPane()); // Create new line
@@ -622,9 +652,10 @@ public class GraphComponent {
             line.setEndX(edge.getTarget().getPane().getLayoutX());
             line.setEndY(edge.getTarget().getPane().getLayoutY());
         }
-    } 
-     // Stores displcement values for drag/drop functionality
-     private class Delta {
+    }
+
+    // Stores displcement values for drag/drop functionality
+    private class Delta {
         double x, y;
     }
 }
