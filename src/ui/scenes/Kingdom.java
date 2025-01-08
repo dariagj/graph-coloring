@@ -70,7 +70,7 @@ public class Kingdom {
         BorderPane BPRoot = new BorderPane();
         BorderPane.setAlignment(centerLayout, Pos.CENTER);
         BPRoot.setCenter(centerLayout);
-
+        
         // Add components to root
         root.getChildren().addAll(backgroundPane, BPRoot);
 

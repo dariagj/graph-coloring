@@ -48,16 +48,17 @@ public class SelectGraph {
             buttonContainer.setId("button-container");
         
             // Combine everything into the layout
-            VBox contentLayout = new VBox(40, buttonContainer, new BackButton(GameModes.init())); // Back button returns to modes scene
+            Button backButton = new BackButton(GameModes.init());
+            VBox contentLayout = new VBox(40, buttonContainer, backButton); // Back button returns to modes scene
             contentLayout.setAlignment(Pos.BOTTOM_LEFT);
-            VBox.setMargin(new BackButton(GameModes.init()), new Insets(20));
+            VBox.setMargin(backButton, new Insets(20));
         
             BorderPane BPRoot = new BorderPane(); 
             BorderPane.setAlignment(contentLayout, Pos.TOP_RIGHT);
             BPRoot.setCenter(contentLayout);
 
             // Root layout
-            StackPane root = new StackPane();
+            BorderPane root = new BorderPane();
             root.getChildren().addAll(backgroundImage, BPRoot);
         
             // Initialize scene

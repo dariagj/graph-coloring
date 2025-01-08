@@ -56,6 +56,7 @@ public class Game {
 
     public static Scene init(Graph graph) {
         BorderPane gameWindow = new BorderPane();
+        GraphComponent.getInstance().setGraph(graph);
 
         ColorPalette colorPalette = ColorPalette.getInstance();
         gameWindow.setLeft(colorPalette);

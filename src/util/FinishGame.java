@@ -97,7 +97,7 @@ public class FinishGame {
     
         // Apply current mode (light/dark)
         
-        Scene popupScene = new Scenes().createSceneWithStyles(finishPanel, 1440, 850);
+        Scene popupScene = new Scenes().createSceneWithStyles(finishPanel);
     
         popupStage.setScene(popupScene);
         popupStage.show();

@@ -69,6 +69,9 @@ public class GraphComponent {
     public Graph getGraph() {
         return graph;
     }
+    public void setGraph(Graph graph) {
+        this.graph = graph;
+    }
 
     private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
     public IntegerProperty getNodeNumberListener() {

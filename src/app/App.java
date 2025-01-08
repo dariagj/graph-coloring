@@ -5,6 +5,9 @@ import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import ui.components.Settings;
 import ui.scenes.Kingdom;
+import ui.scenes.RandomGraph;
+import ui.scenes.SceneManager;
+import ui.scenes.SelectGraph;
 import util.ResourceLoader;
 
 public class App extends Application {
@@ -18,11 +21,12 @@ public class App extends Application {
     public void start(Stage stage) {
         Font.loadFont(ResourceLoader.getInstance().getFont(), 12); // Custom font
         Settings.getInstance().setupSettings();
+        SceneManager.getInstance().setPrimaryStage(stage);
         // Graph graph = getGraphFromFile("graph05.txt");
         // currentMode = Mode.NORMAL_MODE;
         // stage.setScene(gameScene(graph));
         // Main scene and stage setup
-        stage.setScene(Kingdom.init());
+        stage.setScene(RandomGraph.init());
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
