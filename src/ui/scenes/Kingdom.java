@@ -60,7 +60,7 @@ public class Kingdom {
             event.consume();
             // System.out.println("Play button clicked!");
             // Change to the scene for the menus
-            primaryStage.setScene(createRulesScene());
+            SceneManager.getInstance().switchScene(RulesScene.init());
         });
         
         // Center layout for title and button

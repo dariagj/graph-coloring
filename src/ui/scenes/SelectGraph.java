@@ -10,6 +10,8 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import ui.components.buttons.BackButton;
+import util.ResourceLoader;
 
 public class SelectGraph {
     public static Scene init() {
@@ -24,17 +26,17 @@ public class SelectGraph {
             
             // Button actions
             chooseGraphButton.setOnAction(e -> {
-                Scene fileSelectionScene = fileSelectionScene();
-                primaryStage.setScene(fileSelectionScene);
+                Scene fileSelectionScene = FileSelection.init();
+                SceneManager.getInstance().switchScene(fileSelectionScene);
             });
         
             randomGraphButton.setOnAction(e -> {
-                Scene randomGraphScene = setupRandomSelectMenu();
-                primaryStage.setScene(randomGraphScene);
+                Scene randomGraphScene = RandomGraph.init();
+                SceneManager.getInstance().switchScene(randomGraphScene);
             });
         
             // Set background image
-            ImageView backgroundImage = new ImageView(new Image(getClass().getResourceAsStream("/images/Background_two_castles.png")));
+            ImageView backgroundImage = new ImageView(new Image(ResourceLoader.getInstance().getSelectgraphBackgroundImage()));
             backgroundImage.setFitWidth(1440); // Make the image fit the scene dimensions
             backgroundImage.setFitHeight(850);
             backgroundImage.setPreserveRatio(false);
@@ -46,9 +48,9 @@ public class SelectGraph {
             buttonContainer.setId("button-container");
         
             // Combine everything into the layout
-            VBox contentLayout = new VBox(40, buttonContainer, backButton(gameModes())); // Back button returns to modes scene
+            VBox contentLayout = new VBox(40, buttonContainer, new BackButton(GameModes.init())); // Back button returns to modes scene
             contentLayout.setAlignment(Pos.BOTTOM_LEFT);
-            VBox.setMargin(backButton(gameModes()), new Insets(20));
+            VBox.setMargin(new BackButton(GameModes.init()), new Insets(20));
         
             BorderPane BPRoot = new BorderPane(); 
             BorderPane.setAlignment(contentLayout, Pos.TOP_RIGHT);
@@ -59,10 +61,7 @@ public class SelectGraph {
             root.getChildren().addAll(backgroundImage, BPRoot);
         
             // Initialize scene
-            mainScene = createSceneWithStyles(root, 1440, 850);
-            addGlobalButtonSound(mainScene);
-            BPRoot.setTop(createTopHBox(mainScene));
-        
+            Scene mainScene = new Scenes().createSceneWithStyles(root, 1440, 850);
             return mainScene;
         }    
 }

@@ -71,7 +71,9 @@ public class GraphComponent {
     }
 
     private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
-
+    public IntegerProperty getNodeNumberListener() {
+        return nodeNumberListener;
+    }
     private Color[] getAdjacentColors(Node node) {
         ArrayList<Color> colors = new ArrayList<>(); // List to store adjacent node colors
 
@@ -618,7 +620,7 @@ public class GraphComponent {
     }
 
     // Rest graph layout to its initial pos.
-    private void resetGraphPosition(double width, double height) {
+    public void resetGraphPosition(double width, double height) {
         List<Set<Node>> components = detectComponents();
         layoutComponents(components, width, height); // Layout components within boundry
 

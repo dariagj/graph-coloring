@@ -1,5 +1,6 @@
 package ui.scenes;
 
+import graph.Graph;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
@@ -11,16 +12,17 @@ import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
+import ui.components.buttons.BackButton;
 
 public class RandomGraph {
-    public static Scene setupRandomSelectMenu() {
+    //setupRandomSelectMenu()
+    public static Scene init() {
             // Top Buttons
             Button selectFileButton = new Button("Select a Graph from File");
             selectFileButton.setId("header-button");
         
             selectFileButton.setOnAction(e -> {
-                
-                primaryStage.setScene(fileSelectionScene());
+                SceneManager.getInstance().switchScene(FileSelection.init());
             });
         
             Button randomGraphButton = new Button("Generate a Random Graph");
@@ -71,8 +73,8 @@ public class RandomGraph {
                     // Generate and display the graph
                     Graph graph = new Graph(vertices, edges);
                     graph.generateRandomConnectedGraph();
-                    Scene game = gameScene(graph);
-                    primaryStage.setScene(game);
+                    Scene game = Game.init(graph);
+                    SceneManager.getInstance().switchScene(game);
                 } catch (NumberFormatException ex) {
                     showAlert("Input Error", "Please enter valid numbers for vertices and edges."); // Show error if invalid input
                 }
@@ -91,8 +93,8 @@ public class RandomGraph {
             // Border pane structures entire scene
             BorderPane fullScreen = new BorderPane();
             fullScreen.setCenter(mainLayout); // Place main layout to center
-            fullScreen.setBottom(backButton(showSelectGraph())); // Back button at the bottom
-            BorderPane.setAlignment(backButton(showSelectGraph()), Pos.BOTTOM_LEFT);
+            fullScreen.setBottom(new BackButton(SelectGraph.init())); // Back button at the bottom
+            BorderPane.setAlignment(new BackButton(SelectGraph.init()), Pos.BOTTOM_LEFT);
 
             // Creates scene and applies styles
             Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
@@ -100,7 +102,7 @@ public class RandomGraph {
         return menuScene;
     }    
        // start coloring hint and error methods
-    private void showAlert(String title, String content) { // Display an alert for errors or validation messages
+    private static void showAlert(String title, String content) { // Display an alert for errors or validation messages
         Alert alert = new Alert(Alert.AlertType.ERROR);
         alert.setTitle(title);
         alert.setHeaderText(null);

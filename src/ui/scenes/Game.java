@@ -22,7 +22,9 @@ import ui.components.GraphComponent;
 import ui.components.buttons.HintButton;
 import ui.components.buttons.RedoButton;
 import ui.components.buttons.UndoButton;
+import util.FinishGame;
 import util.ScoreManager;
+import util.Warning;
 
 public class Game {
 
@@ -118,18 +120,21 @@ public class Game {
             Button finishButton = new Button("FINISH");
             finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
             finishButton.setOnAction(e -> {
-                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
-                    showWarning("To finish the game, first color every node");
+                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) {
+                    Warning warning = new Warning("To finish the game, first color every node");
                     // finishGame();
+                }
                 else {
-                    finishGame();
+                    FinishGame finishGame = new FinishGame();
+                    finishGame.finishGame();
                 }
             });
             bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
         } else {
-            nodeNumberListener.addListener((obs, oldVal, newVal) -> {
+            GraphComponent.getInstance().getNodeNumberListener().addListener((obs, oldVal, newVal) -> {
                 if (newVal.intValue() == currentGraph.getVertexCount() + 1) {
-                    finishGame();
+                    FinishGame finishGame = new FinishGame();
+                    finishGame.finishGame();
                 }
             });
         }
@@ -142,7 +147,7 @@ public class Game {
         // Reset positions button
         Button resetPositionButton = new Button("RESET");
         resetPositionButton.setOnAction(e -> {
-            resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
+            GraphComponent.getInstance().resetGraphPosition(GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
         });
         resetPositionButton.getStyleClass().addAll("game-scene-button", "reset-position-button");
         bottomButtons.getChildren().add(resetPositionButton);
@@ -150,23 +155,21 @@ public class Game {
         gameWindow.setBottom(bottomButtons);
 
         calculateChromaticNumber();
-        // int chromaticNumber = currentGraph.backtrackingExact()
-        // Create scene with styling
-        gameScene = createSceneWithStyles(gameWindow, 1440, 850);
-        gameWindow.setTop(createTopHBox(gameScene));
-
-        return gameScene;
-    }    
-
-    public static boolean orderMatters() {
-        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
-    }
-
-    private void calculateChromaticNumber() {
+                // int chromaticNumber = currentGraph.backtrackingExact()
+                // Create scene with styling
+                Scene gameScene = new Scenes().createSceneWithStyles(gameWindow, 1440, 850);
+                return gameScene;
+            }    
+        
+            public static boolean orderMatters() {
+                return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
+            }
+        
+            private static void calculateChromaticNumber() {
          Task<Integer> task = new Task<>() {
             @Override
             protected Integer call() throws Exception {
-                return currentGraph.backtrackingExact();
+                return GraphComponent.getInstance().getGraph().backtrackingExact();
             }
         };
 

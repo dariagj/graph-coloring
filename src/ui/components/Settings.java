@@ -20,6 +20,7 @@ import ui.scenes.RulesScene;
 import ui.scenes.SceneManager;
 import ui.scenes.Scenes;
 import util.ClickSound;
+import util.ResourceLoader;
 import util.RestartGame;
 
 public class Settings {
@@ -31,34 +32,14 @@ public class Settings {
 
     Scene popupScene;
     Stage popupStage;
-    // Add settings button to scenes
-    public StackPane addSettingsButton() {
-        ImageView settingsIcon;
-        if (Scenes.isDarkMode) {
-            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
-        } else {
-            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
-        }
-        settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(40);
-        
-        StackPane settingsPane = new StackPane();
-        
-        settingsPane.setOnMouseClicked(event -> {ClickSound.play(); showInGameSettingsPopup();}); // Open settings on click
-        settingsPane.getStyleClass().add("settings-pane"); 
-        settingsPane.setPrefSize(50, 40);
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align icon to top right
-        StackPane.setMargin(settingsIcon, new Insets(10));
-        settingsPane.getChildren().add(settingsIcon); // Add settings icon to the pane
-        return settingsPane;
-    }
     // Add settings button to the game scene
     public StackPane addSettingsToGame() {
         ImageView settingsIcon;
+        ResourceLoader rLoader = ResourceLoader.getInstance();
         if (Scenes.isDarkMode) { // Load appropriate settings icon base on mode (D/L)
-            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-dark-mode.png")));
+            settingsIcon = new ImageView(new Image(rLoader.getDarkModeSettings()));
         } else {
-            settingsIcon = new ImageView(new Image(getClass().getResourceAsStream("/images/settings-light-mode.png")));
+            settingsIcon = new ImageView(new Image(rLoader.getLightModeSettings()));
         }
         settingsIcon.setFitWidth(50);
         settingsIcon.setFitHeight(40);
@@ -167,7 +148,7 @@ public class Settings {
         settingsPanel.setCenter(contentBox);
     
         // Apply current mode (light/dark)
-        popupScene = new Scenes().createSceneWithStyles(settingsPanel, 1400, 1000);
+        popupScene = new Scenes().createSceneWithStyles(settingsPanel, 1440, 850);
     
     }
      // Show the in game settins popup

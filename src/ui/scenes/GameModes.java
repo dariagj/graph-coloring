@@ -56,24 +56,24 @@ public class GameModes {
         // Set button actions
         buttonNormal.setOnAction(e -> {
             
-            currentMode = Mode.NORMAL_MODE;
-            primaryStage.setScene(showSelectGraph());
+            Game.currentMode = Game.Mode.NORMAL_MODE;
+            SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
         buttonUndo.setOnAction(e -> {
             
-            currentMode = Mode.RANDOM_ORDER_UNDO;
-            primaryStage.setScene(showSelectGraph());
+            Game.currentMode = Game.Mode.RANDOM_ORDER_UNDO;
+            SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
         buttonRandomOrder.setOnAction(e -> {
             
-            currentMode = Mode.RANDOM_ORDER;
-            primaryStage.setScene(showSelectGraph());
+            Game.currentMode = Game.Mode.RANDOM_ORDER;
+            SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
         buttonRandomMode.setOnAction(e -> {
-            primaryStage.setScene(showSelectGraph());
+            SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
         // Buttons arranged in a grid

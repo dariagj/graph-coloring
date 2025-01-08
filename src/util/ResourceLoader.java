@@ -17,6 +17,9 @@ public class ResourceLoader {
     final URL kingdomBackgroundImage = getClass().getResource("/images/Background_option_1.png");
     final URL gamemodesBackgroundImage = getClass().getResource("/images/Background_four_castles.png");
     final InputStream selectgraphBackgroundImage = getClass().getResourceAsStream("/images/Background_two_castles.png");
+    final InputStream font = getClass().getResourceAsStream("LuckiestGuy-Regular.ttf");
+    final InputStream darkModeSettings = getClass().getResourceAsStream("/images/settings-dark-mode.png");
+    final InputStream lightModeSettings = getClass().getResourceAsStream("/images/settings-light-mode.png");
 
     public String getClickSoundPath() {
         return clickSoundPath;
@@ -41,5 +44,14 @@ public class ResourceLoader {
     }
     public InputStream getSelectgraphBackgroundImage() {
         return selectgraphBackgroundImage;
+    }
+    public InputStream getFont() {
+        return font;
+    }
+    public InputStream getDarkModeSettings() {
+        return darkModeSettings;
+    }
+    public InputStream getLightModeSettings() {
+        return lightModeSettings;
     }
 }

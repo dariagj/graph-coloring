@@ -51,64 +51,64 @@ public class RulesScene {
             VBox controls = new VBox(10);
             controls.getChildren().addAll(
                 createRuleItem("", "Left-click a color, then right-click a node to color it"),
-                createRuleItem("", "To drag nodes and reposition them, left-click, hold and move your desired node"),
-                createRuleItem("Hints:", "If you're feeling stuck, simply select an uncolored node and click the hint button")
-            );
-        
-            // Scoring
-            Label scoringTitle = new Label("Scoring:");
-            scoringTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding-top: 20px;");
-            Text scoringText = new Text("You start off with 100%. Points are deducted for:\n " + 
-                                            "• 5 points for every extra color\n" + 
-                                            "• 5 points for every 20 seconds over the time limit.");
-            scoringText.setWrappingWidth(600);
-            scoringText.setStyle("-fx-font-size: 18px;");
-        
-            // Add all components
-            rulesContent.getChildren().addAll(
-                objectiveTitle, objective,
-                modesTitle, modes,
-                controlsTitle, controls,
-                scoringTitle, scoringText
-            );
-
-            // Continue button
-            Button continueButton = new Button("CONTINUE");
-            continueButton.getStyleClass().add("continue-button");
-            continueButton.setOnAction(e -> {
+                                createRuleItem("", "To drag nodes and reposition them, left-click, hold and move your desired node"),
+                                createRuleItem("Hints:", "If you're feeling stuck, simply select an uncolored node and click the hint button")
+                            );
+                        
+                            // Scoring
+                            Label scoringTitle = new Label("Scoring:");
+                            scoringTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding-top: 20px;");
+                            Text scoringText = new Text("You start off with 100%. Points are deducted for:\n " + 
+                                                            "• 5 points for every extra color\n" + 
+                                                            "• 5 points for every 20 seconds over the time limit.");
+                            scoringText.setWrappingWidth(600);
+                            scoringText.setStyle("-fx-font-size: 18px;");
+                        
+                            // Add all components
+                            rulesContent.getChildren().addAll(
+                                objectiveTitle, objective,
+                                modesTitle, modes,
+                                controlsTitle, controls,
+                                scoringTitle, scoringText
+                            );
                 
-                Stage stage = (Stage) continueButton.getScene().getWindow();
-                if (stage == SceneManager.getInstance().getPrimaryStage()) {
-                    // If called from initial start
-                    SceneManager.getInstance().switchScene(GameModes.init());
-                } else {
-                    // If called from settings
-                    stage.close();
-                    Scene currentGameScene = SceneManager.getInstance().getPrimaryStage().getScene();
-                    Scenes scenes = new Scenes();
-                    scenes.applyCurrentMode(currentGameScene);
-                    SceneManager.getInstance().switchScene(currentGameScene);
-                }
-            });
-            
-            // Layout
-            VBox topContent = new VBox(20);
-            topContent.setAlignment(Pos.CENTER);
-            topContent.getChildren().addAll(rulesTitle, rulesContent);
-        
-            BPRoot.setCenter(topContent);
-
-            BorderPane fullScreen = new BorderPane();
-            fullScreen.setBottom(continueButton);
-            BorderPane.setAlignment(continueButton, Pos.BOTTOM_RIGHT);
-            BorderPane.setMargin(continueButton, new Insets(20, 100, 20, 20));
-            fullScreen.setCenter(BPRoot);
-
-            // Creates scene and applies styles
-            Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-            return menuScene;
-        }
-    private HBox createRuleItem(String title, String content) {
+                            // Continue button
+                            Button continueButton = new Button("CONTINUE");
+                            continueButton.getStyleClass().add("continue-button");
+                            continueButton.setOnAction(e -> {
+                                
+                                Stage stage = (Stage) continueButton.getScene().getWindow();
+                                if (stage == SceneManager.getInstance().getPrimaryStage()) {
+                                    // If called from initial start
+                                    SceneManager.getInstance().switchScene(GameModes.init());
+                                } else {
+                                    // If called from settings
+                                    stage.close();
+                                    Scene currentGameScene = SceneManager.getInstance().getPrimaryStage().getScene();
+                                    Scenes scenes = new Scenes();
+                                    scenes.applyCurrentMode(currentGameScene);
+                                    SceneManager.getInstance().switchScene(currentGameScene);
+                                }
+                            });
+                            
+                            // Layout
+                            VBox topContent = new VBox(20);
+                            topContent.setAlignment(Pos.CENTER);
+                            topContent.getChildren().addAll(rulesTitle, rulesContent);
+                        
+                            BPRoot.setCenter(topContent);
+                
+                            BorderPane fullScreen = new BorderPane();
+                            fullScreen.setBottom(continueButton);
+                            BorderPane.setAlignment(continueButton, Pos.BOTTOM_RIGHT);
+                            BorderPane.setMargin(continueButton, new Insets(20, 100, 20, 20));
+                            fullScreen.setCenter(BPRoot);
+                
+                            // Creates scene and applies styles
+                            Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+                            return menuScene;
+                        }
+                    private static HBox createRuleItem(String title, String content) {
         HBox item = new HBox(10);
         item.setAlignment(Pos.CENTER_LEFT);
     
