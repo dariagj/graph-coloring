@@ -104,7 +104,7 @@ public class Settings {
             Stage rulesStage = new Stage(); // Create new stage for rules
             rulesStage.initOwner(SceneManager.getInstance().getPrimaryStage()); // Set primary stage as the owner
             rulesStage.initModality(Modality.APPLICATION_MODAL); // Make rules window modal
-            SceneManager.getInstance().switchScene(RulesScene.init()); 
+            rulesStage.setScene(RulesScene.init());
             rulesStage.showAndWait(); // SHow rules window until closed
         });
     
