@@ -27,7 +27,6 @@ public class ColorPalette extends VBox {
     private Color selectedColor;
     private Rectangle[] colorRectangles;
     private final int NUM_COLORS = 50; 
-    private boolean isDarkMode = false;
     
     public ColorPalette() {
         this.selectedColor = Color.WHITE;
@@ -39,7 +38,7 @@ public class ColorPalette extends VBox {
 
         // Create title label
         Label titleLabel = new Label("COLORS");
-        titleLabel.setStyle("-fx-text-stroke: #FFFFFF; -fx-text-stroke-weight: 2; -fx-alignment: center; -fx-font-size: 32;");
+        titleLabel.setStyle("-fx-alignment: center; -fx-font-size: 32; -fx-padding: 10;");
         titleLabel.setLayoutX(90);
         titleLabel.setLayoutY(157);
         titleLabel.setMaxSize(280, 65);
@@ -87,12 +86,7 @@ public class ColorPalette extends VBox {
         buttonContainer.getChildren().addAll(pickColorLabel, colorContainer);
         
         // Add everything to the palette
-        this.getChildren().addAll(titleLabel, buttonContainer);
-        this.getStyleClass().add("color-palette");
-        
-        String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-        // Add the selected stylesheet 
-        this.getStylesheets().add(getClass().getResource("./../bin/styles/" + stylesheet).toExternalForm());
+        this.getChildren().addAll(titleLabel, buttonContainer);    
     }
     
     private void selectColor(Color color) {

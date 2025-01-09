@@ -50,7 +50,7 @@ public class App extends Application {
 
     private static final String GRAPH_FOLDER_PATH = "graphs"; // "src/graphs if u are not in src folder"
     private Scene mainScene;
-    private boolean isDarkMode = false; // Track dark mode state
+    public boolean isDarkMode = false; // Track dark mode state
     private GameTimer gameTimer;
     private ScoreManager scoreManager;
     private Node selectedNode; // currently selected graph node
@@ -91,7 +91,7 @@ public class App extends Application {
 
         this.primaryStage = stage;
         setupSettings();
-        // Graph graph = getGraphFromFile("graph05.txt");
+        // Graph graph = getGraphFromFile("graph04.txt");
         // currentMode = Mode.NORMAL_MODE;
         // stage.setScene(gameScene(graph));
         // Main scene and stage setup
@@ -185,7 +185,6 @@ public class App extends Application {
         // Title
         Label rulesTitle = new Label("GAME RULES");
         rulesTitle.setId("rules-title");
-        rulesTitle.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-padding: 20px;");
     
         // Rules content
         VBox rulesContent = new VBox(15);
@@ -197,7 +196,7 @@ public class App extends Application {
         Label objectiveTitle = new Label("Objective:");
         objectiveTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
         Text objective = new Text("Color the graph using as few colors as possible, ensuring no neighboring nodes share the same color.");
-        objective.setWrappingWidth(600);
+        objective.setWrappingWidth(620);
         objective.setStyle("-fx-font-size: 18px;");
     
         // Game modes
@@ -227,7 +226,7 @@ public class App extends Application {
         Text scoringText = new Text("You start off with 100%. Points are deducted for:\n " + 
                                         "• 5 points for every extra color\n" + 
                                         "• 5 points for every 20 seconds over the time limit.");
-        scoringText.setWrappingWidth(600);
+        scoringText.setWrappingWidth(620);
         scoringText.setStyle("-fx-font-size: 18px;");
     
         // Add all components
@@ -586,32 +585,23 @@ public class App extends Application {
         BorderPane gameWindow = new BorderPane();
 
         colorPalette = new ColorPalette(); // Initialize color palette for game
+        colorPalette.getStyleClass().add("color-palette");
         gameWindow.setLeft(colorPalette);
 
         // Show game timer
         Pane timerPane = new Pane();
-        timerPane.setLayoutX(400);
+        timerPane.setLayoutX(55);
         timerPane.setLayoutY(20);
-        timerPane.setPrefSize(180, 60);
-        timerPane.getStyleClass().add("timer-pane");
         
-
         scoreManager = new ScoreManager();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
-        scoreBox.setPrefSize(180, 60);
-        scoreBox.setLayoutX(700);
+        scoreBox.setLayoutX(285);
         scoreBox.setLayoutY(20);
-        scoreBox.getStyleClass().add("score-pane");
         scoreManager.getLabel().getStyleClass().add("score-pane-label");
-
-        // Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
-        // scoreBox.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");
-        // scorePaneLabel.getStyleClass().add("score-pane");
-
-        // scoreBox.getChildren().add(scorePaneLabel);
 
         gameTimer = new GameTimer(timerPane, scoreManager);
         gameTimer.start();
+        gameTimer.timerLabel.getStyleClass().add("game-timer");
         
         gameWindow.getChildren().add(scoreBox);
         BorderPane.setAlignment(scoreBox, Pos.TOP_CENTER);
@@ -658,7 +648,6 @@ public class App extends Application {
             finishButton.setOnAction(e -> {
                 if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) 
                     showWarning("To finish the game, first color every node");
-                    // finishGame();
                 else {
                     finishGame();
                 }
@@ -692,7 +681,6 @@ public class App extends Application {
         gameWindow.setBottom(bottomButtons);
 
         calculateChromaticNumber();
-        // int chromaticNumber = currentGraph.backtrackingExact()
         // Create scene with styling
         gameScene = createSceneWithStyles(gameWindow, 1440, 850);
         gameWindow.setTop(createTopHBox(gameScene));
@@ -712,14 +700,14 @@ public class App extends Application {
     // rules
     private HBox createRuleItem(String title, String content) {
         HBox item = new HBox(10);
-        item.setAlignment(Pos.CENTER_LEFT);
+        item.setAlignment(Pos.CENTER);
     
         Text titleText = new Text(title + " ");
         titleText.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
     
         Text contentText = new Text(content);
         contentText.setStyle("-fx-font-size: 18px;");
-        contentText.setWrappingWidth(600);
+        contentText.setWrappingWidth(620);
     
         item.getChildren().addAll(titleText, contentText);
         return item;
@@ -731,7 +719,6 @@ public class App extends Application {
         backButton.setId("back-button");
 
         backButton.setOnAction(e -> {
-            
             currentMode = Mode.NO_MODE_SELECTED; // Reset game mode
             primaryStage.setScene(scene); // Switch to previous scene
         });
@@ -790,7 +777,6 @@ public class App extends Application {
         
         HBox toggleContainer = new HBox(10, moonIcon, switchContainer, sunIcon); // Arrangement of icons and switch 
         toggleContainer.setId("toggle-container");
-        //toggleContainer.setPadding(new Insets(5));
 
         return toggleContainer;
     }
@@ -805,7 +791,6 @@ public class App extends Application {
                 MediaPlayer clickPlayer = new MediaPlayer(clickSound); // Create media player for sound
                 clickPlayer.setOnEndOfMedia(clickPlayer::dispose); // Get rid of media player after playing
                 clickPlayer.play();
-                System.out.println("playClickSound called, isSoundOn = " + isSoundOn); //Trying to see when it is not being called but can't find it even when you can't hear it
             } catch (Exception e) {
                 System.err.println("Error playing click sound: " + e.getMessage());
             }
@@ -1002,8 +987,6 @@ public class App extends Application {
         });
     
         restartButton.setOnAction(e -> {
-            
-            System.out.println("Restart clicked"); // Log action
             restartGame(); // Restart the game 
             popupStage.close();
         });
@@ -1045,7 +1028,7 @@ public class App extends Application {
         // Finish Panel
         BorderPane finishPanel = new BorderPane();
         //finishPanel.setPadding(new Insets(15));
-        finishPanel.setPrefSize(350, 250);
+        finishPanel.setPrefSize(450, 250);
         finishPanel.getStyleClass().add("finish-panel");
     
         // Title and Score at the top of the panel
@@ -1957,8 +1940,6 @@ public class App extends Application {
     
     // Restarts the game by resetting the graph and game state
     private void restartGame() {
-        System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-
         if(nodeMap == null) { primaryStage.setScene(createKingdomsScene()); return;} //graph hasn't been created yet
 
         // Clear all colors from nodes and reset node numbers if in random order mode
@@ -1985,7 +1966,6 @@ public class App extends Application {
         gameTimer.restartTimer();
         scoreManager.resetScore();
         usedColors.clear();
-        System.out.println("Restart completed"); // Debug print
     }
     // end graph displaying, moving, and restarting methods
 

@@ -164,16 +164,6 @@
     -fx-text-fill: black;
 }
 
-.node-circle {
-    -fx-stroke-width: 1;
-    -fx-stroke: black;
-    -fx-fill: white;
-}
-
-.node-line {
-    -fx-stroke: black;
-}
-
 /*Daria*/
 #background {
     -fx-background-color: #07A0AB; 
@@ -296,14 +286,16 @@
     -fx-background-color: #07A0AB; 
 }
 
-.timer-pane {
-    -fx-text-fill: #000000;
+.game-timer {
+    -fx-text-fill: white;
+    -fx-border-color: white; 
 }
 
 .score-pane-label {
-    -fx-text-fill: #000000;
+    -fx-text-fill: white;
+    -fx-border-color: white;    
 }
 
 .color-palette {
-    -fx-background-color: #07A0AB; 
+    -fx-background-color: #07727A; 
 }

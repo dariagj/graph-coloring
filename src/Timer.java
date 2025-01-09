@@ -33,14 +33,13 @@ class Timer {
 }
 
 class GameTimer extends Timer {
-    private Label timerLabel;
+    public Label timerLabel;
     protected ScoreManager scoreManager;
     public GameTimer(Pane root, ScoreManager scoreManager) {
         this.secondsElapsed = 0;
         this.scoreManager = scoreManager;
         // Initialize and configure the timer label
         timerLabel = new Label("Time: 00:00");
-        // timerLabel.setStyle("-fx-text-fill: #FFFFFF;");
 
         // Add the timer label to the root pane of the game
         root.getChildren().add(timerLabel);
@@ -73,7 +72,6 @@ class GameTimer extends Timer {
     public String getTimeText() {
         return timerLabel.getText();
     }
-
 
 }
 
