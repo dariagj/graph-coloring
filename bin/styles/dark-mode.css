@@ -317,3 +317,20 @@
 #rules-background {
     -fx-background-color: #688BB1;
 }
+
+.game-center-pane {
+    -fx-background-color: #55789c; 
+}
+
+.timer-pane {
+    -fx-text-fill: #FFFFFF;
+}
+
+.score-pane-label {
+    -fx-text-fill: #FFFFFF;
+}
+
+.color-palette {
+    -fx-background-color: #55789c; 
+    -fx-text-fill: #FFFFFF;
+}

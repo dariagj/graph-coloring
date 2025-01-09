@@ -400,14 +400,12 @@
 
 /* Spyros */
 .game-center-pane {
-    -fx-background-color: #07A0AB; 
-    -fx-border-color: #000000; 
-    -fx-border-width: 2;
     -fx-border-radius: 20; 
     -fx-background-radius: 20;
-    -fx-pref-width: 795px; 
-    -fx-pref-height: 700px; 
+    -fx-max-width: 1150px; 
+    -fx-max-height: 700px; 
     -fx-padding: 20; 
+    -fx-translate-y: -5;
 }
 
 .timer-pane {
@@ -417,11 +415,6 @@
     -fx-padding: 20 0; 
     -fx-pref-width: 180; 
     -fx-pref-height: 60; 
-/* }
-
-.timer-pane.label { */
-    /* -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy";  */
     -fx-font-size: 24; 
     -fx-alignment: center; 
 }
@@ -433,11 +426,13 @@
     -fx-padding: 20 0; 
     -fx-pref-width: 180; 
     -fx-pref-height: 60; 
-/* }
-
-.score-pane.label { */
-    /* -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy";  */
     -fx-font-size: 24; 
     -fx-alignment: center; 
 } 
+
+.color-palette {
+    -fx-padding: 10; 
+    -fx-background-radius: 20;
+    -fx-max-width: 280;
+    -fx-max-height: 700;
+}

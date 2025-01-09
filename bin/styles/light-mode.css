@@ -288,7 +288,22 @@
     -fx-background-color: #6c0d81;
 }
 
-
 #rules-background {
     -fx-background-color: #07A0AB;
+}
+
+.game-center-pane {
+    -fx-background-color: #07A0AB; 
+}
+
+.timer-pane {
+    -fx-text-fill: #000000;
+}
+
+.score-pane-label {
+    -fx-text-fill: #000000;
+}
+
+.color-palette {
+    -fx-background-color: #07A0AB; 
 }

@@ -158,7 +158,6 @@ public class App extends Application {
 
         playButton.setOnAction(event -> {
             event.consume();
-            // System.out.println("Play button clicked!");
             // Change to the scene for the menus
             primaryStage.setScene(createRulesScene());
         });
@@ -469,17 +468,10 @@ public class App extends Application {
         background.setId("background");
         background.setLayoutX(90);
         background.setLayoutY(135);
-    
-        // Button previousPageButton = new Button("Previous Page");
-        // previousPageButton.setId("nav-button");
-        // Page indicator
+
         Label pageIndicator = new Label("1/1");
         pageIndicator.setId("page-indicator");
     
-        // Button nextPageButton = new Button("Next Page");
-        // nextPageButton.setId("nav-button");
-    
-        // HBox footer = new HBox(previousPageButton, pageIndicator, nextPageButton);
         HBox footer = new HBox(pageIndicator);
         footer.setId("footer");
 
@@ -601,8 +593,8 @@ public class App extends Application {
         timerPane.setLayoutX(400);
         timerPane.setLayoutY(20);
         timerPane.setPrefSize(180, 60);
-        // timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
         timerPane.getStyleClass().add("timer-pane");
+        
 
         scoreManager = new ScoreManager();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
@@ -610,6 +602,7 @@ public class App extends Application {
         scoreBox.setLayoutX(700);
         scoreBox.setLayoutY(20);
         scoreBox.getStyleClass().add("score-pane");
+        scoreManager.getLabel().getStyleClass().add("score-pane-label");
 
         // Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
         // scoreBox.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");

@@ -40,6 +40,7 @@ class GameTimer extends Timer {
         this.scoreManager = scoreManager;
         // Initialize and configure the timer label
         timerLabel = new Label("Time: 00:00");
+        // timerLabel.setStyle("-fx-text-fill: #FFFFFF;");
 
         // Add the timer label to the root pane of the game
         root.getChildren().add(timerLabel);

@@ -39,7 +39,7 @@ public class ColorPalette extends VBox {
 
         // Create title label
         Label titleLabel = new Label("COLORS");
-        titleLabel.setStyle("-fx-text-stroke: #FFFFFF; -fx-text-stroke-weight: 2; -fx-alignment: center");
+        titleLabel.setStyle("-fx-text-stroke: #FFFFFF; -fx-text-stroke-weight: 2; -fx-alignment: center; -fx-font-size: 32;");
         titleLabel.setLayoutX(90);
         titleLabel.setLayoutY(157);
         titleLabel.setMaxSize(280, 65);
@@ -49,7 +49,7 @@ public class ColorPalette extends VBox {
         buttonContainer.setPadding(new Insets(5));
         
         Label pickColorLabel = new Label("PICK COLOR");
-        pickColorLabel.setStyle("-fx-padding: 10; -fx-background-color: #E8E8E8; -fx-background-radius: 5; -fx-alignment: center");
+        pickColorLabel.setStyle("-fx-padding: 10; -fx-background-color: #E8E8E8; -fx-background-radius: 5; -fx-alignment: center; -fx-font-size: 24;");
         pickColorLabel.setMaxSize(250, 35);
         pickColorLabel.setLayoutY(244);
         
@@ -59,7 +59,7 @@ public class ColorPalette extends VBox {
         colorContainer.setHgap(10);
         colorContainer.setVgap(16);
         colorContainer.setLayoutX(104);
-        colorContainer.setLayoutY(301);
+        colorContainer.setLayoutY(300);
         colorContainer.setMaxSize(250, 486);
                     
         // Get available colors and create rectangles
@@ -88,14 +88,11 @@ public class ColorPalette extends VBox {
         
         // Add everything to the palette
         this.getChildren().addAll(titleLabel, buttonContainer);
-        this.setStyle("-fx-background-color: #07A0AB; -fx-padding: 10; -fx-background-radius: 20;");
-        this.setMaxSize(280, 700);
-        this.setLayoutX(90); 
-        this.setLayoutY(140);
+        this.getStyleClass().add("color-palette");
         
         String stylesheet = isDarkMode ? "dark-mode.css" : "light-mode.css";
-        // Add the selected stylesheet
-        this.getStylesheets().add(getClass().getResource("styles/" + stylesheet).toExternalForm());
+        // Add the selected stylesheet 
+        this.getStylesheets().add(getClass().getResource("./../bin/styles/" + stylesheet).toExternalForm());
     }
     
     private void selectColor(Color color) {
