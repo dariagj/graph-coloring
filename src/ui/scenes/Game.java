@@ -126,8 +126,10 @@ public class Game {
                     // finishGame();
                 }
                 else {
+                    // :D
                     FinishGame finishGame = new FinishGame();
                     finishGame.finishGame();
+                    //finishes game
                 }
             });
             bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);

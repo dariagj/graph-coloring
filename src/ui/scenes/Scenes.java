@@ -1,5 +1,7 @@
 package ui.scenes;
 
+import java.util.Stack;
+
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Parent;
@@ -30,19 +32,19 @@ public class Scenes {
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
 
-
-        // BorderPane rootPane = (BorderPane) root;
-        // SwitchToggle switchToggle = new SwitchToggle();
-        // HBox topHBox = new HBox(5, switchToggle, Settings.getInstance().addSettingsToGame());
-        // topHBox.setAlignment(Pos.CENTER_RIGHT);
-        // topHBox.setPadding(new Insets(5, 10, 5, 5));
+        SwitchToggle switchToggle = new SwitchToggle();
+        HBox topHBox = new HBox(5, switchToggle, Settings.getInstance().addSettingsToGame());
+        topHBox.setAlignment(Pos.TOP_RIGHT);
+        topHBox.setPadding(new Insets(5, 10, 5, 5));
+        topHBox.setMaxHeight(50);
     
-        // // Add functionality for dark mode toggle
-        // rootPane.setTop(topHBox);
+        StackPane newRoot = new StackPane(root, topHBox);
+        StackPane.setAlignment(topHBox, Pos.TOP_CENTER);
         
-        Scene scene = new Scene(root, width, height);
-        // StackPane switchContainer = (StackPane) switchToggle.getChildren().get(1);
-        // switchContainer.setOnMouseClicked(e -> {toggleDarkMode(scene);ClickSound.play();});
+        Scene scene = new Scene(newRoot, width, height);
+
+        StackPane switchContainer = (StackPane) switchToggle.getChildren().get(1);
+        switchContainer.setOnMouseClicked(e -> {toggleDarkMode(scene);ClickSound.play();});
         scene.getStylesheets().add(ResourceLoader.getInstance().getGeneralStyles());
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);

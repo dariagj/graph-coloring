@@ -16,10 +16,10 @@ public class ResourceLoader {
     final String musicFile = getClass().getResource("../resources/sounds/background.music.mp3").toExternalForm();
     final URL kingdomBackgroundImage = getClass().getResource("../resources/images/Background_option_1.png");
     final URL gamemodesBackgroundImage = getClass().getResource("../resources/images/Background_four_castles.png");
-    final InputStream selectgraphBackgroundImage = getClass().getResourceAsStream("../resources/images/Background_two_castles.png");
+    final URL selectgraphBackgroundImage = getClass().getResource("../resources/images/Background_two_castles.png");
     final InputStream font = getClass().getResourceAsStream("../resources/fonts/LuckiestGuy-Regular.ttf");
-    final InputStream darkModeSettings = getClass().getResourceAsStream("../resources/images/settings-dark-mode.png");
-    final InputStream lightModeSettings = getClass().getResourceAsStream("../resources/images/settings-light-mode.png");
+    final URL darkModeSettings = getClass().getResource("../resources/images/settings-dark-mode.png");
+    final URL lightModeSettings = getClass().getResource("../resources/images/settings-light-mode.png");
 
     public String getClickSoundPath() {
         System.out.println(clickSoundPath);
@@ -49,7 +49,7 @@ public class ResourceLoader {
         System.out.println("7!");
         return gamemodesBackgroundImage;
     }
-    public InputStream getSelectgraphBackgroundImage() {
+    public URL getSelectgraphBackgroundImage() {
         System.out.println("8!");
         return selectgraphBackgroundImage;
     }
@@ -57,11 +57,11 @@ public class ResourceLoader {
         System.out.println("9!");
         return font;
     }
-    public InputStream getDarkModeSettings() {
+    public URL getDarkModeSettings() {
         System.out.println("10!");
         return darkModeSettings;
     }
-    public InputStream getLightModeSettings() {
+    public URL getLightModeSettings() {
         System.out.println("11!");
         return lightModeSettings;
     }

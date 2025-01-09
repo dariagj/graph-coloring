@@ -4,6 +4,7 @@ import javafx.application.Application;
 import javafx.scene.text.Font;
 import javafx.stage.Stage;
 import ui.components.Settings;
+import ui.scenes.Game;
 import ui.scenes.Kingdom;
 import ui.scenes.RandomGraph;
 import ui.scenes.SceneManager;
@@ -26,7 +27,8 @@ public class App extends Application {
         // currentMode = Mode.NORMAL_MODE;
         // stage.setScene(gameScene(graph));
         // Main scene and stage setup
-        stage.setScene(RandomGraph.init());
+        // Game.currentMode = Game.Mode.RANDOM_ORDER_UNDO;
+        stage.setScene(Kingdom.init());
         stage.setTitle("Random Graph Visualization");
         stage.show();
 

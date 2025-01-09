@@ -16,7 +16,7 @@ public class HintButton extends Button{
         this.setText("HINT");
         this.getStyleClass().addAll("game-scene-button", "hint-button");
         this.setOnAction(e -> {
-                giveHint();
+                GraphComponent.showHint(giveHint());
             });
     }
       // Provide a hint for the player based on the current graph state

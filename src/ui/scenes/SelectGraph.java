@@ -35,12 +35,6 @@ public class SelectGraph {
                 SceneManager.getInstance().switchScene(randomGraphScene);
             });
         
-            // Set background image
-            ImageView backgroundImage = new ImageView(new Image(ResourceLoader.getInstance().getSelectgraphBackgroundImage()));
-            backgroundImage.setFitWidth(1440); // Make the image fit the scene dimensions
-            backgroundImage.setFitHeight(850);
-            backgroundImage.setPreserveRatio(false);
-        
             // Layout for buttons
             HBox buttonContainer = new HBox(150, chooseGraphButton, randomGraphButton);
             buttonContainer.setAlignment(Pos.CENTER);
@@ -58,11 +52,11 @@ public class SelectGraph {
             BPRoot.setCenter(contentLayout);
 
             // Root layout
-            BorderPane root = new BorderPane();
-            root.getChildren().addAll(backgroundImage, BPRoot);
+            BPRoot.setStyle("-fx-background-image: url('" + ResourceLoader.getInstance().getSelectgraphBackgroundImage() + "');" +
+                "-fx-background-size: cover;");
         
             // Initialize scene
-            Scene mainScene = new Scenes().createSceneWithStyles(root, 1440, 850);
+            Scene mainScene = new Scenes().createSceneWithStyles(BPRoot, 1440, 850);
             return mainScene;
         }    
 }

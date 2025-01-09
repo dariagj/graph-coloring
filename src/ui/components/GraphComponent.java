@@ -87,7 +87,7 @@ public class GraphComponent {
     }
 
     // Display a hint message temporarily on the screen
-    private void showHint(String message) {
+    public static void showHint(String message) {
         Label hint = new Label(message);
         hint.setStyle("-fx-background-color: #ffebee; -fx-padding: 5px; -fx-border-color: #a10d74; -fx-font-size: 24");
         hint.setLayoutX(225);

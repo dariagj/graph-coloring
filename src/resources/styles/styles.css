@@ -8,6 +8,10 @@
     -fx-background-position: center;
 }
 
+#settings-icon {
+
+}
+
 /* I think that makes sense (Andrew) */
 .button {
     -fx-cursor: hand;

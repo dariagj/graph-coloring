@@ -7,8 +7,12 @@ import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
+import javafx.scene.layout.AnchorPane;
+import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Pane;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
@@ -33,27 +37,20 @@ public class Settings {
     Scene popupScene;
     Stage popupStage;
     // Add settings button to the game scene
-    public StackPane addSettingsToGame() {
-        ImageView settingsIcon;
-        ResourceLoader rLoader = ResourceLoader.getInstance();
-        if (Scenes.isDarkMode) { // Load appropriate settings icon base on mode (D/L)
-            settingsIcon = new ImageView(new Image(rLoader.getDarkModeSettings()));
-        } else {
-            settingsIcon = new ImageView(new Image(rLoader.getLightModeSettings()));
-        }
-        settingsIcon.setFitWidth(50);
-        settingsIcon.setFitHeight(40);
+    public AnchorPane addSettingsToGame() {
+        Region settingsIcon = new Region();
+        settingsIcon.setId("settings-icon");
+        settingsIcon.setPrefSize(50, 40);
     
-        StackPane settingsPane = new StackPane(settingsIcon);
-        settingsPane.setPrefSize(50, 40);
+        AnchorPane settingsPane = new AnchorPane(settingsIcon);
+        AnchorPane.setTopAnchor(settingsIcon, 10.0);  // Position 10px from the top
+        AnchorPane.setRightAnchor(settingsIcon, 10.0); // Position 10px from the right
 
         // Open settings popup and stop timer when pane is open
         settingsPane.setOnMouseClicked(e -> {
             showInGameSettingsPopup();
             if(Game.getGameTimer() != null) Game.getGameTimer().stop();
         });
-        StackPane.setAlignment(settingsIcon, Pos.TOP_RIGHT); // Align setting icon to the top right of the game
-        StackPane.setMargin(settingsIcon, new Insets(10));
         // gameWindow.setTop(settingsPane);
 
         return settingsPane;
@@ -148,12 +145,12 @@ public class Settings {
         settingsPanel.setCenter(contentBox);
     
         // Apply current mode (light/dark)
-        popupScene = new Scenes().createSceneWithStyles(settingsPanel, 1440, 850);
+        popupScene = new Scenes().createSceneWithStyles(settingsPanel);
     
     }
      // Show the in game settins popup
     private void showInGameSettingsPopup() {
-        Stage popupStage = new Stage();
+        popupStage = new Stage();
         popupStage.initOwner(SceneManager.getInstance().getPrimaryStage()); // Set the primary stage as the owner
         popupStage.initModality(Modality.APPLICATION_MODAL); // Make the popup modal
         popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations

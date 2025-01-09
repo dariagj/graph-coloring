@@ -71,10 +71,12 @@ public class Kingdom {
         BorderPane.setAlignment(centerLayout, Pos.CENTER);
         BPRoot.setCenter(centerLayout);
         
+
         // Add components to root
         root.getChildren().addAll(backgroundPane, BPRoot);
+        BorderPane actualRoot = new BorderPane(root);
 
-        Scene menuScene = new Scenes().createSceneWithStyles(root, 1440, 850);
+        Scene menuScene = new Scenes().createSceneWithStyles(actualRoot, 1440, 850);
         return menuScene;
     }        
 }
