@@ -203,29 +203,26 @@ public class Graph {
 		return upperBound + 1; // Since colors start from 0
 	}
 
+
 	
-	public static boolean isBipartiteAndColor(int[][] graph, int[] colors) {
-        // Queue for BFS traversal
+    //Detect if the graph is bipartite and save the chromatic number.
+    
+    public boolean isBipartite() {
+        int[] colors = new int[vertexCount + 1]; // Colors array for checking
+        Arrays.fill(colors, -1); // Initialize all vertices as uncolored (-1)
+
+        // Perform BFS to check bipartiteness
         Queue<Integer> queue = new LinkedList<>();
-        
-        // Initialize all vertices as uncolored (-1)
-        Arrays.fill(colors, -1);
-        
-        // Iterate through all nodes to handle disconnected graphs
-        for (int start = 0; start < graph.length; start++) {
-            if (colors[start] == -1) { // If the node is uncolored
+        for (int start = 1; start <= vertexCount; start++) {
+            if (colors[start] == -1) { // Start BFS for each connected component
                 queue.add(start);
                 colors[start] = 0; // Assign the first color (0)
 
-                // BFS
                 while (!queue.isEmpty()) {
                     int node = queue.poll();
-
-                    // Iterate over neighbors
-                    for (int neighbor : graph[node]) {
+                    for (int neighbor : adjacencyList.get(node)) {
                         if (colors[neighbor] == -1) {
-                            // Assign the opposite color to the neighbor
-                            colors[neighbor] = 1 - colors[node];
+                            colors[neighbor] = 1 - colors[node]; // Assign opposite color
                             queue.add(neighbor);
                         } else if (colors[neighbor] == colors[node]) {
                             // If a neighbor has the same color, the graph is not bipartite
@@ -235,27 +232,23 @@ public class Graph {
                 }
             }
         }
-        return true; // The graph is bipartite and successfully colored
+
+        // If the graph is bipartite, set chromatic number to 2
+        chromaticNumber = 2;
+        return true;
     }
-    // public static void main(String[] args) {
-    //     // Example: Adjacency list representation of a bipartite graph
-    //     int[][] graph = {
-    //         {1, 3}, // Neighbors of vertex 0
-    //         {0, 2}, // Neighbors of vertex 1
-    //         {1, 3}, // Neighbors of vertex 2
-    //         {0, 2}  // Neighbors of vertex 3
-    //     };
 
-        int[] colors = new int[graph.length]; // Array to store colors for each vertex
-
-        // Check if the graph is bipartite and color it
-        if (isBipartiteAndColor(graph, colors)) {
-            System.out.println("The graph is bipartite. Colors assigned to vertices:");
-            for (int i = 0; i < colors.length; i++) {
-                System.out.println("Vertex " + i + ": Color " + colors[i]);
-            }
+    
+    //Determines the chromatic number by checking if the graph is bipartite or using other algorithms.
+     
+    public void calculateChromaticNumber() {
+        if (isBipartite()) {
+            System.out.println("The graph is bipartite. Chromatic number set to 2.");
         } else {
-            System.out.println("The graph is not bipartite.");
+            // If not bipartite, calculate using backtracking or another method
+            chromaticNumber = backtrackingExact();
+            System.out.println("The graph is not bipartite. Chromatic number (Backtracking): " + chromaticNumber);
         }
     }
 }
+
