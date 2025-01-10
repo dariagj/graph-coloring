@@ -232,13 +232,13 @@ public class GraphComponent {
 
             int bestCrossings = Integer.MAX_VALUE;
             Map<Integer, NodePos> bestPositions = null;
-            int runs = 3; // Number of runs, adjust as needed
+            int runs = 25; // Number of runs, adjust as needed
 
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
 
                 // Optionally apply crossing minimization
-                if (connectedComponent.size() <= 20) {
+                if (connectedComponent.size() <= 60) {
                     minimizeCrossings(connectedComponent);
                 }
 
@@ -302,6 +302,15 @@ public class GraphComponent {
             node.setX(pos.x);
             node.setY(pos.y);
             node.getPane().setLayoutX(node.getX()); // Update visual pos. in layout
+            node.getPane().setLayoutY(node.getY());
+        }
+    }
+
+    private void randomPositions(Set<Node> component, double centerX, double centerY, double radius) {
+        for(Node node : component) {
+            node.setX(Math.random() * radius);
+            node.setY(Math.random() * radius);
+            node.getPane().setLayoutX(node.getX());
             node.getPane().setLayoutY(node.getY());
         }
     }
@@ -443,7 +452,7 @@ public class GraphComponent {
 
         // Assign initial random positions
         // Use circular initialization
-        initializeCircularPositions(component, radius, centerX, centerY);
+        randomPositions(component, radius, centerX, centerY);
 
         for (int i = 0; i < iterations; i++) {
             for (Node v : component) { // Reset displacement vector
