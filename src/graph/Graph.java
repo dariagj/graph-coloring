@@ -202,6 +202,8 @@ public class Graph {
 		}
 		return upperBound + 1; // Since colors start from 0
 	}
+
+	
 	public static boolean isBipartiteAndColor(int[][] graph, int[] colors) {
         // Queue for BFS traversal
         Queue<Integer> queue = new LinkedList<>();
@@ -235,22 +237,14 @@ public class Graph {
         }
         return true; // The graph is bipartite and successfully colored
     }
-
-    // Visualization (optional): Create a JavaFX application to display the graph
-    public static void visualizeGraph(int[][] graph, int[] colors) {
-        // This part of the code can be extended to visualize the graph using JavaFX
-        // For example: render nodes as circles and edges as lines, with nodes colored based on the `colors` array
-        System.out.println("Visualization not implemented. Use JavaFX to show nodes and edges.");
-    }
-
-    public static void main(String[] args) {
-        // Example: Adjacency list representation of a bipartite graph
-        int[][] graph = {
-            {1, 3}, // Neighbors of vertex 0
-            {0, 2}, // Neighbors of vertex 1
-            {1, 3}, // Neighbors of vertex 2
-            {0, 2}  // Neighbors of vertex 3
-        };
+    // public static void main(String[] args) {
+    //     // Example: Adjacency list representation of a bipartite graph
+    //     int[][] graph = {
+    //         {1, 3}, // Neighbors of vertex 0
+    //         {0, 2}, // Neighbors of vertex 1
+    //         {1, 3}, // Neighbors of vertex 2
+    //         {0, 2}  // Neighbors of vertex 3
+    //     };
 
         int[] colors = new int[graph.length]; // Array to store colors for each vertex
 
@@ -263,8 +257,5 @@ public class Graph {
         } else {
             System.out.println("The graph is not bipartite.");
         }
-
-        // Call visualization function if needed
-        // visualizeGraph(graph, colors);
     }
 }
