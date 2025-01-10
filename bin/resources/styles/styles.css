@@ -163,7 +163,7 @@
 #toggle-container {
     -fx-pref-width: 180;
     -fx-max-height: 30;
-    -fx-translate-y: 5;
+    -fx-translate-y: 15;
 }
 
 #top-labels{
