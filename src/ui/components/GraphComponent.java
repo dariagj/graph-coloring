@@ -491,7 +491,7 @@ public class GraphComponent {
                 double displacement = Math.sqrt(dx * dx + dy * dy) + 0.01;
 
                 double limitedDist = Math.min(displacement, temperature);
-                v.setDx(v.getDx() + (dx / displacement) * limitedDist);
+                v.setX(v.getX() + (dx / displacement) * limitedDist);
                 v.setY(v.getY() + (dy / displacement) * limitedDist);
 
                 // Constrain positions within the radius bounds

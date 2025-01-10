@@ -5,15 +5,10 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
 import javafx.scene.layout.AnchorPane;
-import javafx.scene.layout.Border;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
-import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
-import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
@@ -23,8 +18,6 @@ import ui.scenes.GameModes;
 import ui.scenes.RulesScene;
 import ui.scenes.SceneManager;
 import ui.scenes.Scenes;
-import util.ClickSound;
-import util.ResourceLoader;
 import util.RestartGame;
 
 public class Settings {
