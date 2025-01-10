@@ -269,7 +269,7 @@ public class GraphComponent {
                         Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
 
                 // Step 2: Minimize edge crossings for smaller components
-                if (component.size() <= 10) {
+                if (component.size() <= 50) {
                     minimizeCrossings(component);
                 }
 

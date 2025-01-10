@@ -6,25 +6,24 @@
     "configurations": [
         {
             "type": "java",
-            "name": "App for Daria",
+            "name": "App for D",
             "request": "launch",
             "mainClass": "app.App",
             "projectName": "graph-coloring_af636770",
-            "args": "4",
             "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",
-            "name": "ReadGraph",
+            "name": "Graph",
             "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring-1_77973de5"
+            "mainClass": "graph.Graph",
+            "projectName": "graph-coloring-1_34efc254"
         },
         {
             "type": "java",
-            "name": "App",
+            "name": "App for Timea",
             "request": "launch",
-            "mainClass": "App",
+            "mainClass": "app.App",
             "projectName": "graph-coloring-1_34efc254",
             "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
