@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Graph",
+            "request": "launch",
+            "mainClass": "graph.Graph",
+            "projectName": "graph-coloring-1_34efc254"
+        },
+        {
+            "type": "java",
             "name": "App for Timea",
             "request": "launch",
             "mainClass": "app.App",
