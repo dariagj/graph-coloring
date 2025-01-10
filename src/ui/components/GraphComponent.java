@@ -232,13 +232,13 @@ public class GraphComponent {
 
             int bestCrossings = Integer.MAX_VALUE;
             Map<Integer, NodePos> bestPositions = null;
-            int runs = 3; // Number of runs, adjust as needed
+            int runs = 20; // Number of runs, adjust as needed
 
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
 
                 // Optionally apply crossing minimization
-                if (connectedComponent.size() <= 20) {
+                if (connectedComponent.size() <= 60) {
                     minimizeCrossings(connectedComponent);
                 }
 
@@ -269,7 +269,7 @@ public class GraphComponent {
                         Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
 
                 // Step 2: Minimize edge crossings for smaller components
-                if (component.size() <= 10) {
+                if (component.size() <= 50) {
                     minimizeCrossings(component);
                 }
 
