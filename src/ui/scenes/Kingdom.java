@@ -58,7 +58,6 @@ public class Kingdom {
 
         playButton.setOnAction(event -> {
             event.consume();
-            // System.out.println("Play button clicked!");
             // Change to the scene for the menus
             SceneManager.getInstance().switchScene(RulesScene.init());
         });

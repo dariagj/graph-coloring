@@ -48,26 +48,22 @@ public class GameModes {
     
         Button buttonRandomOrder = new Button("RANDOM ORDER");
         buttonRandomOrder.getStyleClass().addAll("game-button", "brown");
-        
     
         Button buttonRandomMode = new Button("RANDOM MODE");
         buttonRandomMode.getStyleClass().addAll("game-button", "blue");
     
         // Set button actions
         buttonNormal.setOnAction(e -> {
-            
             Game.currentMode = Game.Mode.NORMAL_MODE;
             SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
         buttonUndo.setOnAction(e -> {
-            
             Game.currentMode = Game.Mode.RANDOM_ORDER_UNDO;
             SceneManager.getInstance().switchScene(SelectGraph.init());
         });
     
-        buttonRandomOrder.setOnAction(e -> {
-            
+        buttonRandomOrder.setOnAction(e -> {           
             Game.currentMode = Game.Mode.RANDOM_ORDER;
             SceneManager.getInstance().switchScene(SelectGraph.init());
         });
@@ -87,7 +83,7 @@ public class GameModes {
     
         // Combine all elements (title, buttons)-int the center
         BorderPane BPRoot = new BorderPane();
-        VBox centerLayout = new VBox(30, titleBox, modesPane);     
+        VBox centerLayout = new VBox(90, titleBox, modesPane);     
         BorderPane.setAlignment(centerLayout, Pos.TOP_RIGHT);
         BPRoot.setCenter(centerLayout);
 

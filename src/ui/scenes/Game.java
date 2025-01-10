@@ -52,44 +52,34 @@ public class Game {
         return centerPane;
     }
 
-
-
     public static Scene init(Graph graph) {
         BorderPane gameWindow = new BorderPane();
         GraphComponent.getInstance().setGraph(graph);
 
         ColorPalette colorPalette = ColorPalette.getInstance();
+        colorPalette.getStyleClass().add("color-palette");
         gameWindow.setLeft(colorPalette);
 
         // Show game timer
         Pane timerPane = new Pane();
-        timerPane.setLayoutX(400);
+        timerPane.setLayoutX(55);
         timerPane.setLayoutY(20);
-        timerPane.setPrefSize(180, 60);
-        // timerPane.setStyle("-fx-background-color: #7A42F4; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 20; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center; ");
-        timerPane.getStyleClass().add("timer-pane");
-
+        
         ScoreManager scoreManager = ScoreManager.getInstance();
         Pane scoreBox = new Pane(scoreManager.getLabel()); 
-        scoreBox.setPrefSize(180, 60);
-        scoreBox.setLayoutX(700);
+        scoreBox.setLayoutX(285);
         scoreBox.setLayoutY(20);
-        scoreBox.getStyleClass().add("score-pane");
-
-        // Label scorePaneLabel = new Label("Score: " + scoreManager.getFinalScore());
-        // scoreBox.setStyle("-fx-background-color: #78DFFF; -fx-border-radius: 20; -fx-background-radius: 20; -fx-padding: 10; -fx-pref-width: 180; -fx-pref-height: 60; -fx-text-fill: #FFFFFF; -fx-font-family: \"Luckiest Guy\"; -fx-font-size: 24; -fx-alignment: center;");
-        // scorePaneLabel.getStyleClass().add("score-pane");
-
-        // scoreBox.getChildren().add(scorePaneLabel);
+        scoreManager.getLabel().getStyleClass().add("score-pane-label");
 
         gameTimer = new GameTimer(timerPane, scoreManager);
         gameTimer.start();
+        gameTimer.timerLabel.getStyleClass().add("game-timer");
         
         gameWindow.getChildren().add(scoreBox);
         BorderPane.setAlignment(scoreBox, Pos.TOP_CENTER);
         gameWindow.getChildren().add(timerPane);
         BorderPane.setAlignment(timerPane, Pos.TOP_LEFT);
-    
+
         // Create pane to render graph
         Graph currentGraph = GraphComponent.getInstance().getGraph();
         Pane graphPane = GraphComponent.getInstance().createGraphPane(graph, orderMatters(), GRAPH_PANE_WIDTH, GRAPH_PANE_HEIGHT);
@@ -123,7 +113,6 @@ public class Game {
             finishButton.setOnAction(e -> {
                 if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) {
                     Warning warning = new Warning("To finish the game, first color every node");
-                    // finishGame();
                 }
                 else {
                     // :D
@@ -158,18 +147,18 @@ public class Game {
         gameWindow.setBottom(bottomButtons);
 
         calculateChromaticNumber();
-                // int chromaticNumber = currentGraph.backtrackingExact()
-                // Create scene with styling
-                Scene gameScene = new Scenes().createSceneWithStyles(gameWindow, 1440, 850);
-                return gameScene;
-            }    
+        // int chromaticNumber = currentGraph.backtrackingExact()
+        // Create scene with styling
+        Scene gameScene = new Scenes().createSceneWithStyles(gameWindow, 1440, 850);
+        return gameScene;
+    }    
         
-            public static boolean orderMatters() {
-                return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
-            }
+    public static boolean orderMatters() {
+        return currentMode == Mode.RANDOM_ORDER || currentMode == Mode.RANDOM_ORDER_UNDO;
+    }
         
-            private static void calculateChromaticNumber() {
-         Task<Integer> task = new Task<>() {
+    private static void calculateChromaticNumber() {
+        Task<Integer> task = new Task<>() {
             @Override
             protected Integer call() throws Exception {
                 return GraphComponent.getInstance().getGraph().backtrackingExact();

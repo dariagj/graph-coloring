@@ -47,65 +47,59 @@ public class FileSelection {
     
         // Retrieve graph name from specified folder
         List<String> graphFiles = getGraphFileNames(App.GRAPH_FOLDER_PATH);
-                // Display message if no graph is found
-                if (graphFiles.isEmpty()) {
-                    Label noFilesLabel = new Label("No graph files found in the folder.");
-                    noFilesLabel.setId("no-files-label");
-                    filesGrid.add(noFilesLabel, 0, 0);
-                } else {
-                    for (int i = 0; i < graphFiles.size(); i++) {
-                        String fileName = graphFiles.get(i);
-                        Button fileButton = new Button(fileName);
-                        fileButton.getStyleClass().add("file-button");
-                        // Load the graph from file and switch to game scene where it is dislayed
-                        fileButton.setOnAction(e -> {
-                            Graph graph = getGraphFromFile(fileName);
-                            SceneManager.getInstance().switchScene(Game.init(graph));
-                        });
-                        filesGrid.add(fileButton, i % 5, i / 5); // 5 columns
-                    }
-                }
-        
-                VBox background = new VBox(header, filesGrid);
-                background.setId("background");
-                background.setLayoutX(90);
-                background.setLayoutY(135);
-            
-                // Button previousPageButton = new Button("Previous Page");
-                // previousPageButton.setId("nav-button");
-                // Page indicator
-                Label pageIndicator = new Label("1/1");
-                pageIndicator.setId("page-indicator");
-            
-                // Button nextPageButton = new Button("Next Page");
-                // nextPageButton.setId("nav-button");
-            
-                // HBox footer = new HBox(previousPageButton, pageIndicator, nextPageButton);
-                HBox footer = new HBox(pageIndicator);
-                footer.setId("footer");
-        
-                // Main layout combining background and footer
-                VBox mainLayout = new VBox(background, footer);
-                mainLayout.setAlignment(Pos.CENTER);
-            
-                // Border pane structuring entire screen
-                BorderPane fullScreen = new BorderPane();
-                fullScreen.setCenter(mainLayout); // Place main layout to center
-                fullScreen.setBottom(new BackButton(SelectGraph.init())); // Back button at the bottom
-                BorderPane.setAlignment(new BackButton(SelectGraph.init()), Pos.BOTTOM_LEFT);
-        
-                // Creates scene and applies styles
-                Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
-                
-                return menuScene;
+        // Display message if no graph is found
+        if (graphFiles.isEmpty()) {
+            Label noFilesLabel = new Label("No graph files found in the folder.");
+            noFilesLabel.setId("no-files-label");
+            filesGrid.add(noFilesLabel, 0, 0);
+        } else {
+            for (int i = 0; i < graphFiles.size(); i++) {
+                String fileName = graphFiles.get(i);
+                Button fileButton = new Button(fileName);
+                fileButton.getStyleClass().add("file-button");
+                // Load the graph from file and switch to game scene where it is dislayed
+                fileButton.setOnAction(e -> {
+                    Graph graph = getGraphFromFile(fileName);
+                    SceneManager.getInstance().switchScene(Game.init(graph));
+                });
+                filesGrid.add(fileButton, i % 5, i / 5); // 5 columns
             }
-                // start getting files and names methods 
-            public static Graph getGraphFromFile(String file) {
-                ReadGraph graphReader = new ReadGraph();
-                return graphReader.getGraph(file); // Read and return graph from file
-            }
-                // Get the name of graph files from a specific folder
-            private static List<String> getGraphFileNames(String folderPath) {
+        }
+
+        VBox background = new VBox(header, filesGrid);
+        background.setId("background");
+        background.setLayoutX(90);
+    
+        // Page indicator
+        Label pageIndicator = new Label("1/1");
+        pageIndicator.setId("page-indicator");
+        HBox footer = new HBox(pageIndicator);
+        footer.setId("footer");
+
+        // Main layout combining background and footer
+        VBox mainLayout = new VBox(background, footer);
+        mainLayout.setAlignment(Pos.CENTER);
+    
+        // Border pane structuring entire screen
+        BorderPane fullScreen = new BorderPane();
+        fullScreen.setCenter(mainLayout); // Place main layout to center
+        fullScreen.setBottom(new BackButton(SelectGraph.init())); // Back button at the bottom
+        BorderPane.setAlignment(new BackButton(SelectGraph.init()), Pos.BOTTOM_LEFT);
+
+        // Creates scene and applies styles
+        Scene menuScene = new Scenes().createSceneWithStyles(fullScreen, 1440, 850);// Apply light mode by default
+        
+        return menuScene;
+    }
+
+    // start getting files and names methods 
+    public static Graph getGraphFromFile(String file) {
+        ReadGraph graphReader = new ReadGraph();
+        return graphReader.getGraph(file); // Read and return graph from file
+    }
+    
+    // Get the name of graph files from a specific folder
+    private static List<String> getGraphFileNames(String folderPath) {
         List<String> fileNames = new ArrayList<>(); // List to store file names
         File folder = new File(folderPath);
 

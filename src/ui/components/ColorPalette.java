@@ -10,7 +10,6 @@ import javafx.scene.control.Label;
 import javafx.geometry.Insets;
 import java.util.Arrays;
 
-
 public class ColorPalette extends VBox {
     private static final Color[] BASE_COLORS = {
         Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,
@@ -24,7 +23,9 @@ public class ColorPalette extends VBox {
         Color.ORCHID, Color.DARKVIOLET, Color.PURPLE, Color.INDIGO, Color.DARKSLATEBLUE,
         Color.LIGHTGRAY, Color.SILVER, Color.DIMGRAY, Color.SLATEGRAY, Color.DARKSLATEGRAY
     };
+    
     private static ColorPalette instance = new ColorPalette();
+    
     public static ColorPalette getInstance() {
         return instance;
     }
@@ -43,7 +44,7 @@ public class ColorPalette extends VBox {
 
         // Create title label
         Label titleLabel = new Label("COLORS");
-        titleLabel.setStyle("-fx-text-stroke: #FFFFFF; -fx-text-stroke-weight: 2; -fx-alignment: center");
+        titleLabel.setStyle("-fx-alignment: center; -fx-font-size: 32; -fx-padding: 10; -fx-text-fill: black");
         titleLabel.setLayoutX(90);
         titleLabel.setLayoutY(157);
         titleLabel.setMaxSize(280, 65);
@@ -51,9 +52,9 @@ public class ColorPalette extends VBox {
         // Create color picker button
         VBox buttonContainer = new VBox(5);
         buttonContainer.setPadding(new Insets(5));
-        
+         
         Label pickColorLabel = new Label("PICK COLOR");
-        pickColorLabel.setStyle("-fx-padding: 10; -fx-background-color: #E8E8E8; -fx-background-radius: 5; -fx-alignment: center");
+        pickColorLabel.setStyle("-fx-padding: 10; -fx-background-color: #E8E8E8; -fx-background-radius: 5; -fx-alignment: center; -fx-font-size: 24;");
         pickColorLabel.setMaxSize(250, 35);
         pickColorLabel.setLayoutY(244);
         
@@ -63,7 +64,7 @@ public class ColorPalette extends VBox {
         colorContainer.setHgap(10);
         colorContainer.setVgap(16);
         colorContainer.setLayoutX(104);
-        colorContainer.setLayoutY(301);
+        colorContainer.setLayoutY(300);
         colorContainer.setMaxSize(250, 486);
                     
         // Get available colors and create rectangles
@@ -89,13 +90,14 @@ public class ColorPalette extends VBox {
         }
         
         buttonContainer.getChildren().addAll(pickColorLabel, colorContainer);
-        
+
         // Add everything to the palette
-        this.getChildren().addAll(titleLabel, buttonContainer);
-        this.setStyle("-fx-background-color: #07A0AB; -fx-padding: 10; -fx-background-radius: 20;");
-        this.setMaxSize(280, 700);
-        this.setLayoutX(90); 
-        this.setLayoutY(140);
+        this.getChildren().addAll(titleLabel, buttonContainer); 
+        
+        // this.setStyle("-fx-background-color: #07A0AB; -fx-padding: 10; -fx-background-radius: 20;");
+        // this.setMaxSize(280, 700);
+        // this.setLayoutX(90); 
+        // this.setLayoutY(140);
     }
     
     private void selectColor(Color color) {

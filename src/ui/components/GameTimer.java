@@ -9,7 +9,7 @@ import util.Timer;
 import util.ScoreManager;
 
 public class GameTimer extends Timer {
-    private Label timerLabel;
+    public Label timerLabel;
     protected ScoreManager scoreManager;
     public GameTimer(Pane root, ScoreManager scoreManager) {
         this.secondsElapsed = 0;

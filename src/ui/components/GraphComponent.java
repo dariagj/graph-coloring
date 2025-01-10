@@ -64,19 +64,23 @@ public class GraphComponent {
     public Node getSelectedNode() {
         return selectedNode;
     }  
+    
     Graph graph;
 
     public Graph getGraph() {
         return graph;
     }
+    
     public void setGraph(Graph graph) {
         this.graph = graph;
     }
 
     private IntegerProperty nodeNumberListener = new SimpleIntegerProperty();
+    
     public IntegerProperty getNodeNumberListener() {
         return nodeNumberListener;
     }
+    
     private Color[] getAdjacentColors(Node node) {
         ArrayList<Color> colors = new ArrayList<>(); // List to store adjacent node colors
 
