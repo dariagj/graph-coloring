@@ -1,0 +1,303 @@
+.root {
+    -fx-background-color: #FFFFFF;
+    -fx-text-fill: #000000;
+    -fx-font-family: "Luckiest Guy";
+}
+
+.button-box {
+    -fx-padding: 20;
+    -fx-font-size: 18px;
+}
+
+.main-button {
+    -fx-background-color: #f0bbca;
+    -fx-text-fill: #000000;
+    -fx-font-size: 18px;
+    -fx-padding: 10px 20px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.main-button:hover {
+    -fx-background-color: #e0aab9;
+}
+
+.graph-select-button {
+    -fx-background-color: #f0bbca;
+    -fx-text-fill: #000000;
+    -fx-font-size: 18px;
+    -fx-padding: 10px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-background-radius: 5px;
+}
+
+.graph-select-button:hover {
+    -fx-background-color: #e0aab9;
+}
+
+.mode-toggle-button {
+    -fx-background-color: transparent;
+    -fx-text-fill: #000000;
+    -fx-font-size: 14px;
+    -fx-padding: 5px 10px;
+}
+
+.mode-toggle-button:hover {
+    -fx-background-color: #e0aab9;
+}
+
+
+.selection-label {
+    -fx-text-fill: #000000;
+    -fx-font-size: 16px;
+}
+
+.text-field {
+    -fx-background-color: #F0F0F0;
+    -fx-text-fill: #000000;
+    -fx-padding: 5px;
+    -fx-border-color: #CCCCCC;
+    -fx-border-radius: 3px;
+    -fx-background-radius: 3px;
+}
+.text-field:focused {
+    -fx-border-color: #000000;
+}
+
+.graph-node {
+    -fx-fill: #FFFFFF;
+    -fx-stroke: #000000;
+    -fx-stroke-width: 2;
+}
+
+.graph-node:hover {
+    -fx-stroke: #FF0000;
+}
+
+.node-selected {
+    -fx-stroke: #0000FF;
+}
+
+.node-text {
+    -fx-fill: #000000;
+    -fx-font-size: 12px;
+}
+
+.graph-edge {
+    -fx-stroke: #000000;
+    -fx-stroke-width: 1.5;
+}
+
+.warning-label {
+    -fx-background-color: #ffebee;
+    -fx-padding: 5px;
+    -fx-border-color: #ef5350;
+    -fx-text-fill: #000000;
+    -fx-font-size: 12px;
+}
+
+/* Toggle Switch Styling */
+.mode-toggle {
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+
+.mode-toggle > .region {
+    -fx-background-radius: 15px;
+    -fx-background-color: #ddd;
+}
+
+.root.dark .mode-toggle > .region {
+    -fx-background-color: #555;
+}
+
+/* Switch Styling */
+.region {
+    -fx-background-color: #ddd;
+    -fx-background-radius: 15px;
+    -fx-effect: dropshadow(one-pass-box, black, 2, 0, 0, 0);
+    -fx-cursor: pointer;
+    -fx-pref-width: 50px;
+    -fx-pref-height: 25px;
+}
+
+.region:active {
+    -fx-background-color: #aaa;
+}
+
+/* Button Styling */
+.game-button {
+    -fx-text-fill: white;
+}
+
+/* Specific Colors for Game Mode Buttons */
+.game-button.purple {
+    -fx-background-color: rgba(154, 33, 180, 0.6);
+}
+
+.game-button.green {
+    -fx-background-color: rgba(42, 152, 101, 0.6);
+}
+
+.game-button.brown {
+    -fx-background-color: rgba(154, 84, 4, 0.6);
+}
+
+.game-button.blue {
+    -fx-background-color: rgba(7, 160, 171, 0.6);
+}
+
+.restart-button {
+    -fx-background-color: #D3D3D3; 
+    -fx-border-color: black; 
+    
+}
+
+#toggle-switch { 
+    -fx-background-color: #ddd;
+}
+
+.label {
+    -fx-text-fill: black;
+}
+
+/*Daria*/
+#background {
+    -fx-background-color: #07A0AB; 
+}
+
+#header-title, #header-button, .file-button, .text-input {
+    -fx-background-color: #D9D9D9; 
+}
+
+#back-button {
+    -fx-background-color: #CC484C; 
+    -fx-text-fill: white;
+    -fx-font-size: 32;
+}
+
+#back-button:hover {
+    -fx-background-color: #A13638;
+}
+
+.pick-game-mode-label {
+    -fx-text-fill: white;
+}
+
+#handle{
+    -fx-translate-X: 5;
+}
+
+/*settings*/
+.settings-popup {
+    -fx-background-color: #F2E9E1;     
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 10, 0, 2, 2); /* Subtle shadow */
+}
+
+.settings-title {
+    -fx-text-fill: black;
+    /* -fx-text-fill: #f1d8c3; For light mode */
+}
+
+.settings-close-button {
+    -fx-text-fill: black;
+    -fx-background-color: #f6e4d5;
+    -fx-border-color: black;
+}
+
+.settings-close-button:hover {
+    -fx-background-color: #cdb49f;
+}
+
+.restart-quit-button {
+    -fx-background-color: #f1d8c3;
+    -fx-font-size: 25;
+    -fx-border-color: black;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-text-fill: black;
+    -fx-pref-width: 200;
+    -fx-text-alignment: center;
+}
+
+.restart-quit-button:hover {
+    -fx-background-color: #cdb49f;
+}
+
+.finish-panel {
+    -fx-border-color: black;
+}
+
+.finish-button {
+    -fx-background-color: #2A9865; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.finish-button:hover {
+    -fx-background-color: #1f8053;
+}
+
+.undo-button {
+    -fx-background-color: #b40b0b; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.undo-button:hover {
+    -fx-background-color: #931313;
+}
+
+.redo-button {
+    -fx-background-color: #1f74be; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.redo-button:hover {
+    -fx-background-color: #155b98;
+}
+
+.reset-position-button {
+    -fx-background-color: #f8f135; 
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
+.reset-position-button:hover {
+    -fx-background-color: #d3cd21;
+}
+
+.hint-button {
+    -fx-background-color: #9A21B4; 
+    -fx-text-fill: black;
+    -fx-border-color: black;               
+}
+
+.hint-button:hover {
+    -fx-background-color: #6c0d81;
+}
+
+#rules-background {
+    -fx-background-color: #07A0AB;
+}
+
+.game-center-pane {
+    -fx-background-color: #07A0AB; 
+}
+
+.game-timer {
+    -fx-text-fill: white;
+    -fx-border-color: white; 
+}
+
+.score-pane-label {
+    -fx-text-fill: white;
+    -fx-border-color: white;    
+}
+
+.color-palette {
+    -fx-background-color: #07727A; 
+}

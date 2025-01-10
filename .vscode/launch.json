@@ -6,10 +6,11 @@
     "configurations": [
         {
             "type": "java",
-            "name": "App",
+            "name": "App for Timea",
             "request": "launch",
-            "mainClass": "App",
-            "projectName": "graph-coloring-1_34efc254"
+            "mainClass": "app.App",
+            "projectName": "graph-coloring-1_34efc254",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",
@@ -17,15 +18,7 @@
             "request": "launch",
             "mainClass": "App",
             "projectName": "graph-coloring-1_77973de5",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml"
-        },
-        {
-            "type": "java",
-            "name": "App for Daria",
-            "request": "launch",
-            "mainClass": "App",
-            "projectName": "graph-coloring_af636770",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-23-win/lib\" --add-modules javafx.controls,javafx.fxml"
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",
@@ -89,7 +82,7 @@
             "args": [
                 "2"
             ],
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml"
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",
