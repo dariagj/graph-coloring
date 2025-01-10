@@ -5,7 +5,6 @@ import javafx.scene.control.Label;
 import ui.scenes.Game;
 
 public class Warning {
-    
     // Show a temporary warning message on the center pane
     public Warning(String message) {
         Label warning = new Label(message);

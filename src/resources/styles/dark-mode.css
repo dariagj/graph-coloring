@@ -8,14 +8,6 @@
     -fx-font-size: 18px;
 }
 
-#settings-icon {
-    -fx-background-image: url("./../images/settings-dark-mode.png");
-    -fx-background-size: cover;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-size: 100% 100%;
-}
-
 .main-button {
     -fx-background-color: #333333;
     -fx-text-fill: #FFFFFF;
@@ -59,10 +51,6 @@
     -fx-text-fill: #FFFFFF;
     -fx-font-size: 16px;
 }
-
-/* .label {
-    -fx-text-fill: white;
-} */
 
 .text-field {
     -fx-background-color: #2D2D2D;
@@ -114,43 +102,25 @@
     -fx-border-color: black; 
 }
 
-#toggle-switch {
-    -fx-background-color: #444;
-}
-
 .game-button {
-    -fx-text-fill: white;
+    -fx-text-fill: black;
 }
 
 /* Specific Colors for Game Mode Buttons */
 .game-button.purple {
     -fx-background-color: rgba(127, 26, 149, 0.6);
-    -fx-font-size: 30; 
 }
 
 .game-button.green {
-    -fx-background-color: rgba(0, 97, 52, 0.6);
-    -fx-font-size: 30;
+    -fx-background-color: rgba(0, 97, 52, 0.6);    
 }
 
 .game-button.brown {
-    -fx-background-color: rgba(143, 82, 10, 0.6);
-    -fx-font-size: 30;
+    -fx-background-color: rgba(143, 82, 10, 0.6);    
 }
 
 .game-button.blue {
-    -fx-background-color: rgba(5, 62, 125, 0.6);
-    -fx-font-size: 30;
-}
-
-.node-circle {
-    -fx-stroke: #a6f07c;
-    -fx-stroke-width: 1;
-    -fx-fill: white;
-}
-
-.node-line {
-    -fx-stroke:  #a6f07c;
+    -fx-background-color: rgba(5, 62, 125, 0.6);    
 }
 
 /*Daria*/
@@ -177,7 +147,7 @@
 
 #back-button {
     -fx-background-color: #843F41;
-    -fx-text-fill: #FFFFFF;
+    -fx-text-fill: black;
     -fx-font-size: 32;
 }
 
@@ -186,18 +156,24 @@
 }
 
 .pick-game-mode-label {
-    -fx-text-fill: #FFFFFF;
+    -fx-text-fill: black;
 }
 
 #handle{
     -fx-translate-X: -5;
 }
 
+#toggle-switch {
+    -fx-background-color: #444;
+}
+
+#top-labels {
+    -fx-text-fill: #a1a1a1;
+}
+
 .files-button {
     -fx-background-color: #2E3B45;
     -fx-text-fill: #FFFFFF;
-    /* -fx-font-size: 14px;
-    -fx-padding: 10; */
 }
 
 .button:disabled {
@@ -213,17 +189,12 @@
 
 .settings-title {
     -fx-text-fill: white;
-    -fx-font-size: 35;
-    -fx-alignment: center;
 }
 
 .settings-close-button {
     -fx-text-fill: white;
     -fx-border-color: white;
     -fx-background-color: #450606;
-    -fx-font-size: 25;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
 }
 
 .settings-close-button:hover {
@@ -324,4 +295,23 @@
 
 #rules-background {
     -fx-background-color: #688BB1;
+}
+
+.game-center-pane {
+    -fx-background-color: #55789c; 
+}
+
+.game-timer {
+    -fx-text-fill: black;
+    -fx-border-color: black; 
+}
+
+.score-pane-label {
+    -fx-text-fill: black;
+    -fx-border-color: black;    
+}
+
+.color-palette {
+    -fx-background-color: rgba(19, 96, 158, 0.80); 
+    -fx-text-fill: #FFFFFF;
 }

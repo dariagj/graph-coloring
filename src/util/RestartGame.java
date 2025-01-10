@@ -13,7 +13,7 @@ import ui.scenes.Kingdom;
 import ui.scenes.SceneManager;
 
 public class RestartGame {
-     // Restarts the game by resetting the graph and game state
+    // Restarts the game by resetting the graph and game state
     public void restart() {
         System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
     
@@ -44,5 +44,4 @@ public class RestartGame {
         GraphComponent.getInstance().getUsedColors().clear();
         System.out.println("Restart completed"); // Debug print
     }
-    // end graph displaying, moving, and restarting methods
 }

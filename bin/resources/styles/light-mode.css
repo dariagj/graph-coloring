@@ -198,10 +198,13 @@
 
 .settings-title {
     -fx-text-fill: black;
+    /* -fx-text-fill: #f1d8c3; For light mode */
 }
 
 .settings-close-button {
     -fx-text-fill: black;
+    -fx-background-color: #f6e4d5;
+    -fx-border-color: black;
 }
 
 .settings-close-button:hover {

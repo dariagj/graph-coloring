@@ -9,13 +9,6 @@
     -fx-font-size: 18px;
 }
 
-#settings-icon {
-    -fx-background-image: url("./../images/settings-light-mode.png");
-    -fx-background-size: cover;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-size: 100% 100%;
-}
 .main-button {
     -fx-background-color: #f0bbca;
     -fx-text-fill: #000000;
@@ -136,8 +129,7 @@
 
 /* Button Styling */
 .game-button {
-    -fx-text-fill: black;
-    /* -fx-font-size: 30; */
+    -fx-text-fill: white;
 }
 
 /* Specific Colors for Game Mode Buttons */
@@ -171,16 +163,6 @@
     -fx-text-fill: black;
 }
 
-.node-circle {
-    -fx-stroke-width: 1;
-    -fx-stroke: black;
-    -fx-fill: white;
-}
-
-.node-line {
-    -fx-stroke: black;
-}
-
 /*Daria*/
 #background {
     -fx-background-color: #07A0AB; 
@@ -192,7 +174,7 @@
 
 #back-button {
     -fx-background-color: #CC484C; 
-    -fx-text-fill: #000000;
+    -fx-text-fill: white;
     -fx-font-size: 32;
 }
 
@@ -201,7 +183,7 @@
 }
 
 .pick-game-mode-label {
-    -fx-text-fill: #000000;
+    -fx-text-fill: white;
 }
 
 #handle{
@@ -216,10 +198,13 @@
 
 .settings-title {
     -fx-text-fill: black;
+    /* -fx-text-fill: #f1d8c3; For light mode */
 }
 
 .settings-close-button {
     -fx-text-fill: black;
+    -fx-background-color: #f6e4d5;
+    -fx-border-color: black;
 }
 
 .settings-close-button:hover {
@@ -295,7 +280,24 @@
     -fx-background-color: #6c0d81;
 }
 
-
 #rules-background {
     -fx-background-color: #07A0AB;
+}
+
+.game-center-pane {
+    -fx-background-color: #07A0AB; 
+}
+
+.game-timer {
+    -fx-text-fill: white;
+    -fx-border-color: white; 
+}
+
+.score-pane-label {
+    -fx-text-fill: white;
+    -fx-border-color: white;    
+}
+
+.color-palette {
+    -fx-background-color: #07727A; 
 }

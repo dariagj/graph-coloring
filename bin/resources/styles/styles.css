@@ -69,7 +69,6 @@
     -fx-padding: 10;
     -fx-pref-width: 895;
     -fx-pref-height: 495;
-
 }
 
 .file-button {
@@ -349,19 +348,16 @@
 
 /*Settings*/
 .settings-popup {
-    -fx-background-color: #F2E9E1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
 }
 
 .settings-title {
-    -fx-text-fill: #f1d8c3; /* For light mode */
     -fx-font-size: 35;
     -fx-alignment: center;
 }
 
 .settings-close-button {
-    -fx-background-color: #f6e4d5;
-    -fx-border-color: black;
-    -fx-text-fill: black; /* For light mode */
     -fx-font-size: 25;
     -fx-border-radius: 10;
     -fx-background-radius: 10;

@@ -8,10 +8,6 @@
     -fx-background-position: center;
 }
 
-#settings-icon {
-
-}
-
 /* I think that makes sense (Andrew) */
 .button {
     -fx-cursor: hand;
@@ -73,7 +69,6 @@
     -fx-padding: 10;
     -fx-pref-width: 895;
     -fx-pref-height: 495;
-
 }
 
 .file-button {
@@ -99,6 +94,8 @@
     -fx-pref-width: 680;
     -fx-pref-height: 120;
     -fx-alignment: center;
+    -fx-translate-y: 50;
+    -fx-padding: 10;
 }
 
 #text-input {
@@ -164,10 +161,13 @@
 }
 
 #toggle-container {
-    /* -fx-padding: 20 15 26 1240; */
-    /* -fx-padding: 5; */
     -fx-pref-width: 180;
     -fx-max-height: 30;
+    -fx-translate-y: 5;
+}
+
+#top-labels{
+    -fx-font-size: 20;
 }
 
 /*Nisrine*/
@@ -185,6 +185,7 @@
     -fx-pref-height: 150; /* Taller */
     -fx-font-size: 35; 
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.3), 10, 0.5, 0, 0); /* Shadow */
+    -fx-translate-y: 50;
 }
 
 #select-graph-button {
@@ -220,6 +221,16 @@
     -fx-font-size: 20;
 }
 
+.node-circle {
+    -fx-stroke-width: 1;
+    -fx-stroke: black;
+    -fx-fill: white;
+}
+
+.node-line {
+    -fx-stroke: black;
+}
+
 /*Daria*/
 #background {
     -fx-background-radius: 15; 
@@ -230,6 +241,7 @@
     -fx-min-width: 1260;
     -fx-min-height: 606;
     -fx-alignment: center;
+    -fx-translate-y: 30;
 }
 
 #header {
@@ -291,20 +303,6 @@
     -fx-padding: 15 47;
 }
 
-#nav-button {
-    -fx-pref-width: 182;
-    -fx-pref-height: 55;
-    -fx-font-size: 18;
-    -fx-background-radius: 5; 
-    -fx-border-radius: 5;
-    -fx-cursor: hand;
-    -fx-text-fill: #000000;
-    -fx-font-style: normal;
-    -fx-font-weight: 400;
-    -fx-line-height: normal;
-    /* -fx-background-color: #D9D9D9;  */
-}
-
 #page-indicator {
     -fx-pref-width: 116;
     -fx-pref-height: 30;
@@ -314,6 +312,7 @@
     -fx-background-color: #D9D9D9; 
     -fx-background-radius: 5; 
     -fx-border-radius: 5;
+    -fx-translate-y: 30;
 }
 
 #back-button {
@@ -331,32 +330,34 @@
     -fx-translate-y: -13;
 }
 
+#random-graph-labels{
+    -fx-font-size: 20;
+}
+
 #generate-button{
     -fx-pref-width: 250;
     -fx-pref-height: 72;
-    -fx-font-size: 20;
+    -fx-font-size: 24;
     -fx-background-radius: 5; 
     -fx-border-radius: 5;
     -fx-cursor: hand;
     -fx-text-fill: #000000;
     -fx-background-color: rgba(42, 152, 101); 
+    -fx-translate-y: 25;
 }
 
 /*Settings*/
 .settings-popup {
-    -fx-background-color: #F2E9E1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
 }
 
 .settings-title {
-    -fx-text-fill: #f1d8c3; /* For light mode */
     -fx-font-size: 35;
     -fx-alignment: center;
 }
 
 .settings-close-button {
-    -fx-background-color: #f6e4d5;
-    -fx-border-color: black;
-    -fx-text-fill: black; /* For light mode */
     -fx-font-size: 25;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
@@ -378,10 +379,14 @@
     -fx-padding: 5; 
     -fx-background-radius: 20; 
     -fx-alignment: center;
+    -fx-translate-y: 30;
 }
 
 #rules-title {
-    -fx-text-fill: white;
+    -fx-text-fill: black;
+    -fx-font-size: 36px; 
+    -fx-font-weight: bold; 
+    -fx-padding: 20px;
 }
 
 .continue-button {
@@ -404,44 +409,40 @@
 
 /* Spyros */
 .game-center-pane {
-    -fx-background-color: #07A0AB; 
-    -fx-border-color: #000000; 
-    -fx-border-width: 2;
     -fx-border-radius: 20; 
     -fx-background-radius: 20;
-    -fx-pref-width: 795px; 
-    -fx-pref-height: 700px; 
+    -fx-max-width: 1150px; 
+    -fx-max-height: 700px; 
     -fx-padding: 20; 
+    -fx-translate-y: 30;
 }
 
-.timer-pane {
-    -fx-background-color: #7A42F4; 
-    -fx-border-radius: 20; 
-    -fx-background-radius: 20;
-    -fx-padding: 20 0; 
-    -fx-pref-width: 180; 
-    -fx-pref-height: 60; 
-/* }
-
-.timer-pane.label { */
-    /* -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy";  */
+.score-pane-label {
+    -fx-background-color: #9A21B4; 
+    -fx-border-radius: 10; 
+    -fx-background-radius: 10;
+    -fx-padding: 5 0; 
+    -fx-pref-width: 120; 
+    -fx-pref-height: 10; 
     -fx-font-size: 24; 
     -fx-alignment: center; 
 }
 
-.score-pane {
-    -fx-background-color: #78DFFF;  
-    -fx-border-radius: 20; 
-    -fx-background-radius: 20;
-    -fx-padding: 20 0; 
+.game-timer {
+    -fx-background-color: #9A21B4; 
+    -fx-border-radius: 10; 
+    -fx-background-radius: 10;
+    -fx-padding: 5 0; 
     -fx-pref-width: 180; 
-    -fx-pref-height: 60; 
-/* }
-
-.score-pane.label { */
-    /* -fx-text-fill: #FFFFFF; 
-    -fx-font-family: "Luckiest Guy";  */
+    -fx-pref-height: 10; 
     -fx-font-size: 24; 
-    -fx-alignment: center; 
-} 
+    -fx-alignment: center;
+}
+
+.color-palette {
+    -fx-padding: 10; 
+    -fx-background-radius: 20;
+    -fx-max-width: 280;
+    -fx-max-height: 700;
+    -fx-translate-y: 70;
+}
