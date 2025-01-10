@@ -2,10 +2,12 @@ package graph;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Random;
+import java.util.Set;
 
 public class Graph {
     private int vertexCount;
@@ -250,5 +252,47 @@ public class Graph {
             System.out.println("The graph is not bipartite. Chromatic number (Backtracking): " + chromaticNumber);
         }
     }
+
+	// Method to calculate chromatic number for a tree.
+	public int treeChromaticNumber() {
+		// Check if the graph is connected and acyclic.
+		if (!isTree()) {
+			throw new IllegalStateException("The graph is not a tree!");
+		}
+
+		// For trees:
+		// - A single vertex tree has a chromatic number of 1.
+		// - Any tree with more than one vertex has a chromatic number of 2 (bipartite).
+		return vertexCount == 1 ? 1 : 2;
+	}
+
+	private boolean isTree() {
+		Set<Integer> visited = new HashSet<>();
+
+		// Check for cycles using DFS
+		if (hasCycle(1, -1, visited)) {
+			return false; // Contains a cycle, so not a tree
+		}
+
+		// Check if all vertices are visited (graph is connected)
+		return visited.size() == vertexCount;
+	}
+
+	// DFS to detect cycles in the graph.
+	private boolean hasCycle(int current, int parent, Set<Integer> visited) {
+		visited.add(current);
+
+		for (int neighbor : adjacencyList.get(current)) {
+			if (!visited.contains(neighbor)) {
+				if (hasCycle(neighbor, current, visited)) {
+					return true; // Cycle found
+				}
+			} else if (neighbor != parent) {
+				return true; // Back edge found
+			}
+		}
+
+		return false;
+	}
 }
 
