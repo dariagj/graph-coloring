@@ -47,7 +47,7 @@ java ReadGraph.java some/path/to/the/graph.txt
 5. Enjoy. You can run your App.java file now through.
 6. (Optional) If you want to run it through console, write:
     * go to src directory first: ```cd src``` 
-    * if you have a mac: ```javac --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin $(find . -name "*.java") && java --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin $(find . -name "App.java")```
+    * if you have a mac: ```javac --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin $(find . -name "*.java") && java --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin  ./app/App.java```
   
     *  if you have windows:
         * one command: ```javac --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java; & java --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
