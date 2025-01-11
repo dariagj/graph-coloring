@@ -87,7 +87,7 @@ public class Game {
 
         // Save initial position of nodes for re-setting later
         initialNodePositions = new HashMap<Integer, NodePos>();
-        for(Node node : GraphComponent.getInstance().getNodeMap().values()) {
+        for (Node node : GraphComponent.getInstance().getNodeMap().values()) {
             NodePos pos = new NodePos();
             pos.x = node.getX(); 
             pos.y = node.getY();
@@ -106,7 +106,7 @@ public class Game {
         bottomButtons.setPadding(new Insets(10));
 
         // check if current scene requires computer order
-        if(currentMode == Mode.RANDOM_ORDER_UNDO) {
+        if (currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new UndoButton();
             Button redoButton = new RedoButton();
             Button finishButton = new FinishButton();

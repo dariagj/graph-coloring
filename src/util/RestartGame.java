@@ -31,7 +31,7 @@ public class RestartGame {
         Game.getCenterPane().getChildren().add(newGraphPane);
 
         // Initailize pos. of nodes
-        for(Node node : GraphComponent.getInstance().getNodeMap().values()) {
+        for (Node node : GraphComponent.getInstance().getNodeMap().values()) {
             NodePos pos = new NodePos();
             pos.x = node.getX(); 
             pos.y = node.getY();

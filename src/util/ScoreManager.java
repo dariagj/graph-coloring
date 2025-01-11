@@ -54,7 +54,7 @@ public class ScoreManager {
 
     public void decreaseScore(int amount) {
         score -= amount;
-        if(score < 0) score = 0;
+        if (score < 0) score = 0;
     }
 
     // Display final score using a JavaFX alert dialog

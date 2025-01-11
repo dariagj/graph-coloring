@@ -116,8 +116,8 @@ public class FileSelection {
         fileNames.sort(new Comparator<String>() {
             @Override
             public int compare(String str1, String str2) {
-                for(int i = 0; i < str1.length(); i++) {
-                    if(str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i); // COmpare characters
+                for (int i = 0; i < str1.length(); i++) {
+                    if (str1.charAt(i) != str2.charAt(i)) return str1.charAt(i) - str2.charAt(i); // COmpare characters
                 }
                 return str1.length() >= str2.length() ? 1 : -1; // Compare lengths if characters are the same
             }

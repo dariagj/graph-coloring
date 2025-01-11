@@ -90,7 +90,7 @@ public class Graph {
 		int[] colors = new int[vertexCount + 1];
 		timer.start();
 		int i = 0;
-		// for(ArrayList<Integer> vertex : adjacencyList) 
+		// for (ArrayList<Integer> vertex : adjacencyList) 
 		// 	System.out.println(i++ + ": "  + vertex);
 		
 		BnB(colors, 1, 1); //start from vertex 1 with 1 color

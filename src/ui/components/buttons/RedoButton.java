@@ -23,7 +23,7 @@ public class RedoButton extends Button {
     // Redo the last undone coloring action
     private void redoMove() {
         List<Node> undoneNodes = GraphComponent.getInstance().getUndoneNodes();
-        if(undoneNodes.isEmpty()) { // If no moves are available to redo, show message
+        if (undoneNodes.isEmpty()) { // If no moves are available to redo, show message
             Warning warning = new Warning("Redo is empty");
             return;
         }
@@ -37,13 +37,13 @@ public class RedoButton extends Button {
         usedColors.put(lastNode.getColor(), usedColors.getOrDefault(lastNode.getColor(), 0) + 1);
 
         //change back the color of the specific node
-        for(Node node : GraphComponent.getInstance().getNodeMap().values())
-            if(node.id == lastNode.id) 
+        for (Node node : GraphComponent.getInstance().getNodeMap().values())
+            if (node.id == lastNode.id) 
                 node.setColor(lastNode.getColor());
 
-            if(App.DEBUG) {
+            if (App.DEBUG) {
                 System.out.println("Colors after undo:");
-                for(Color color : usedColors.keySet()) 
+                for (Color color : usedColors.keySet()) 
                     System.out.println(color + ": " + usedColors.get(color));
             }
         

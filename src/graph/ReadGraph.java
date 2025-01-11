@@ -147,7 +147,7 @@ public class ReadGraph {
 		
 		//printing the adjacency list with connections 
 		if (DEBUG) {
-			for(int i = 0; i < n+1; i++)
+			for (int i = 0; i < n+1; i++)
 				System.out.print(adjList.get(i) + " ");
 			
 			System.out.println();

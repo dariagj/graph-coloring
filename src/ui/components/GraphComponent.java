@@ -307,7 +307,7 @@ public class GraphComponent {
     }
 
     private void randomPositions(Set<Node> component, double centerX, double centerY, double radius) {
-        for(Node node : component) {
+        for (Node node : component) {
             node.setX(Math.random() * radius);
             node.setY(Math.random() * radius);
             node.getPane().setLayoutX(node.getX());
