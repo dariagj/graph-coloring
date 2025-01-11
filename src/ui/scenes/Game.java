@@ -150,7 +150,9 @@ public class Game {
         Task<Integer> task = new Task<>() {
             @Override
             protected Integer call() throws Exception {
-                return GraphComponent.getInstance().getGraph().backtrackingExact();
+                Graph graph = GraphComponent.getInstance().getGraph();
+                graph.calculateChromaticNumber();
+                return graph.getChromaticNumber();
             }
         };
 

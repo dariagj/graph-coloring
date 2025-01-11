@@ -16,7 +16,7 @@ public class ScoreManager {
     private Label scoreLabel;
 
     public ScoreManager() {
-        score = 100; // Starting score
+        score = 5; // Starting score
         scoreLabel = new Label("" + score);
         timePenaltyCount = 0;
     }
@@ -37,19 +37,24 @@ public class ScoreManager {
     public void applyTimePenalty(int secondsElapsed) {
         if (secondsElapsed >= 120 && secondsElapsed % 20 == 0) { // Only apply penalties after 2 minutes
             //keep applying penalties dynamically every 20 seconds 
-            score -= timePenaltyRate;
+            decreaseScore(timePenaltyRate);
             timePenaltyCount++;
         }
     }
 
     // Apply a penalty for using extra colors
     public void applyExtraColorPenalty(int extraColors){
-        score -= extraColors * extraColorPenalty;
+        decreaseScore(extraColors * extraColorPenalty);
     }
 
     // Calculate and get the final score, ensuring it doesn't fall below 0
     public int getFinalScore() {
         return Math.max(score, 0);
+    }
+
+    public void decreaseScore(int amount) {
+        score -= amount;
+        if(score < 0) score = 0;
     }
 
     // Display final score using a JavaFX alert dialog
@@ -64,5 +69,6 @@ public class ScoreManager {
     // Method to reset the score for new game rounds
     public void resetScore() {
         score = 100;
+        timePenaltyCount = 0;
     }
 }

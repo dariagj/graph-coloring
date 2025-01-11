@@ -527,6 +527,9 @@ public class GraphComponent {
         if (node == null) {
             Circle circle = new Circle(CIRCLE_RADIUS); // Visual representation of the node
             circle.getStyleClass().add("node-circle");
+            circle.setFill(Color.WHITE);
+            circle.setStroke(Color.BLACK);
+            circle.setStrokeWidth(1);
 
             Pane nodePane = new Pane(circle);
             nodePane.setLayoutX(0);

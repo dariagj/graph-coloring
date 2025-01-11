@@ -223,8 +223,6 @@
 
 .node-circle {
     -fx-stroke-width: 1;
-    -fx-stroke: black;
-    -fx-fill: white;
 }
 
 .node-line {

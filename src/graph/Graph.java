@@ -45,7 +45,7 @@ public class Graph {
         Random rand = new Random();
 
         // Step 1: Create a spanning tree to ensure the graph is connected
-        for (int i = 2; i < vertexCount; i++) {
+        for (int i = 2; i <= vertexCount; i++) {
             int parent = rand.nextInt(i-1) + 1;
             addEdge(parent, i);
         }
@@ -59,6 +59,7 @@ public class Graph {
                 addEdge(v1, v2);
             }
         }
+		System.out.println(adjacencyList);
     }
 
     public boolean isTimerRunning() {
@@ -244,9 +245,12 @@ public class Graph {
     //Determines the chromatic number by checking if the graph is bipartite or using other algorithms.
      
     public void calculateChromaticNumber() {
+		if(vertexCount == 1) {chromaticNumber = 1; return;}
         if (isBipartite()) {
             System.out.println("The graph is bipartite. Chromatic number set to 2.");
-        } else {
+        } else if(isTree()){
+			System.out.println("The graph is a tree. Chromatic number set to 2.");
+		} else {
             // If not bipartite, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
             System.out.println("The graph is not bipartite. Chromatic number (Backtracking): " + chromaticNumber);
@@ -254,17 +258,6 @@ public class Graph {
     }
 
 	// Method to calculate chromatic number for a tree.
-	public int treeChromaticNumber() {
-		// Check if the graph is connected and acyclic.
-		if (!isTree()) {
-			throw new IllegalStateException("The graph is not a tree!");
-		}
-
-		// For trees:
-		// - A single vertex tree has a chromatic number of 1.
-		// - Any tree with more than one vertex has a chromatic number of 2 (bipartite).
-		return vertexCount == 1 ? 1 : 2;
-	}
 
 	private boolean isTree() {
 		Set<Integer> visited = new HashSet<>();

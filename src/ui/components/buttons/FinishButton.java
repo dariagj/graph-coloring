@@ -12,13 +12,14 @@ public class FinishButton extends Button{
         this.getStyleClass().addAll("game-scene-button", "finish-button");
         this.setOnAction(e -> {
             Graph graph = GraphComponent.getInstance().getGraph();
-                    if(graph.currentNodeNumber > graph.getVertexCount() + 1) {
-                        Warning warning = new Warning("To finish the game, first color every node");
-                // finishGame();{}
+                    if(graph.currentNodeNumber < graph.getVertexCount() + 1) {
+                        Warning warning = new Warning("To finish the game, first color every node. Current node: " + graph.currentNodeNumber + ", VC: " + graph.getVertexCount());
                     }
             else {
+                // :D
                 FinishGame finishGame = new FinishGame();
                 finishGame.finishGame();
+                //finishes game
             }
         });
     }
