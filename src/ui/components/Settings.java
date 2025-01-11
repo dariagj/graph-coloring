@@ -99,14 +99,6 @@ public class Settings {
             rulesStage.showAndWait(); // SHow rules window until closed
         });
     
-        // ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
-        // modeToggle.setOnAction(e -> {
-        //     toggleDarkMode(popupStage.getScene());
-        //     if (isDarkMode) modeToggle.setText("Switch to Light Mode");
-        //     else modeToggle.setText("Switch to Dark Mode");
-        // });
-        // contentBox.getChildren().add(modeToggle);
-    
         // Apply CSS classes for buttons
         restartButton.getStyleClass().add("restart-quit-button");
         quitButton.getStyleClass().add("restart-quit-button");

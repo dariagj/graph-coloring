@@ -180,10 +180,6 @@
 
 #settings-icon {
     -fx-background-image: url("./../images/settings-dark-mode.png");
-    -fx-background-size: cover;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-size: 100% 100%;
 }
 
 .settings-popup {
@@ -207,10 +203,6 @@
 
 .restart-quit-button {
     -fx-background-color: #450606;
-    -fx-font-size: 25;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
-    -fx-pref-width: 200;
     -fx-border-color: white;
     -fx-text-fill: white;
 }
@@ -229,8 +221,8 @@
 
 .finish-button {
     -fx-background-color: #208d5a; 
-    -fx-text-fill: white; 
-    -fx-border-color: white;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
     -fx-font-size: 20;
 }
 
@@ -240,8 +232,8 @@
 
 .undo-button {
     -fx-background-color: #9a0d0d; 
-    -fx-text-fill: white; 
-    -fx-border-color: white;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
     -fx-font-size: 20;
 }
 
@@ -251,8 +243,8 @@
 
 .redo-button {
     -fx-background-color: #1563a8; 
-    -fx-text-fill: white; 
-    -fx-border-color: white;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
     -fx-font-size: 20;
 }
 
@@ -262,8 +254,8 @@
 
 .reset-position-button {
     -fx-background-color: #c7c117; 
-    -fx-text-fill: white; 
-    -fx-border-color: white;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
     -fx-font-size: 20;
 }
 
@@ -273,8 +265,8 @@
 
 .hint-button {
     -fx-background-color: #7F1A95; 
-    -fx-text-fill: white; 
-    -fx-border-color: white;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
     -fx-font-size: 20;                  
 }
 
@@ -285,7 +277,7 @@
 .menu-button {
     -fx-border-radius: 20;
     -fx-background-radius: 20;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
     -fx-font-size: 35;   
 }
 
