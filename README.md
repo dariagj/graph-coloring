@@ -57,8 +57,8 @@ java ReadGraph.java some/path/to/the/graph.txt
 # General structure of the project:
 - The project is organized in src directory that separates the application logic, graph related code, resources needed for project and UI components. 
 - Inside **app** folder, you’ll find *App.java*, the main JavaFX entry point for launching the application. 
-- The **graph** package contains classes like *(Graph.java, ReadGraph.java, Node.java, etc.)* focused on graph-related logic: reading graph data, displaying graph optimally, managing nodes and edges and algorithms for calculating the chromatic number.
-- The **ui** folder is further segmented into subdirectories such as **/components** and */buttons*, then **/scenes** (for distinct JavaFX scenes like the *Kingdom.java, Game.java, FileSelection.java* or the most important *Scenes.java* which creates general layout and base for every other scene in the game).
+- The **graph** package contains classes like *(Graph.java, ReadGraph.java, Node.java, etc.)* focused on graph logic: desciibing what is a graph, reading graph data, describing nodes and edges, as well as various algorithms for calculating the chromatic number.
+- The **ui** folder is further segmented into subdirectories such as **/components**, which have all components inside, including a separate folder for buttons called */buttons*, then **/scenes** for every scene, like the *Kingdom.java, Game.java, FileSelection.java* or the most important *Scenes.java* which creates general layout and base for every other scene in the game.
 - Then **util** where utility classes handle common tasks used in multiple files like sound playback, game restarts, timing or loading resources.
 - The **resources** folder holds non-code assets: fonts, images, sound files and CSS styles, ensuring a clear separation of design-related elements from source code. 
 - Finally, external libraries or compiled classes reside outside src in directories such as **bin** or **lib**.
