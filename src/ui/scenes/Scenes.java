@@ -69,7 +69,7 @@ public class Scenes {
         Scene scene = new Scene(root);
         // StackPane switchContainer = (StackPane) switchToggle.getChildren().get(1);
         // switchContainer.setOnMouseClicked(e -> {toggleDarkMode(scene);ClickSound.play();});
-        // scene.getStylesheets().add(ResourceLoader.getInstance().getGeneralStyles());
+        scene.getStylesheets().add(ResourceLoader.getInstance().getGeneralStyles());
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);
         return scene;
