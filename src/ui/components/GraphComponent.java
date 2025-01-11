@@ -603,9 +603,8 @@ public class GraphComponent {
 
                     }
                 } else if (App.showWarnings) {
-                    Warning warning = new Warning("Invalid move! Adjacent nodes cannot share the same color."); // Show warning if
-                                                                                                      // coloring move
-                                                                                                      // is invalid
+                    // Show warning if coloring move is invalid
+                    Warning warning = new Warning("Invalid move! Adjacent nodes cannot share the same color."); 
                 }
             }
         });
