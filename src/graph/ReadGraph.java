@@ -44,7 +44,7 @@ public class ReadGraph {
 
 			if (record.startsWith("VERTICES = ")) {
 				n = Integer.parseInt( record.substring(11) );					
-				if(DEBUG) System.out.println(COMMENT + " Number of vertices = "+n);
+				if (DEBUG) System.out.println(COMMENT + " Number of vertices = "+n);
 			}
 
 			seen = new boolean[n+1];	
@@ -53,13 +53,13 @@ public class ReadGraph {
 			
 			if (record.startsWith("EDGES = ")) {
 				m = Integer.parseInt( record.substring(8) );					
-				if(DEBUG) System.out.println(COMMENT + " Expected number of edges = "+ m);
+				if (DEBUG) System.out.println(COMMENT + " Expected number of edges = "+ m);
 			}
 
 			e = new ColEdge[m];	
 										
 			for (int d = 0; d < m; d++) {
-				if(DEBUG) System.out.println(COMMENT + " Reading edge " + (d + 1));
+				if (DEBUG) System.out.println(COMMENT + " Reading edge " + (d + 1));
 				record = br.readLine();
 				String data[] = record.split(" ");
 				if (data.length != 2) {
@@ -91,7 +91,7 @@ public class ReadGraph {
 
 		for (int x = 1; x <= n; x++) {
 			if (seen[x] == false) {
-				if(DEBUG) System.out.println(COMMENT + " Warning: vertex "+x+" didn't appear in any edge : it will be considered a disconnected vertex on its own.");
+				if (DEBUG) System.out.println(COMMENT + " Warning: vertex "+x+" didn't appear in any edge : it will be considered a disconnected vertex on its own.");
 			}
 		}
 

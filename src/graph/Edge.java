@@ -24,15 +24,19 @@ public class Edge {
         public Line getLine() {
             return line;
         }
+
         public void setLine(Line line) {
             this.line = line;
         }
+
         public Node getSource() {
             return source;
         }
+
         public Node getTarget() {
             return target;
         }
+        
         // Ensures equality is based on src and target nodes
         @Override
         public boolean equals(Object o) {

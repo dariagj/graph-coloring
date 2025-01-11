@@ -47,6 +47,7 @@ public class Node {
 
     public int getNumberInOrder() {return numberInOrder;}
     public void setNumberInOrder(int numberInOrder) {this.numberInOrder = numberInOrder;}
+    
     // Overide to ensure equality is based in node id
     @Override
     public boolean equals(Object o) {

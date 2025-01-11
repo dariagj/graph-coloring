@@ -79,11 +79,6 @@
     -fx-stroke: #00FFFF;
 }
 
-.node-text {
-    -fx-fill: #FFFFFF;
-    -fx-font-size: 12px;
-}
-
 .graph-edge {
     -fx-stroke: #FFFFFF;
     -fx-stroke-width: 1.5;

@@ -30,6 +30,7 @@ public class Graph {
 			this.adjacencyList.add(new ArrayList<Integer>());
 		}
     }
+
     public void addEdge(int u, int v) {
         adjacencyList.get(u).add(v);
         adjacencyList.get(v).add(u);
@@ -65,12 +66,13 @@ public class Graph {
     public boolean isTimerRunning() {
         return timer.isRunning;
     }
+
     // Check if an edge already exists between two vertices
     private boolean edgeExists(int u, int v) {
         for (ColEdge edge : edges) {
             if ((edge.u == u && edge.v == v) || (edge.u == v && edge.v == u)) {
                 return true;
-            }
+			}
         }
         return false;
     }
@@ -82,6 +84,7 @@ public class Graph {
     public List<ColEdge> getEdges() {
         return edges;
     }
+
     public int backtrackingExact() {
 		//create an array for colors
 		int[] colors = new int[vertexCount + 1];
@@ -97,11 +100,12 @@ public class Graph {
 	
 	private void BnB(int[] colors, int currentHighestColor, int vertex) {
 		//stop execution if over time limit
-		if(timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
+		if (timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
             timer.stop();
             timer.isRunning = false;
 			return;
 		}
+		
 		//if it's the last vertex, we've reached a complete coloring
 		//so update exactNumber if the solution is better
 		if (vertex == vertexCount+1) {
@@ -245,10 +249,10 @@ public class Graph {
     //Determines the chromatic number by checking if the graph is bipartite or using other algorithms.
      
     public void calculateChromaticNumber() {
-		if(vertexCount == 1) {chromaticNumber = 1; return;}
+		if (vertexCount == 1) {chromaticNumber = 1; return;}
         if (isBipartite()) {
             System.out.println("The graph is bipartite. Chromatic number set to 2.");
-        } else if(isTree()){
+        } else if (isTree()){
 			System.out.println("The graph is a tree. Chromatic number set to 2.");
 		} else {
             // If not bipartite, calculate using backtracking or another method

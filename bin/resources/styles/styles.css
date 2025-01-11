@@ -49,6 +49,11 @@
     -fx-border-width: 1;
 }
 
+.node-text {
+    -fx-fill: #FFFFFF;
+    -fx-font-size: 12px;
+}
+
 #mode-switch {
     -fx-background-color: #ddd;
     -fx-background-radius: 15;
@@ -216,8 +221,6 @@
 
 .node-circle {
     -fx-stroke-width: 1;
-    -fx-stroke: black;
-    -fx-fill: white;
 }
 
 .node-line {

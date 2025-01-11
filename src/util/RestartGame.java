@@ -14,10 +14,11 @@ import ui.scenes.SceneManager;
 
 public class RestartGame {
     // Restarts the game by resetting the graph and game state
-    public void restart() {
-        System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-    
-        if(GraphComponent.getInstance().getNodeMap() == null) { SceneManager.getInstance().switchScene(Kingdom.init()); return;} //graph hasn't been created yet
+    public void restart() {    
+        if (GraphComponent.getInstance().getNodeMap() == null) { 
+            SceneManager.getInstance().switchScene(Kingdom.init()); 
+            return;
+        } //graph hasn't been created yet
 
         // Clear all colors from nodes and reset node numbers if in random order mode
         for (Node node : GraphComponent.getInstance().getNodeMap().values()) 
@@ -42,6 +43,5 @@ public class RestartGame {
         Game.getGameTimer().restartTimer();
         ScoreManager.getInstance().resetScore();
         GraphComponent.getInstance().getUsedColors().clear();
-        System.out.println("Restart completed"); // Debug print
     }
 }
