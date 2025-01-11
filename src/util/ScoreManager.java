@@ -16,7 +16,7 @@ public class ScoreManager {
     private Label scoreLabel;
 
     public ScoreManager() {
-        score = 5; // Starting score
+        score = 100; // Starting score
         scoreLabel = new Label("" + score);
         timePenaltyCount = 0;
     }

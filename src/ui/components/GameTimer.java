@@ -12,7 +12,7 @@ public class GameTimer extends Timer {
     public Label timerLabel;
     protected ScoreManager scoreManager;
     public GameTimer(Pane root, ScoreManager scoreManager) {
-        this.secondsElapsed = 115;
+        this.secondsElapsed = 0;
         this.scoreManager = scoreManager;
         // Initialize and configure the timer label
         timerLabel = new Label("Time: 00:00");
