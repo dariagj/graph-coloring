@@ -19,6 +19,7 @@ import javafx.scene.paint.Color;
 import ui.components.ColorPalette;
 import ui.components.GameTimer;
 import ui.components.GraphComponent;
+import ui.components.buttons.FinishButton;
 import ui.components.buttons.HintButton;
 import ui.components.buttons.RedoButton;
 import ui.components.buttons.UndoButton;
@@ -108,19 +109,7 @@ public class Game {
         if(currentMode == Mode.RANDOM_ORDER_UNDO) {
             Button undoButton = new UndoButton();
             Button redoButton = new RedoButton();
-            Button finishButton = new Button("FINISH");
-            finishButton.getStyleClass().addAll("game-scene-button", "finish-button");
-            finishButton.setOnAction(e -> {
-                if(currentGraph.currentNodeNumber != currentGraph.getVertexCount() + 1) {
-                    Warning warning = new Warning("To finish the game, first color every node");
-                }
-                else {
-                    // :D
-                    FinishGame finishGame = new FinishGame();
-                    finishGame.finishGame();
-                    //finishes game
-                }
-            });
+            Button finishButton = new FinishButton();
             bottomButtons.getChildren().addAll(undoButton, redoButton, finishButton);
         } else {
             GraphComponent.getInstance().getNodeNumberListener().addListener((obs, oldVal, newVal) -> {
