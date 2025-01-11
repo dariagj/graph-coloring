@@ -21,7 +21,6 @@ git checkout main
 ```
 
 
-
 ### Adding changes: 
 ```
 git add .
@@ -47,6 +46,7 @@ java ReadGraph.java some/path/to/the/graph.txt
 5. Enjoy. You can run your App.java file now through.
 6. (Optional) If you want to run it through console, write:
     * go to src directory first: ```cd src``` 
+    
     * if you have a mac: ```javac --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin $(find . -name "*.java") && java --module-path "../lib/javafx-sdk-17.0.13-mac/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin  ./app/App.java```
   
     *  if you have windows:
@@ -54,6 +54,8 @@ java ReadGraph.java some/path/to/the/graph.txt
         * two commands, if you want to run them seperately, first javac and then java: 
             * first command: ```javac --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -d ./../bin *.java```
             * second command: ```java --module-path "../lib/javafx-sdk-17.0.13-win/lib" --add-modules javafx.media,javafx.controls,javafx.fxml -cp ./../bin App.java```
+
+
 # General structure of the project:
 - The project is organized in src directory that separates the application logic, graph related code, resources needed for project and UI components. 
 - Inside **app** folder, you’ll find *App.java*, the main JavaFX entry point for launching the application. 
