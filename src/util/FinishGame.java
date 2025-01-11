@@ -38,8 +38,7 @@ public class FinishGame {
     
         // Finish Panel
         BorderPane finishPanel = new BorderPane();
-        //finishPanel.setPadding(new Insets(15));
-        finishPanel.setPrefSize(350, 250);
+        // finishPanel.setPrefSize(350, 250);
         finishPanel.getStyleClass().add("finish-panel");
     
         // Title and Score at the top of the panel
@@ -76,7 +75,6 @@ public class FinishGame {
     
         // Button actions
         restartButton.setOnAction(e -> {
-            
             System.out.println("Restart clicked");
             RestartGame restartGame = new RestartGame();
             restartGame.restart(); // Restart the same game
@@ -84,7 +82,6 @@ public class FinishGame {
         });
     
         newGameButton.setOnAction(e -> {
-            
             System.out.println("New Game clicked");
             Game.currentMode = Game.Mode.NO_MODE_SELECTED;
             popupStage.close();

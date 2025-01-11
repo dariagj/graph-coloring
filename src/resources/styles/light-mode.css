@@ -62,6 +62,7 @@
     -fx-border-radius: 3px;
     -fx-background-radius: 3px;
 }
+
 .text-field:focused {
     -fx-border-color: #000000;
 }
@@ -111,6 +112,10 @@
 
 .root.dark .mode-toggle > .region {
     -fx-background-color: #555;
+}
+
+#select-graph-button, #generate-graph-button {
+    -fx-text-fill: white;
 }
 
 /* Switch Styling */
@@ -192,14 +197,8 @@
 
 #settings-icon {
     -fx-background-image: url("./../images/settings-light-mode.png");
-    -fx-background-size: cover;
-    -fx-background-repeat: no-repeat;
-    -fx-background-position: center;
-    -fx-background-size: 100% 100%;
 }
 
-
-/*settings*/
 .settings-popup {
     -fx-background-color: #F2E9E1;     
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 10, 0, 2, 2); /* Subtle shadow */
@@ -222,13 +221,8 @@
 
 .restart-quit-button {
     -fx-background-color: #f1d8c3;
-    -fx-font-size: 25;
-    -fx-border-color: black;
-    -fx-border-radius: 10;
-    -fx-background-radius: 10;
+    -fx-border-color: white;
     -fx-text-fill: black;
-    -fx-pref-width: 200;
-    -fx-text-alignment: center;
 }
 
 .restart-quit-button:hover {
@@ -237,12 +231,13 @@
 
 .finish-panel {
     -fx-border-color: black;
+    -fx-background-color: #c6c1b9;
 }
 
 .finish-button {
     -fx-background-color: #2A9865; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
+    -fx-text-fill: white; 
+    -fx-border-color: white;
 }
 
 .finish-button:hover {
@@ -251,8 +246,8 @@
 
 .undo-button {
     -fx-background-color: #b40b0b; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
+    -fx-text-fill: white; 
+    -fx-border-color: white;
 }
 
 .undo-button:hover {
@@ -261,8 +256,8 @@
 
 .redo-button {
     -fx-background-color: #1f74be; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
+    -fx-text-fill: white; 
+    -fx-border-color: white;
 }
 
 .redo-button:hover {
@@ -270,19 +265,19 @@
 }
 
 .reset-position-button {
-    -fx-background-color: #f8f135; 
-    -fx-text-fill: black; 
-    -fx-border-color: black;
+    -fx-background-color: #d9941c; 
+    -fx-text-fill: white; 
+    -fx-border-color: white;
 }
 
 .reset-position-button:hover {
-    -fx-background-color: #d3cd21;
+    -fx-background-color: rgb(241, 158, 14);
 }
 
 .hint-button {
     -fx-background-color: #9A21B4; 
-    -fx-text-fill: black;
-    -fx-border-color: black;               
+    -fx-text-fill: white;
+    -fx-border-color: white;               
 }
 
 .hint-button:hover {

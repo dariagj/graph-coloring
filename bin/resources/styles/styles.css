@@ -83,7 +83,6 @@
     -fx-font-size: 30;
     -fx-background-radius: 20;
     -fx-border-width: 0;
-    -fx-cursor: hand;
 }
 
 .pick-game-mode-label {
@@ -115,16 +114,12 @@
     -fx-border-radius: 15; 
     -fx-pref-width: 100;
     -fx-background-radius: 15;
-    -fx-cursor: hand;
 }
 
 .restart-quit-button {
-    -fx-background-color: #f1d8c3;
     -fx-font-size: 25;
-    -fx-border-color: black;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
-    -fx-text-fill: black;
     -fx-pref-width: 200;
     -fx-text-alignment: center;
 }
@@ -135,7 +130,6 @@
     -fx-font-size: 30;
     -fx-background-radius: 20;
     -fx-border-width: 0;
-    -fx-cursor: hand;
     -fx-effect: dropshadow(one-pass-box, white, 5, 0, 0, 0); /* White outline */
 }
 
@@ -152,7 +146,6 @@
     -fx-background-color: rgb(122, 122, 122);
     -fx-max-width: 40;
     -fx-max-height: 30;
-    -fx-cursor: hand;
 }
 
 #switch-container{
@@ -179,7 +172,6 @@
     -fx-wrap-text: true; /* Enable text wrapping so it writes the text inside the box not just horizontally */
     -fx-text-alignment: center; /* Center align the text */
     -fx-padding: 8; /* Add padding around text looks better*/
-    -fx-cursor: hand;
     -fx-font-weight: bold;
     -fx-pref-width: 350; /* Wider */
     -fx-pref-height: 150; /* Taller */
@@ -204,6 +196,7 @@
     -fx-border-width: 2;
     -fx-border-radius: 5;
     -fx-padding: 15;
+    -fx-pref-size: 350 250;
 }
 
 .finish-title {
@@ -267,7 +260,6 @@
     -fx-background-radius: 5; 
     -fx-border-radius: 5;
     -fx-font-size: 28;
-    -fx-cursor: hand;
     -fx-alignment: center;
     -fx-text-fill: #000000;
     -fx-opacity: 0.5;
@@ -287,7 +279,6 @@
     -fx-font-size: 14;
     -fx-background-radius: 5; 
     -fx-border-radius: 5;
-    -fx-cursor: hand;
     -fx-text-fill: #000000;
     -fx-background-color: #D9D9D9; 
 }
@@ -322,7 +313,6 @@
     -fx-background-radius: 5;
     -fx-border-radius: 5;
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.15), 2, 0, 1, 1);
-    -fx-cursor: hand;
     -fx-alignment: center;
     -fx-font-size: 32;
     -fx-font-weight: bold;
@@ -340,13 +330,18 @@
     -fx-font-size: 24;
     -fx-background-radius: 5; 
     -fx-border-radius: 5;
-    -fx-cursor: hand;
     -fx-text-fill: #000000;
     -fx-background-color: rgba(42, 152, 101); 
     -fx-translate-y: 25;
 }
 
-/*Settings*/
+#settings-icon {
+    -fx-background-size: cover;
+    -fx-background-repeat: no-repeat;
+    -fx-background-position: center;
+    -fx-background-size: 100% 100%;
+}
+
 .settings-popup {
     -fx-border-radius: 10;
     -fx-background-radius: 10;
@@ -361,7 +356,6 @@
     -fx-font-size: 25;
     -fx-border-radius: 10;
     -fx-background-radius: 10;
-    -fx-cursor: hand;
 }
 
 .game-scene-button {
@@ -369,8 +363,7 @@
     -fx-font-family: "Luckiest Guy"; 
     -fx-padding: 10;        
     -fx-border-radius: 10;      
-    -fx-background-radius: 10;    
-    -fx-cursor: hand;            
+    -fx-background-radius: 10;           
 }
 
 #rules-background {
@@ -396,7 +389,6 @@
     -fx-padding: 10 20;
     -fx-border-radius: 5px;
     -fx-background-radius: 5px;
-    -fx-cursor: hand;
 }
 
 .continue-button:hover {
@@ -404,7 +396,6 @@
 }
 
 .settings-pane {
-    -fx-cursor: hand;
 }
 
 /* Spyros */

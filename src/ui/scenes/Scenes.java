@@ -56,19 +56,8 @@ public class Scenes {
         Media media = new Media(ResourceLoader.getInstance().getMusicFile());
         mediaPlayer = new MediaPlayer(media);
         mediaPlayer.setCycleCount(MediaPlayer.INDEFINITE); 
-
-        // BorderPane rootPane = (BorderPane) root;
-        // SwitchToggle switchToggle = new SwitchToggle();
-        // HBox topHBox = new HBox(5, switchToggle, Settings.getInstance().addSettingsToGame());
-        // topHBox.setAlignment(Pos.CENTER_RIGHT);
-        // topHBox.setPadding(new Insets(5, 10, 5, 5));
-    
-        // // Add functionality for dark mode toggle
-        // rootPane.setTop(topHBox);
         
         Scene scene = new Scene(root);
-        // StackPane switchContainer = (StackPane) switchToggle.getChildren().get(1);
-        // switchContainer.setOnMouseClicked(e -> {toggleDarkMode(scene);ClickSound.play();});
         scene.getStylesheets().add(ResourceLoader.getInstance().getGeneralStyles());
         applyCurrentMode(scene);
         addGlobalButtonSound(scene);
@@ -92,7 +81,7 @@ public class Scenes {
     }
     
     // Method to apply selected stylesheet to scene
-    public void applyCurrentMode(Scene scene) {   
+    public static void applyCurrentMode(Scene scene) {   
         ResourceLoader rLoader = ResourceLoader.getInstance();
         if (isDarkMode) {
             if (!scene.getStylesheets().isEmpty()) scene.getStylesheets().remove(ResourceLoader.getInstance().getLightMode());
