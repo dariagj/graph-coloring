@@ -143,7 +143,8 @@ public class Settings {
         popupStage.initOwner(SceneManager.getInstance().getPrimaryStage()); // Set the primary stage as the owner
         popupStage.initModality(Modality.APPLICATION_MODAL); // Make the popup modal
         popupStage.initStyle(StageStyle.UNDECORATED); // Remove window decorations
-            
+        
+        Scenes.applyCurrentMode(popupScene);
         popupStage.setScene(popupScene);
     
         popupStage.show();

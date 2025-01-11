@@ -171,14 +171,9 @@
     -fx-text-fill: #a1a1a1;
 }
 
-.files-button {
-    -fx-background-color: #2E3B45;
-    -fx-text-fill: #FFFFFF;
-}
-
 .button:disabled {
     -fx-background-color: #555555;
-    -fx-text-fill: white;
+    -fx-text-fill: black;
 }
 
 /*setting*/

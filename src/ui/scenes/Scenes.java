@@ -92,7 +92,7 @@ public class Scenes {
     }
     
     // Method to apply selected stylesheet to scene
-    public void applyCurrentMode(Scene scene) {   
+    public static void applyCurrentMode(Scene scene) {   
         ResourceLoader rLoader = ResourceLoader.getInstance();
         if (isDarkMode) {
             if (!scene.getStylesheets().isEmpty()) scene.getStylesheets().remove(ResourceLoader.getInstance().getLightMode());
