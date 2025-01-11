@@ -93,11 +93,6 @@ public class ColorPalette extends VBox {
 
         // Add everything to the palette
         this.getChildren().addAll(titleLabel, buttonContainer); 
-        
-        // this.setStyle("-fx-background-color: #07A0AB; -fx-padding: 10; -fx-background-radius: 20;");
-        // this.setMaxSize(280, 700);
-        // this.setLayoutX(90); 
-        // this.setLayoutY(140);
     }
     
     private void selectColor(Color color) {
