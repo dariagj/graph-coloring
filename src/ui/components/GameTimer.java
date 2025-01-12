@@ -42,6 +42,7 @@ public class GameTimer extends Timer {
     public void restartTimer() {
 		secondsElapsed = 0;
         updateTimerLabel();
+        stop();
         start();
 	}
 

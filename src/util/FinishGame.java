@@ -46,11 +46,12 @@ public class FinishGame {
         title.getStyleClass().add("finish-title");
     
         // Show stats (time penalty, colors used, colors needed)
-        Label usedColorsLabel = new Label("Used colors: " + GraphComponent.getInstance().getUsedColors().size());
+        GraphComponent gc = GraphComponent.getInstance();
+        Label usedColorsLabel = new Label("Used colors: " + gc.getUsedColors().size());
         usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
-        Label neededColorsLabel = new Label("Needed colors: " + GraphComponent.getInstance().getGraph().getChromaticNumber());
+        Label neededColorsLabel = new Label("Needed colors: " + gc.getGraph().getChromaticNumber());
         neededColorsLabel.getStyleClass().addAll("finish-label", "small-label");
-        Label algoUsedLabel = new Label("Used algorithm: " + Graph.chromaticAlgoUsed);
+        Label algoUsedLabel = new Label("Used algorithm: " + gc.getGraph().chromaticAlgoUsed);
         algoUsedLabel.getStyleClass().addAll("finish-label", "small-label");
         Label finishTimeLabel = new Label(Game.getGameTimer().getTimeText());
         finishTimeLabel.getStyleClass().addAll("finish-label", "small-label");

@@ -123,7 +123,7 @@ public class GraphComponent {
         Set<Edge> edgeSet = new HashSet<>();
 
         // Create nodes nd edges based on graph's structure
-        for (ColEdge edge : graph.getEdges()) {
+        for (ColEdge edge : graph.getColEdges()) {
             Node sourceNode = createNode(edge.getV());
             Node targetNode = createNode(edge.getU());
             // Node sourceNode = nodeMap.computeIfAbsent(edge.u, Node::new);
@@ -136,6 +136,7 @@ public class GraphComponent {
                 edges.add(newEdge);
                 edgeSet.add(newEdge);
             }
+            graph.getEdges().add(newEdge);
         }
 
         // Find and layout connected components
@@ -230,13 +231,16 @@ public class GraphComponent {
             double centerY = height / 2;
             double radius = Math.min(width, height) / 3;
 
+            randomPositions(connectedComponent, centerX, centerY, radius);
+
             int bestCrossings = Integer.MAX_VALUE;
             Map<Integer, NodePos> bestPositions = null;
-            int runs = 25; // Number of runs, adjust as needed
+            int runs = 3; // Number of runs, adjust as needed
 
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
-
+    
+                
                 // Optionally apply crossing minimization
                 if (connectedComponent.size() <= 60) {
                     minimizeCrossings(connectedComponent);
@@ -308,30 +312,12 @@ public class GraphComponent {
 
     private void randomPositions(Set<Node> component, double centerX, double centerY, double radius) {
         for (Node node : component) {
-            node.setX(Math.random() * radius);
-            node.setY(Math.random() * radius);
+            node.setX(Math.random() * centerX * 2);
+            node.setY(Math.random() * centerY * 2);
             node.getPane().setLayoutX(node.getX());
             node.getPane().setLayoutY(node.getY());
         }
     }
-
-    // Initialize node pos. in a circular layout
-    private void initializeCircularPositions(Set<Node> component, double centerX, double centerY, double radius) {
-        int numNodes = component.size();
-        double angleIncrement = 2 * Math.PI / numNodes; // Angle between nodes
-
-        int i = 0;
-        for (Node node : component) {
-            node.setX(centerX + radius * Math.cos(i * angleIncrement));
-            node.setY(centerY + radius * Math.sin(i * angleIncrement));
-            i++;
-
-            // Apply initial positions to the visual Pane
-            node.getPane().setLayoutX(node.getX());
-            node.getPane().setLayoutY(node.getY());
-        }
-    }
-
     // Count the num. of edge crossings
     private int calculateEdgeCrossings(Set<Node> component) {
         int crossings = 0;
@@ -446,13 +432,18 @@ public class GraphComponent {
     // NEW METHODS end
 
     private void applyForceDirectedLayout(Set<Node> component, double centerX, double centerY, double radius) {
-        int iterations = component.size() * 10; // 10 iterations per node, adjust as needed
-        double temperature = radius / 2;
-        double coolingRate = 0.90; // Factor to reduce temp. each iteration
+        double iterations = 100;
+        double width = centerX * 2;
+        double height = centerY * 2;
+        double area = width * height;
+        double k = Math.sqrt(area / component.size()); // Optimal distance between nodes
 
+        double temperature = radius / 3; // Initial temperature
+        double coolingRate = 0.95; // Cooling factor
         // Assign initial random positions
         // Use circular initialization
-        randomPositions(component, radius, centerX, centerY);
+        
+        
 
         for (int i = 0; i < iterations; i++) {
             for (Node v : component) { // Reset displacement vector
@@ -468,7 +459,7 @@ public class GraphComponent {
                         double deltaY = v.getY() - u.getY();
                         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
 
-                        double force = (radius * radius) / distance; // Repulsive force
+                        double force = (k * k) / (distance); // Repulsive force
                         v.setDx(v.getDx() + (deltaX / distance) * force); // same as v.dx += (deltaX / distance) * force
                         v.setDy(v.getDy() + (deltaY / distance) * force);
                     }
@@ -484,7 +475,10 @@ public class GraphComponent {
                     double deltaY = v.getY() - u.getY();
                     double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
 
-                    double force = (distance * distance) / radius; // Atractive force
+                    // double force = Math.pow(distance - optimalLength, 2) / optimalLength; // Atractive force
+                    // double springConstant = 1;
+                    // double force = springConstant * (distance - optimalLength);
+                    double force = (distance  * distance) / k;
                     v.setDx(v.getDx() - (deltaX / distance) * force);
                     v.setDy(v.getDy() - (deltaY / distance) * force);
                     u.setDx(u.getDx() + (deltaX / distance) * force);
@@ -503,7 +497,7 @@ public class GraphComponent {
                 v.setX(v.getX() + (dx / displacement) * limitedDist);
                 v.setY(v.getY() + (dy / displacement) * limitedDist);
 
-                // Constrain positions within the radius bounds
+                // Constrain positions within the bounds
                 double distFromCenter = Math.sqrt(
                         (v.getX() - centerX) * (v.getX() - centerX) + (v.getY() - centerY) * (v.getY() - centerY));
                 if (distFromCenter > radius) {
@@ -518,6 +512,8 @@ public class GraphComponent {
             }
 
             temperature *= coolingRate; // Reduce temp. to stabilize the layout
+
+            // applyCrossingPenalty(component, 2);
         }
     }
 

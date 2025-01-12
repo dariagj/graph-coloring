@@ -114,6 +114,7 @@ public class Game {
         } else {
             GraphComponent.getInstance().getNodeNumberListener().addListener((obs, oldVal, newVal) -> {
                 if (newVal.intValue() == currentGraph.getVertexCount() + 1) {
+                    System.out.println(newVal + " " + currentGraph.getVertexCount());
                     FinishGame finishGame = new FinishGame();
                     finishGame.finishGame();
                 }
