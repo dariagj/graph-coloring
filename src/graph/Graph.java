@@ -1,4 +1,5 @@
 package graph;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -209,8 +210,6 @@ public class Graph {
 		}
 		return upperBound + 1; // Since colors start from 0
 	}
-
-
 	
     //Detect if the graph is bipartite and save the chromatic number.
     
@@ -251,13 +250,15 @@ public class Graph {
     public void calculateChromaticNumber() {
 		if (vertexCount == 1) {chromaticNumber = 1; return;}
         if (isBipartite()) {
-            System.out.println("The graph is bipartite. Chromatic number set to 2.");
+            System.out.println("The graph is bipartite. The chromatic number is 2.");
         } else if (isTree()){
-			System.out.println("The graph is a tree. Chromatic number set to 2.");
+			System.out.println("The graph is a tree. The chromatic number is 2.");
+		} else if (isPlanar()){
+			System.out.println("The graph is planar. The chromatic number is " + chromaticNumber);
 		} else {
-            // If not bipartite, calculate using backtracking or another method
+            // If not edge case graph, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
-            System.out.println("The graph is not bipartite. Chromatic number (Backtracking): " + chromaticNumber);
+            System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
         }
     }
 
@@ -291,5 +292,32 @@ public class Graph {
 
 		return false;
 	}
+
+	public boolean isPlanar() {
+        // Euler's formula for planarity check: E <= 3V - 6
+		int[] colors = new int[vertexCount + 1];
+        Arrays.fill(colors, -1); // -1 indicates uncolored
+
+        for (int u = 1; u <= vertexCount; u++) {
+            Set<Integer> usedColors = new HashSet<>();
+            for (int neighbor : adjacencyList.get(u)) {
+                if (colors[neighbor] != -1) {
+                    usedColors.add(colors[neighbor]);
+                }
+            }
+
+            // Find the smallest color not used by neighbors
+            int color = 1;
+            while (usedColors.contains(color)) {
+                color++;
+            }
+            colors[u] = color; // Assign color to vertex
+        }
+
+        chromaticNumber = Arrays.stream(colors).max().orElse(1); // Return max color used
+
+        return edgeCount <= 3 * vertexCount - 6;
+    }
+	
 }
 

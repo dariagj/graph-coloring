@@ -6,6 +6,13 @@
     "configurations": [
         {
             "type": "java",
+            "name": "Graphh",
+            "request": "launch",
+            "mainClass": "graph.Graphh",
+            "projectName": "graph-coloring_af636770"
+        },
+        {
+            "type": "java",
             "name": "ReadGraph",
             "request": "launch",
             "mainClass": "graph.ReadGraph",

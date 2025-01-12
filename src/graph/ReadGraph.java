@@ -43,7 +43,7 @@ public class ReadGraph {
 			}
 
 			if (record.startsWith("VERTICES = ")) {
-				n = Integer.parseInt( record.substring(11) );					
+				n = Integer.parseInt(record.substring(11));					
 				if (DEBUG) System.out.println(COMMENT + " Number of vertices = "+n);
 			}
 
@@ -52,7 +52,7 @@ public class ReadGraph {
 			record = br.readLine();
 			
 			if (record.startsWith("EDGES = ")) {
-				m = Integer.parseInt( record.substring(8) );					
+				m = Integer.parseInt(record.substring(8) );					
 				if (DEBUG) System.out.println(COMMENT + " Expected number of edges = "+ m);
 			}
 
@@ -110,7 +110,7 @@ public class ReadGraph {
 		return graph;
 	}
 	
-	public static void main( String args[] ) {
+	public static void main(String args[] ) {
 		// if (args.length < 1) {
 		// 	System.out.println("Error! No filename specified.");
 		// 	System.exit(0);

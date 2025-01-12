@@ -17,7 +17,7 @@ public class App extends Application {
     // Layout of dimensions and behaviours of the graphs
     public final static boolean DEBUG = false;
     public final static boolean showWarnings = true; // Set to false if you don't want warning messages
-    public static final String GRAPH_FOLDER_PATH = "src/resources/graph-files"; // "src/graphs if u are not in src folder"
+    public static final String GRAPH_FOLDER_PATH = "src/resources/graph-files"; 
 
 
     @Override
