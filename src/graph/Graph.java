@@ -212,7 +212,6 @@ public class Graph {
 	}
 	
     //Detect if the graph is bipartite and save the chromatic number.
-    
     public boolean isBipartite() {
         int[] colors = new int[vertexCount + 1]; // Colors array for checking
         Arrays.fill(colors, -1); // Initialize all vertices as uncolored (-1)
@@ -244,26 +243,7 @@ public class Graph {
         return true;
     }
 
-    
-    //Determines the chromatic number by checking if the graph is bipartite or using other algorithms.
-     
-    public void calculateChromaticNumber() {
-		if (vertexCount == 1) {chromaticNumber = 1; return;}
-        if (isBipartite()) {
-            System.out.println("The graph is bipartite. The chromatic number is 2.");
-        } else if (isTree()){
-			System.out.println("The graph is a tree. The chromatic number is 2.");
-		} else if (isPlanar()){
-			System.out.println("The graph is planar. The chromatic number is " + chromaticNumber);
-		} else {
-            // If not edge case graph, calculate using backtracking or another method
-            chromaticNumber = backtrackingExact();
-            System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
-        }
-    }
-
 	// Method to calculate chromatic number for a tree.
-
 	private boolean isTree() {
 		Set<Integer> visited = new HashSet<>();
 
@@ -319,5 +299,20 @@ public class Graph {
         return edgeCount <= 3 * vertexCount - 6;
     }
 	
+	//Determines the chromatic number by first checking if the graph is a special edge case.
+    public void calculateChromaticNumber() {
+		if (vertexCount == 1) {chromaticNumber = 1; return;}
+        if (isBipartite()) {
+            System.out.println("The graph is bipartite. The chromatic number is 2.");
+        } else if (isTree()){
+			System.out.println("The graph is a tree. The chromatic number is 2.");
+		} else if (isPlanar()){
+			System.out.println("The graph is planar. The chromatic number is " + chromaticNumber);
+		} else {
+            // If not edge case graph, calculate using backtracking or another method
+            chromaticNumber = backtrackingExact();
+            System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
+        }
+    }
 }
 
