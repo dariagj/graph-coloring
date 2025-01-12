@@ -420,7 +420,7 @@ public boolean isPerfectGraph() {
 
     // For each induced subgraph, check if chromatic number equals clique number
     for (Graph subgraph : subgraphs) {
-        int chromaticNumber = getChromaticNumber();
+        int chromaticNumber = subgraph.backtrackingExact();
         int cliqueNumber = getCliqueNumber(subgraph);
 
         if (chromaticNumber != cliqueNumber) {
