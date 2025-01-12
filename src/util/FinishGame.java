@@ -50,6 +50,8 @@ public class FinishGame {
         usedColorsLabel.getStyleClass().addAll("finish-label", "small-label");
         Label neededColorsLabel = new Label("Needed colors: " + GraphComponent.getInstance().getGraph().getChromaticNumber());
         neededColorsLabel.getStyleClass().addAll("finish-label", "small-label");
+        Label algoUsedLabel = new Label("Used algorithm: " + Graph.chromaticAlgoUsed);
+        algoUsedLabel.getStyleClass().addAll("finish-label", "small-label");
         Label finishTimeLabel = new Label(Game.getGameTimer().getTimeText());
         finishTimeLabel.getStyleClass().addAll("finish-label", "small-label");
         Label timePenaltiesLabel = new Label("Time penalties: " + ScoreManager.getInstance().getTimePenaltyCount());
@@ -58,7 +60,7 @@ public class FinishGame {
         Label scoreLabel = new Label("Score: " + score);
         scoreLabel.getStyleClass().add("finish-label");
     
-        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, finishTimeLabel, timePenaltiesLabel, scoreLabel);
+        VBox topSection = new VBox(10, title, usedColorsLabel, neededColorsLabel, algoUsedLabel, finishTimeLabel, timePenaltiesLabel, scoreLabel);
         topSection.setAlignment(Pos.CENTER);
         finishPanel.setTop(topSection);
     
@@ -75,14 +77,12 @@ public class FinishGame {
     
         // Button actions
         restartButton.setOnAction(e -> {
-            System.out.println("Restart clicked");
             RestartGame restartGame = new RestartGame();
             restartGame.restart(); // Restart the same game
             popupStage.close();
         });
     
         newGameButton.setOnAction(e -> {
-            System.out.println("New Game clicked");
             Game.currentMode = Game.Mode.NO_MODE_SELECTED;
             popupStage.close();
             SceneManager.getInstance().switchScene(GameModes.init()); // Go to game modes page

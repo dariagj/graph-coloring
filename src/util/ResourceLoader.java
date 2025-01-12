@@ -22,47 +22,47 @@ public class ResourceLoader {
     final URL lightModeSettings = getClass().getResource("../resources/images/settings-light-mode.png");
 
     public String getClickSoundPath() {
-        System.out.println(clickSoundPath);
+        // System.out.println(clickSoundPath);
         return clickSoundPath;
     }
     public String getLightMode() {
-        System.out.println(lightMode);
+        // System.out.println(lightMode);
         return lightMode;
     }
     public String getDarkMode() {
-        System.out.println(darkMode);
+        // System.out.println(darkMode);
         return darkMode;
     }
     public String getGeneralStyles() {
-        System.out.println("4!");
+        // System.out.println("4!");
         return generalStyles;
     }
     public String getMusicFile() {
-        System.out.println("5!");
+        // System.out.println("5!");
         return musicFile;
     }
     public URL getKingdomBackgroundImage() {
-        System.out.println("6!");
+        // System.out.println("6!");
         return kingdomBackgroundImage;
     }
     public URL getGamemodesBackgroundImage() {
-        System.out.println("7!");
+        // System.out.println("7!");
         return gamemodesBackgroundImage;
     }
     public URL getSelectgraphBackgroundImage() {
-        System.out.println("8!");
+        // System.out.println("8!");
         return selectgraphBackgroundImage;
     }
     public InputStream getFont() {
-        System.out.println("9!");
+        // System.out.println("9!");
         return font;
     }
     public URL getDarkModeSettings() {
-        System.out.println("10!");
+        // System.out.println("10!");
         return darkModeSettings;
     }
     public URL getLightModeSettings() {
-        System.out.println("11!");
+        // System.out.println("11!");
         return lightModeSettings;
     }
 }
