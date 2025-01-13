@@ -228,59 +228,115 @@ public class GraphComponent {
     }
 
     // Layout conected components
+    // private void layoutComponents(List<Set<Node>> components, double width, double height) {
+    //     if (components.size() == 1) {
+    //         Set<Node> connectedComponent = components.get(0);
+    //         double centerX = width / 2;
+    //         double centerY = height / 2;
+    //         double radius = Math.min(width, height) / 2.2;
+
+    //         randomPositions(connectedComponent, centerX, centerY, radius);
+
+    //         int bestCrossings = Integer.MAX_VALUE;
+    //         Map<Integer, NodePos> bestPositions = null;
+    //         int runs = 25; // Number of runs, adjust as needed
+
+    //         for (int i = 0; i < runs; i++) {
+    //             applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
+    
+                
+    //             // Optionally apply crossing minimization
+    //             if (connectedComponent.size() <= 60) {
+    //                 minimizeCrossings(connectedComponent);
+    //             }
+
+    //             int crossings = calculateEdgeCrossings(connectedComponent);
+    //             if (crossings < bestCrossings) {
+    //                 bestCrossings = crossings;
+    //                 bestPositions = saveNodePositions(connectedComponent);
+    //             }
+    //         }
+
+    //         // Restore the best positions
+    //         if (bestPositions != null) {
+    //             restoreNodePositions(connectedComponent, bestPositions);
+    //         }
+
+    //     } else {
+    //         // Handle disconnected graph components
+    //         double componentWidth = width / Math.sqrt(components.size());
+    //         double componentHeight = height / Math.sqrt(components.size());
+    //         int row = 0, col = 0;
+
+    //         for (Set<Node> component : components) {
+    //             double centerX = col * componentWidth + componentWidth / 2;
+    //             double centerY = row * componentHeight + componentHeight / 2;
+
+    //             // Step 1: Apply circular layout
+    //             layoutCircular(component, centerX, centerY,
+    //                     Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
+
+    //             // Step 2: Minimize edge crossings for smaller components
+    //             if (component.size() <= 50) {
+    //                 minimizeCrossings(component);
+    //             }
+
+    //             col++;
+    //             if (col >= Math.sqrt(components.size())) {
+    //                 col = 0;
+    //                 row++;
+    //             }
+    //         }
+    //     }
+    // }
     private void layoutComponents(List<Set<Node>> components, double width, double height) {
         if (components.size() == 1) {
+            // Single connected component
             Set<Node> connectedComponent = components.get(0);
             double centerX = width / 2;
             double centerY = height / 2;
             double radius = Math.min(width, height) / 2.2;
-
-            randomPositions(connectedComponent, centerX, centerY, radius);
-
-            int bestCrossings = Integer.MAX_VALUE;
+    
+            // Currently, you call randomPositions(...) or a force-directed approach
+    
+            // 1) Instead, call BFS layout here:
+            applyBFSLayout(connectedComponent, centerX, centerY, /* ringSize */ 80);
+    
+            // 2) Optionally follow up with your force-directed routine or crossing-minimization:
+            // for example:
+            int runs = 25;
             Map<Integer, NodePos> bestPositions = null;
-            int runs = 25; // Number of runs, adjust as needed
-
+            int bestCrossings = Integer.MAX_VALUE;
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
-    
-                
-                // Optionally apply crossing minimization
-                if (connectedComponent.size() <= 60) {
-                    minimizeCrossings(connectedComponent);
-                }
-
+                minimizeCrossings(connectedComponent);
                 int crossings = calculateEdgeCrossings(connectedComponent);
                 if (crossings < bestCrossings) {
                     bestCrossings = crossings;
                     bestPositions = saveNodePositions(connectedComponent);
                 }
             }
-
-            // Restore the best positions
             if (bestPositions != null) {
                 restoreNodePositions(connectedComponent, bestPositions);
             }
-
         } else {
-            // Handle disconnected graph components
+            // If you have more than one connected component...
+            // You might call BFS layout for each connected component individually:
             double componentWidth = width / Math.sqrt(components.size());
             double componentHeight = height / Math.sqrt(components.size());
             int row = 0, col = 0;
-
+    
             for (Set<Node> component : components) {
                 double centerX = col * componentWidth + componentWidth / 2;
                 double centerY = row * componentHeight + componentHeight / 2;
-
-                // Step 1: Apply circular layout
-                layoutCircular(component, centerX, centerY,
-                        Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
-
-                // Step 2: Minimize edge crossings for smaller components
-                if (component.size() <= 50) {
-                    minimizeCrossings(component);
-                }
-
+    
+                // BFS layout for that component
+                layoutCircular(component, centerX, centerY, Math.min(componentWidth, componentHeight) / 2 - CIRCLE_RADIUS);
+    
+                // Optionally do a short force-directed run or crossing minimization
+                minimizeCrossings(component);
+    
+                // Move on to next sub-region
                 col++;
                 if (col >= Math.sqrt(components.size())) {
                     col = 0;
@@ -289,7 +345,76 @@ public class GraphComponent {
             }
         }
     }
-
+    
+    // NEW METHODS
+    private void applyBFSLayout(Set<Node> component, double centerX, double centerY, double ringSize) {
+        if (component.isEmpty()) return;
+    
+        // 1) Pick a root node (e.g., the node with the highest degree)
+        Node root = null;
+        int maxDegree = -1;
+        for (Node n : component) {
+            int degree = n.getAdjacents().size();
+            if (degree > maxDegree) {
+                maxDegree = degree;
+                root = n;
+            }
+        }
+    
+        // 2) Perform BFS from the chosen root to identify levels
+        Map<Node, Integer> levelMap = new HashMap<>();
+        Queue<Node> queue = new LinkedList<>();
+        queue.add(root);
+        levelMap.put(root, 0);
+    
+        while (!queue.isEmpty()) {
+            Node current = queue.poll();
+            for (Node neighbor : current.getAdjacents()) {
+                // Only add neighbor if it's in the same connected component
+                if (component.contains(neighbor) && !levelMap.containsKey(neighbor)) {
+                    levelMap.put(neighbor, levelMap.get(current) + 1);
+                    queue.add(neighbor);
+                }
+            }
+        }
+    
+        // 3) Group nodes by BFS level
+        Map<Integer, List<Node>> layers = new HashMap<>();
+        int maxLevel = 0;
+        for (Map.Entry<Node, Integer> entry : levelMap.entrySet()) {
+            Node node = entry.getKey();
+            int lvl = entry.getValue();
+            maxLevel = Math.max(maxLevel, lvl);
+            layers.computeIfAbsent(lvl, k -> new ArrayList<>()).add(node);
+        }
+    
+        // 4) Place each BFS level on a ring
+        for (int lvl = 0; lvl <= maxLevel; lvl++) {
+            List<Node> nodesInLevel = layers.getOrDefault(lvl, new ArrayList<>());
+            if (nodesInLevel.isEmpty()) continue;
+    
+            // The radius from the center for this level
+            double radius = ringSize * lvl;
+            
+            // Spread nodes in this level evenly around the circle
+            double angleIncrement = 2 * Math.PI / nodesInLevel.size();
+    
+            for (int i = 0; i < nodesInLevel.size(); i++) {
+                Node n = nodesInLevel.get(i);
+                double angle = i * angleIncrement;
+                double x = centerX + radius * Math.cos(angle);
+                double y = centerY + radius * Math.sin(angle);
+    
+                n.setX(x);
+                n.setY(y);
+    
+                // Update the actual JavaFX Pane position
+                n.getPane().setLayoutX(x);
+                n.getPane().setLayoutY(y);
+            }
+        }
+    }
+    
     // NEW METHODS
     // Save the position of nodes ina component
     private Map<Integer, NodePos> saveNodePositions(Set<Node> component) {

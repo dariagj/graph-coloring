@@ -49,6 +49,7 @@ public class ScoreManager {
 
     // Calculate and get the final score, ensuring it doesn't fall below 0
     public int getFinalScore() {
+        // return score;
         return Math.max(score, 0);
     }
 
@@ -70,5 +71,6 @@ public class ScoreManager {
     public void resetScore() {
         score = 100;
         timePenaltyCount = 0;
+        // updateLabel();
     }
 }

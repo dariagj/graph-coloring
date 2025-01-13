@@ -20,7 +20,6 @@ import ui.scenes.Scenes;
 public class FinishGame {
    
     public void finishGame() {
-        
         int numColorsUsed = GraphComponent.getInstance().getUsedColors().size();
         Graph graph = GraphComponent.getInstance().getGraph();
         System.out.println("Used " + numColorsUsed + " colors, needed to use " + graph.getChromaticNumber() + " colors");
@@ -38,7 +37,6 @@ public class FinishGame {
     
         // Finish Panel
         BorderPane finishPanel = new BorderPane();
-        // finishPanel.setPrefSize(350, 250);
         finishPanel.getStyleClass().add("finish-panel");
     
         // Title and Score at the top of the panel
@@ -86,6 +84,10 @@ public class FinishGame {
         newGameButton.setOnAction(e -> {
             Game.currentMode = Game.Mode.NO_MODE_SELECTED;
             popupStage.close();
+            // GraphComponent.getInstance().getGraph().currentNodeNumber = 1;
+            // Game.getGameTimer().restartTimer();
+            ScoreManager.getInstance().resetScore();
+            GraphComponent.getInstance().getUsedColors().clear();
             SceneManager.getInstance().switchScene(GameModes.init()); // Go to game modes page
         });
     
