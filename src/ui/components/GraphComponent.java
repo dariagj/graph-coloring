@@ -122,6 +122,10 @@ public class GraphComponent {
         // Added a Set to check for duplicate edges
         Set<Edge> edgeSet = new HashSet<>();
 
+        if(graph.getVertexCount() == 1) {
+            Node node = createNode(1);
+        }
+
         // Create nodes nd edges based on graph's structure
         for (ColEdge edge : graph.getColEdges()) {
             Node sourceNode = createNode(edge.getV());
@@ -229,13 +233,13 @@ public class GraphComponent {
             Set<Node> connectedComponent = components.get(0);
             double centerX = width / 2;
             double centerY = height / 2;
-            double radius = Math.min(width, height) / 3;
+            double radius = Math.min(width, height) / 2.2;
 
             randomPositions(connectedComponent, centerX, centerY, radius);
 
             int bestCrossings = Integer.MAX_VALUE;
             Map<Integer, NodePos> bestPositions = null;
-            int runs = 3; // Number of runs, adjust as needed
+            int runs = 25; // Number of runs, adjust as needed
 
             for (int i = 0; i < runs; i++) {
                 applyForceDirectedLayout(connectedComponent, centerX, centerY, radius);
@@ -437,9 +441,9 @@ public class GraphComponent {
         double height = centerY * 2;
         double area = width * height;
         double k = Math.sqrt(area / component.size()); // Optimal distance between nodes
-
-        double temperature = radius / 3; // Initial temperature
-        double coolingRate = 0.95; // Cooling factor
+        double optimalLength = 10 + graph.getEdges().size();
+        double temperature = radius / 2; // Initial temperature
+        double coolingRate = 0.90; // Cooling factor
         // Assign initial random positions
         // Use circular initialization
         
@@ -459,7 +463,7 @@ public class GraphComponent {
                         double deltaY = v.getY() - u.getY();
                         double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
 
-                        double force = (k * k) / (distance); // Repulsive force
+                        double force = (radius * radius) / (distance); // Repulsive force
                         v.setDx(v.getDx() + (deltaX / distance) * force); // same as v.dx += (deltaX / distance) * force
                         v.setDy(v.getDy() + (deltaY / distance) * force);
                     }
@@ -475,10 +479,10 @@ public class GraphComponent {
                     double deltaY = v.getY() - u.getY();
                     double distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY) + 0.01;
 
-                    // double force = Math.pow(distance - optimalLength, 2) / optimalLength; // Atractive force
+                    double force = Math.pow(distance - optimalLength, 2) / optimalLength; // Atractive force
                     // double springConstant = 1;
                     // double force = springConstant * (distance - optimalLength);
-                    double force = (distance  * distance) / k;
+                    // double force = (distance  * distance) / radius;
                     v.setDx(v.getDx() - (deltaX / distance) * force);
                     v.setDy(v.getDy() - (deltaY / distance) * force);
                     u.setDx(u.getDx() + (deltaX / distance) * force);

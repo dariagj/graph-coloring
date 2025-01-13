@@ -21,10 +21,11 @@ public class Graph {
     private ReadGraphTimer timer;
     private int chromaticNumber = Integer.MAX_VALUE;
 	public int currentNodeNumber;
-	public String chromaticAlgoUsed;
+	public String chromaticAlgoUsed = "Backtracking";
 	private List<Node> nodes;
-
-	public Graph(int vertexCount, int edgeCount) {
+	
+	
+		public Graph(int vertexCount, int edgeCount) {
 			this.vertexCount = vertexCount;
 			this.edgeCount = edgeCount;
 			currentNodeNumber = 1;
@@ -315,7 +316,7 @@ public class Graph {
 		
 		//Determines the chromatic number by first checking if the graph is a special edge case.
 		public void calculateChromaticNumber() {
-			if (vertexCount == 1) {chromaticNumber = 1; return;}
+			if (vertexCount == 1) {chromaticNumber = 1; chromaticAlgoUsed = "Common sense"; return;}
 			if (isBipartite()) {
 				chromaticAlgoUsed = "Bipartite";
             System.out.println("The graph is bipartite. The chromatic number is 2.");
@@ -331,6 +332,13 @@ public class Graph {
 		} else {
             // If not edge case graph, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
+			//if backtracking took too long
+			if(!timer.isRunning) {
+				chromaticNumber = greedyUpperBound();
+				chromaticAlgoUsed = "Greedy";
+				System.out.println("The graph is not a special case graph. The chromatic number (Greedy) is " + chromaticNumber);
+				return;
+			}
             System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
         }
     }
