@@ -1,6 +1,7 @@
 
 # Project 1-1, Group 16
 
+### First commit
 First commit. Here goes the explanation of the project for ourselves and for the examiners.
 
 Configure your Git identity locally to use it only for this project:
@@ -15,6 +16,7 @@ Then do
 
 ```
 git clone https://gitlab.maastrichtuniversity.nl/bcs1_group16_2024/graph-coloring.git
+
 cd graph-coloring
 git remote add origin https://gitlab.maastrichtuniversity.nl/bcs1_group16_2024/graph-coloring.git
 git checkout main
@@ -27,14 +29,6 @@ git add .
 git commit -m "Here's a list of changes"
 git push -u origin main 
 ```
-
-### To run the project:
-```
-cd src
-javac ReadGraph.java
-java ReadGraph.java some/path/to/the/graph.txt
-```
-
 
 # To run App.java:
 1. Open .vscode/launch.json
@@ -59,7 +53,7 @@ java ReadGraph.java some/path/to/the/graph.txt
 # General structure of the project:
 - The project is organized in src directory that separates the application logic, graph related code, resources needed for project and UI components. 
 - Inside **app** folder, you’ll find *App.java*, the main JavaFX entry point for launching the application. 
-- The **graph** package contains classes like *(Graph.java, ReadGraph.java, Node.java, etc.)* focused on graph logic: desciibing what is a graph, reading graph data, describing nodes and edges, as well as various algorithms for calculating the chromatic number.
+- The **graph** package contains classes like *(Graph.java, ReadGraph.java, Node.java, etc.)* focused on graph logic: describing what is a graph, reading graph data, describing nodes and edges, as well as various algorithms for calculating the chromatic number.
 - The **ui** folder is further segmented into subdirectories such as **/components**, which have all components inside, including a separate folder for buttons called */buttons*, then **/scenes** for every scene, like the *Kingdom.java, Game.java, FileSelection.java* or the most important *Scenes.java* which creates general layout and base for every other scene in the game.
 - Then **util** where utility classes handle common tasks used in multiple files like sound playback, game restarts, timing or loading resources.
 - The **resources** folder holds non-code assets: fonts, images, sound files and CSS styles, ensuring a clear separation of design-related elements from source code. 
