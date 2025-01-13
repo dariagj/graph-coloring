@@ -266,7 +266,9 @@ public class Graph {
 		if (hasCycle(1, -1, visited)) {
 			return false; // Contains a cycle, so not a tree
 		}
-
+		
+		chromaticNumber = 2;
+		
 		// Check if all vertices are visited (graph is connected)
 		return visited.size() == vertexCount;
 	}
