@@ -65,8 +65,8 @@ public class RandomGraph {
                 int vertices = Integer.parseInt(verticesField.getText());
                 int edges = Integer.parseInt(edgesField.getText());
     
-                if (vertices > 60) {
-                    showAlert("Invalid number of vertice", "Must be under 60.");
+                if (vertices <= 0 && vertices > 60) {
+                    showAlert("Invalid number of vertices", "Must be over 0 and under 60.");
                     return;
                 }
                 // Validate edges based on the num. of vertices
