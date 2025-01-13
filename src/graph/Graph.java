@@ -19,7 +19,7 @@ public class Graph {
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
-    private int chromaticNumber;
+    private int chromaticNumber = Integer.MAX_VALUE;
 	public int currentNodeNumber;
 	public String chromaticAlgoUsed = "Backtracking";
 	private List<Node> nodes;
@@ -310,7 +310,7 @@ public class Graph {
 			componentEdges /= 2; // Each edge is counted twice in adjacency list
 
 			// Check planarity condition: e <= 3v - 6
-			if (componentVertices > 2 && componentEdges > 3 * componentVertices - 6) {
+			if (componentEdges > 3 * componentVertices - 6) {
 				allPlanar = false;
 				break;
 			}

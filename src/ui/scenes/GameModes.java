@@ -16,6 +16,7 @@ import util.ResourceLoader;
 
 public class GameModes {
     public static Scene init() {    // Scene for selecting game modes
+
         StackPane root = new StackPane();
         
         // Set background image
