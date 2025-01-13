@@ -326,30 +326,6 @@ public class Graph {
 		return allPlanar;
 	}
 
-	private List<Set<Integer>> getConnectedComponents() {
-		List<Set<Integer>> components = new ArrayList<>();
-		boolean[] visited = new boolean[vertexCount]; // 0-based indexing
-
-		for (int v = 0; v < vertexCount; v++) {
-			if (!visited[v]) {
-				Set<Integer> component = new HashSet<>();
-				dfs(v, visited, component);
-				components.add(component);
-			}
-		}
-		return components;
-	}
-
-	private void dfs(int vertex, boolean[] visited, Set<Integer> component) {
-		visited[vertex] = true;
-		component.add(vertex);
-		for (int neighbor : adjacencyList.get(vertex)) {
-			if (!visited[neighbor]) {
-				dfs(neighbor, visited, component);
-			}
-		}
-	}
-
 	private void calculatePlanarChromaticNumber() {
 		chromaticNumber = 0; // Reset chromatic number
 
@@ -384,6 +360,30 @@ public class Graph {
 			}
 			colors[vertex] = color;
 			chromaticNumber = Math.max(chromaticNumber, color);
+		}
+	}
+
+	private List<Set<Integer>> getConnectedComponents() {
+		List<Set<Integer>> components = new ArrayList<>();
+		boolean[] visited = new boolean[vertexCount]; // 0-based indexing
+
+		for (int v = 0; v < vertexCount; v++) {
+			if (!visited[v]) {
+				Set<Integer> component = new HashSet<>();
+				dfs(v, visited, component);
+				components.add(component);
+			}
+		}
+		return components;
+	}
+
+	private void dfs(int vertex, boolean[] visited, Set<Integer> component) {
+		visited[vertex] = true;
+		component.add(vertex);
+		for (int neighbor : adjacencyList.get(vertex)) {
+			if (!visited[neighbor]) {
+				dfs(neighbor, visited, component);
+			}
 		}
 	}
 
