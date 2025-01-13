@@ -2,63 +2,66 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.HashSet;
+import java.util.*;
 
 class Graph {
     private int vertexCount;
     private ArrayList<ColEdge> edges;
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
-    private ReadGraphTimer timer;
+    public ReadGraphTimer timer;
     private int chromaticNumber;
-
 
     public Graph(int vertexCount, int edgeCount) {
         this.vertexCount = vertexCount;
         this.edgeCount = edgeCount;
         this.edges = new ArrayList<>();
         this.adjacencyList = new ArrayList<>();
-        for (int i = 0 ; i < vertexCount + 1; i++) {
-			this.adjacencyList.add(new ArrayList<Integer>());
-		}
+        for (int i = 0; i < vertexCount; i++) {  // Changed to start from 0
+            this.adjacencyList.add(new ArrayList<Integer>());
+        }
+        this.timer = new ReadGraphTimer();
     }
+
     public void addEdge(int u, int v) {
         adjacencyList.get(u).add(v);
         adjacencyList.get(v).add(u);
         edges.add(new ColEdge(u, v));
     }
 
-    // Generate a random connected graph with the specified number of edges
     public void generateRandomConnectedGraph() {
         Random rand = new Random();
 
-        // Step 1: Create a spanning tree to ensure the graph is connected
+        // Create a spanning tree
         for (int i = 1; i < vertexCount; i++) {
             int parent = rand.nextInt(i);
-            edges.add(new ColEdge(parent, i));
+            addEdge(parent, i);
         }
 
-        // Step 2: Add random edges until the desired number of edges is reached
+        // Add remaining random edges
         while (edges.size() < edgeCount) {
             int v1 = rand.nextInt(vertexCount);
             int v2 = rand.nextInt(vertexCount);
 
             if (v1 != v2 && !edgeExists(v1, v2)) {
-                edges.add(new ColEdge(v1, v2));
+                addEdge(v1, v2);
             }
         }
     }
 
-    public boolean isTimerRunning() {
-        return timer.isRunning;
-    }
-    // Check if an edge already exists between two vertices
-    private boolean edgeExists(int u, int v) {
+    public boolean edgeExists(int u, int v) {
         for (ColEdge edge : edges) {
             if ((edge.u == u && edge.v == v) || (edge.u == v && edge.v == u)) {
                 return true;
             }
         }
         return false;
+    }
+
+    public boolean isTimerRunning() {
+        return timer.isRunning;
     }
 
     public int getVertexCount() {
@@ -68,120 +71,146 @@ class Graph {
     public List<ColEdge> getEdges() {
         return edges;
     }
-    public int backtrackingExact() {
-		//create an array for colors
-		int[] colors = new int[vertexCount + 1];
-		timer.start();
-		BnB(colors, 1, 1); //start from vertex 1 with 1 color
-		return chromaticNumber; //return the best found chromatic number
-	}
 
-	
-	private void BnB(int[] colors, int currentHighestColor, int vertex) {
-		//stop execution if over time limit
-		if(timer.secondsElapsed >= timer.TIME_LIMIT) {
+    public int backtrackingExact() {
+        int[] colors = new int[vertexCount];  // Changed size to vertexCount
+        chromaticNumber = vertexCount;
+        timer.start();
+        BnB(colors, 1, 0);  // Start from vertex 0
+        return chromaticNumber;
+    }
+
+    private void BnB(int[] colors, int currentHighestColor, int vertex) {
+        if (timer.secondsElapsed >= timer.TIME_LIMIT) {
             timer.stop();
             timer.isRunning = false;
-			return;
-		}
-		//if it's the last vertex, we've reached a complete coloring
-		//so update exactNumber if the solution is better
-		if (vertex == vertexCount) {
-			chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
-			return;
-		}
+            return;
+        }
 
-		//try coloring the current vertex with all colors from 1 to current highest color + 1
-		for (int color = 1; color <= currentHighestColor + 1; color++) {
-			if (checkNeighbours(colors, vertex, color)) {
-				colors[vertex] = color;
+        if (vertex == vertexCount - 1) {  // Changed condition
+            chromaticNumber = Math.min(chromaticNumber, currentHighestColor);
+            return;
+        }
 
-				//if the number of colors used is less than the chromatic number so far, continue searching
-				if (currentHighestColor + 1 < chromaticNumber) {
-					BnB(colors, Math.max(currentHighestColor, color), vertex + 1);
-				}
+        for (int color = 1; color <= currentHighestColor + 1; color++) {
+            if (checkNeighbours(colors, vertex, color)) {
+                colors[vertex] = color;
+                if (currentHighestColor + 1 < chromaticNumber) {
+                    BnB(colors, Math.max(currentHighestColor, color), vertex + 1);
+                }
+                colors[vertex] = 0;
+            }
+        }
+    }
 
-				//de-color our current vertex and try coloring a different vertex,
-				//that way we try every optimal variation
-				colors[vertex] = 0;
-			}
-		}
-	}
+    private boolean checkNeighbours(int[] colors, int vertex, int color) {
+        for (int neighbour : adjacencyList.get(vertex)) {
+            if (colors[neighbour] == color) {
+                return false;
+            }
+        }
+        return true;
+    }
 
-	//check if the neighbouring vertex's color is not the same as a given color
-	private boolean checkNeighbours(int[] colors, int vertex, int color) {
-		for (int neighbour : adjacencyList.get(vertex)) {
-			if (colors[neighbour] == color) {
-				return false; //adjacent vertex has the same color
-			}
-		}
-		return true;
-	}
+    public int greedyUpperBound() {
+        ArrayList<Integer> color = new ArrayList<>(vertexCount);
+        for (int i = 0; i < vertexCount; i++) {
+            color.add(-1);
+        }
 
-	//WIP
-	//to calculate lower bound, we take degree of a highest degree vertex in a graph + 1
-	//because if a graph has a vertex with n connections,
-	//there needs to be all different colors for each vertex  
-	//+ 1 for the vertex itself to which they are connected to
-	// public int getLowerBound() {
-	// 	int maxDegree = 0;
-	// 	for (int i = 1; i < vertexCount; i++) 
-	// 		maxDegree = Math.max(maxDegree, adjacencyList.get(i).size());
-			
-	// 	return maxDegree + 1;
-	// }
+        ArrayList<Boolean> available = new ArrayList<>(vertexCount);
+        for (int i = 0; i < vertexCount; i++) {
+            available.add(true);
+        }
 
-	public int greedyUpperBound() {
-		ArrayList<Integer> color = new ArrayList<>(vertexCount);
-		for (int i = 0; i < vertexCount; i++) {
-			color.add(-1);  // Add -1 for each vertex
-		} // Initialize all vertices as uncolored (-1)
+        color.set(0, 0);
 
-		// Boolean array to check if color is available
-		ArrayList<Boolean> available = new ArrayList<>(vertexCount);
-		for (int i = 0; i < vertexCount; i++) {
-			available.add(true);  // Initialize all colors as available
-		}
+        for (int u = 1; u < vertexCount; u++) {
+            if (u >= adjacencyList.size()) {
+                continue;
+            }
+            Collections.fill(available, true);
 
-		// Assign the first color to the first vertex
-		color.set(0, 0);
+            for (int neighbor : adjacencyList.get(u)) {
+                if (neighbor >= color.size()) {
+                    continue;
+                }
+                if (color.get(neighbor) != -1) {
+                    available.set(color.get(neighbor), false);
+                }
+            }
 
-		// Iterate through the remaining vertices
-		for (int u = 1; u < vertexCount; u++) {
-			// Mark colors of adjacent vertices as unavailable
-			if (u >= adjacencyList.size()) {
-				//System.out.println("Error: vertex index out of bounds for u = " + u);
-				continue;  // Skip this iteration if out of bounds
-			}
-			Collections.fill(available, true);
+            int firstColor;
+            for (firstColor = 0; firstColor < vertexCount; firstColor++) {
+                if (available.get(firstColor)) {
+                    break;
+                }
+            }
 
-			for (int neighbor : adjacencyList.get(u)) {
-				if (neighbor >= color.size()) {
-					//System.out.println("Error: Neighbor index out of bounds for neighbor = " + neighbor);
-					continue;
-				}
+            color.set(u, firstColor);
+        }
 
-				if (color.get(neighbor) != -1) {
-					available.set(color.get(neighbor), false);
-				}
-			}
+        int upperBound = 0;
+        for (int i = 0; i < vertexCount; i++) {
+            upperBound = Math.max(upperBound, color.get(i));
+        }
+        return upperBound + 1;
+    }
 
-			// Find the first available color
-			int firstColor;
-			for (firstColor = 0; firstColor < vertexCount; firstColor++) {
-				if (available.get(firstColor)) {
-					break;
-				}
-			}
-
-			color.set(u, firstColor); // Assign the color
-		}
-
-		// The maximum color assigned + 1 is the upper bound for chromatic number
-		int upperBound = 0;
-		for (int i = 0; i < vertexCount; i++) {
-			upperBound = Math.max(upperBound, color.get(i));
-		}
-		return upperBound + 1; // Since colors start from 0
-	}
+    public void testBacktrackingVsBruteforce() {
+        long startTime, endTime;
+        
+        startTime = System.nanoTime();
+        int bruteforceColors = bruteforceColoring();
+        endTime = System.nanoTime();
+        System.out.println("\nBrute Force:");
+        System.out.println("Colors used: " + bruteforceColors);
+        System.out.println("Time taken: " + (endTime - startTime)/1000000.0 + " ms");
+        
+        startTime = System.nanoTime();
+        int backtrackColors = backtrackingExact();
+        endTime = System.nanoTime();
+        System.out.println("\nBacktracking:");
+        System.out.println("Colors used: " + backtrackColors);
+        System.out.println("Time taken: " + (endTime - startTime)/1000000.0 + " ms");
+    }
+    
+    private int bruteforceColoring() {
+        int[] colors = new int[vertexCount];
+        return bruteforceRecursive(colors, 0);
+    }
+    
+    private int bruteforceRecursive(int[] colors, int vertex) {
+        if (vertex == vertexCount) {
+            return getMaxColor(colors);
+        }
+        
+        int minColors = vertexCount;
+        for (int color = 1; color <= vertexCount; color++) {
+            colors[vertex] = color;
+            if (isValidColoring(colors, vertex)) {
+                int result = bruteforceRecursive(colors, vertex + 1);
+                minColors = Math.min(minColors, result);
+            }
+            colors[vertex] = 0;
+        }
+        return minColors;
+    }
+    
+    private boolean isValidColoring(int[] colors, int vertex) {
+        for (int adj : adjacencyList.get(vertex)) {
+            if (colors[adj] == colors[vertex]) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    private int getMaxColor(int[] colors) {
+        int maxColor = 0;
+        for (int i = 0; i < vertexCount; i++) {
+            maxColor = Math.max(maxColor, colors[i]);
+        }
+        return maxColor;
+    }
 }

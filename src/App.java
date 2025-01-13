@@ -77,6 +77,7 @@ public class App extends Application {
         stage.setTitle("Random Graph Visualization");
         stage.show();
 
+
         String musicFile = "background.music.mp3"; // Simplified path since it's in the bin
         Media media = new Media(getClass().getResource(musicFile).toExternalForm());
         mediaPlayer = new MediaPlayer(media);
@@ -140,9 +141,7 @@ public class App extends Application {
         });
 
         playButton.setOnAction(event -> {
-            // System.out.println("Play button clicked!");
-            // Change to the scene for the menus
-            primaryStage.setScene(gameModes());
+            primaryStage.setScene(createRulesScene());
         });
         StackPane settingsButton = addSettingsButton();
         
@@ -298,6 +297,11 @@ public class App extends Application {
         // Combine all elements
         BorderPane root = new BorderPane();
         root.setTop(switchtoggle());
+        Button testButton = new Button("RUN ALGORITHM TEST");
+testButton.getStyleClass().addAll("game-button", "blue");
+testButton.setOnAction(e -> compareAlgorithms());
+modesPane.add(testButton, 0, 2);
+        
         root.setCenter(new VBox(30, titleBox, modesPane));
     
         menuScene = createSceneWithStyles(root, 1440, 850);
@@ -347,6 +351,21 @@ public class App extends Application {
     
         Button restartButton = new Button("RESTART");
         Button quitButton = new Button("QUIT GAME");
+        //start
+        Button rulesButton = new Button("RULES");
+rulesButton.getStyleClass().add("settings-button");
+rulesButton.setOnAction(e -> {
+    Stage rulesStage = new Stage();
+    rulesStage.initModality(Modality.APPLICATION_MODAL);
+    rulesStage.initStyle(StageStyle.UNDECORATED);
+    
+    Scene rulesScene = createRulesScene();
+    rulesStage.setScene(rulesScene);
+    
+    popupStage.close();
+    rulesStage.show();
+});
+//end
         restartButton.getStyleClass().add("restart-quit-button");
         quitButton.getStyleClass().add("restart-quit-button");
 
@@ -367,10 +386,20 @@ public class App extends Application {
 
         HBox musicToggle = createToggle("MUSIC");
         HBox soundToggle = createToggle("SOUND");
-
-        // Add components to the content box
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+        //settings button
+        rulesButton.getStyleClass().add("settings-button");
+rulesButton.setOnAction(e -> {
+    Stage rulesStage = new Stage();
+    rulesStage.initModality(Modality.APPLICATION_MODAL);
+    rulesStage.initStyle(StageStyle.UNDECORATED);
     
+    Scene rulesScene = createRulesScene();
+    rulesStage.setScene(rulesScene);
+    
+    popupStage.close();
+    rulesStage.show();
+});
+contentBox.getChildren().addAll(restartButton, quitButton, rulesButton, musicToggle, soundToggle);
         // Toggle Button for switching modes
         ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
         contentBox.getChildren().add(modeToggle);
@@ -868,43 +897,65 @@ public class App extends Application {
                 showHint(giveHint(node));
                 circle.setStroke(Color.BLUE);
                 circle.setCursor(javafx.scene.Cursor.MOVE);
-
+    
             } else if (event.isSecondaryButtonDown()) { // Right click for coloring
                 Color[] adjacentColors = getAdjacentColors(node);
+                Color selectedColor = colorPalette.getSelectedColor();
                 
-                if(colorPalette.getSelectedColor() == Color.WHITE) {
+                System.out.println("Selected color: " + selectedColor);
+                System.out.println("Node color: " + node.color);
+                System.out.println("Adjacent colors: ");
+                for (Color c : adjacentColors) {
+                    System.out.println(" - " + c);
+                }
+                
+                if(selectedColor == Color.WHITE) {
+                    System.out.println("Warning: No color selected");
                     showWarning("Choose a color.");
                 } else if(orderMatters() && node.numberInOrder != currentNodeNumber) {
+                    System.out.println("Warning: Wrong node order");
                     showWarning("You need to color node " + currentNodeNumber);
-                } else if (colorPalette.isValidMove(node.color, adjacentColors)) {
-                    if(node.color == Color.WHITE) {
-                        Color selectedColor = colorPalette.getSelectedColor();
+                } else if (node.color != Color.WHITE) {
+                    System.out.println("Warning: Node already colored");
+                    showWarning("Node is already colored.");
+                } else {
+                    boolean isValidMove = true;
+                    for (Color adjColor : adjacentColors) {
+                        if (adjColor.equals(selectedColor)) {
+                            isValidMove = false;
+                            break;
+                        }
+                    }
+                    
+                    if (isValidMove) {
+                        System.out.println("Coloring node with: " + selectedColor);
                         circle.setFill(selectedColor);
                         node.color = selectedColor;
                         currentNodeNumber++;
                         if (!usedColors.contains(selectedColor))
-                            usedColors.add(selectedColor);                        
-                    }       
-                } else if (showWarnings) {
-                    showWarning("Invalid move! Adjacent nodes cannot share the same color.");
+                            usedColors.add(selectedColor);
+                    } else {
+                        System.out.println("Warning: Invalid move - color conflict");
+                        showWarning("Invalid move! Adjacent nodes cannot share the same color.");
+                    }
                 }
             }
         });
-
+    
         circle.setOnMouseDragged((MouseEvent event) -> {
             double newX = event.getSceneX() + dragDelta.x;
             double newY = event.getSceneY() + dragDelta.y;
-
+    
             nodePane.setLayoutX(newX);
             nodePane.setLayoutY(newY);
             updateEdges();
         });
-
+    
         circle.setOnMouseReleased((MouseEvent event) -> {
             circle.setCursor(javafx.scene.Cursor.HAND);
             circle.setStroke(Color.BLACK);
         });
-
+    
         circle.setCursor(javafx.scene.Cursor.HAND);
     }
 
@@ -1083,11 +1134,8 @@ public class App extends Application {
     }
     //start
     private void restartGame() {
-        System.out.println("==== RESTART METHOD CALLED ===="); // Changed debug print
-        
-        // Clear all colors from nodes and reset node numbers if in random order mode
+        // Clear all colors from nodes
         for (Node node : nodeMap.values()) {
-            System.out.println("Clearing node " + node.id); // Debug print for each node
             Circle circle = (Circle) node.pane.getChildren().get(0);
             circle.setFill(Color.WHITE);
             node.color = Color.WHITE;
@@ -1103,8 +1151,8 @@ public class App extends Application {
         
         // Reset game state
         currentNodeNumber = 1;
-        usedColors.clear();
-        System.out.println("Restart completed"); // Debug print
+        usedColors = new ArrayList<>();
+        colorPalette.resetSelectedColor();  // Reset the color palette selection
     }
     
     private void showGameSettingsPopup() {
@@ -1160,7 +1208,17 @@ public class App extends Application {
         HBox musicToggle = createToggle("MUSIC");
         HBox soundToggle = createToggle("SOUND");
     
-        contentBox.getChildren().addAll(restartButton, quitButton, musicToggle, soundToggle);
+        Button rulesButton = new Button("RULES");
+rulesButton.getStyleClass().add("settings-button");
+rulesButton.setOnAction(e -> {
+    popupStage.close();
+    Stage rulesStage = new Stage();
+    rulesStage.initOwner(primaryStage);
+    rulesStage.initModality(Modality.APPLICATION_MODAL);
+    rulesStage.setScene(createRulesScene());
+    rulesStage.showAndWait();
+});
+contentBox.getChildren().addAll(restartButton, quitButton, rulesButton, musicToggle, soundToggle);
     
         ToggleButton modeToggle = new ToggleButton("Switch to Dark Mode");
         modeToggle.setOnAction(e -> {
@@ -1193,6 +1251,134 @@ public class App extends Application {
         gameWindow.setTop(settingsPane);
     }
     //end
+    //start
+    private Scene createRulesScene() {
+        BorderPane root = new BorderPane();
+        root.setId("rules-background");
+    
+        // Title
+        Label rulesTitle = new Label("GAME RULES");
+        rulesTitle.setId("rules-title");
+        rulesTitle.setStyle("-fx-font-size: 36px; -fx-font-weight: bold; -fx-padding: 20px;");
+    
+        // Rules content
+        VBox rulesContent = new VBox(15);
+        rulesContent.setStyle("-fx-padding: 30px; -fx-max-width: 800px; -fx-background-color: #07A0AB; -fx-background-radius: 20; -fx-alignment: center;");
+        rulesContent.setPadding(new Insets(40));
+        rulesContent.setAlignment(Pos.CENTER);
+    
+        // Objective
+        Label objectiveTitle = new Label("Objective:");
+        objectiveTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold;");
+        Label objective = new Label("Color the graph using as few colors as possible, ensuring no neighboring nodes share the same color.");
+        objective.setWrapText(true);
+        objective.setStyle("-fx-font-size: 18px;");
+    
+        // Game modes
+        Label modesTitle = new Label("Game Modes:");
+        modesTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding-top: 20px;");
+        
+        VBox modes = new VBox(10);
+        modes.getChildren().addAll(
+            createRuleItem("To the Bitter End:", "Color the graph as fast as possible within the given limit (2 minutes)"),
+            createRuleItem("Random Order:", "Color the nodes of the graph in their numbered order. Once you make a move, it is final so tread lightly."),
+            createRuleItem("I Changed My Mind:", "Here you also have to color the nodes according to their number order but there are the options of 'undo' and 'redo' in case you make a mistake.")
+        );
+    
+        // Controls
+        Label controlsTitle = new Label("Controls:");
+        controlsTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding-top: 20px;");
+        VBox controls = new VBox(10);
+        controls.getChildren().addAll(
+            createRuleItem("", "Left-click a color, then right-click a node to color it"),
+            createRuleItem("", "To drag nodes and reposition them, left-click, hold and move your desired node"),
+            createRuleItem("Hints:", "If you're feeling stuck, simply select an uncolored node and click the hint button")
+        );
+    
+        // Scoring
+        Label scoringTitle = new Label("Scoring:");
+        scoringTitle.setStyle("-fx-font-size: 24px; -fx-font-weight: bold; -fx-padding-top: 20px;");
+        Label scoringText = new Label("You start off with 100%. Points are deducted for:\n• 5 points for every extra color\n• 5 points for every 20 seconds over the time limit");
+        scoringText.setWrapText(true);
+        scoringText.setStyle("-fx-font-size: 18px;");
+    
+        // Continue button
+        Button continueButton = new Button("CONTINUE");
+continueButton.getStyleClass().add("continue-button");
+continueButton.setOnAction(e -> {
+    Stage stage = (Stage) continueButton.getScene().getWindow();
+    if (stage == primaryStage) {
+        // If called from initial start
+        primaryStage.setScene(gameModes());
+    } else {
+        // If called from settings
+        stage.close();
+        Scene currentGameScene = primaryStage.getScene();
+        primaryStage.setScene(currentGameScene);
+    }
+});
+        // Add all components
+        rulesContent.getChildren().addAll(
+            objectiveTitle, objective,
+            modesTitle, modes,
+            controlsTitle, controls,
+            scoringTitle, scoringText
+        );
+    
+        // Layout
+        VBox topContent = new VBox(20);
+        topContent.setAlignment(Pos.CENTER);
+        topContent.getChildren().addAll(rulesTitle, rulesContent);
+    
+        root.setCenter(topContent);
+        root.setBottom(continueButton);
+        BorderPane.setAlignment(continueButton, Pos.BOTTOM_RIGHT);
+        BorderPane.setMargin(continueButton, new Insets(20, 100, 20, 20));
+
+    
+        Scene scene = createSceneWithStyles(root, 1440, 850);
+        return scene;
+    }
+    
+    private HBox createRuleItem(String title, String content) {
+        HBox item = new HBox(10);
+        item.setAlignment(Pos.CENTER_LEFT);
+    
+        Text titleText = new Text(title + " ");
+        titleText.setStyle("-fx-font-size: 18px; -fx-font-weight: bold;");
+    
+        Text contentText = new Text(content);
+        contentText.setStyle("-fx-font-size: 18px;");
+        contentText.setWrappingWidth(600);
+    
+        item.getChildren().addAll(titleText, contentText);
+        return item;
+    }
+    //end
+    private void compareAlgorithms() {
+        // Test small graphs (backtracking and brute force are exponential)
+        int[][] testCases = {
+            {8, 13},
+            {7, 11},    
+            {6, 10},   
+            {10, 12},
+            {15, 22} 
+        };
+        
+        for (int[] test : testCases) {
+            System.out.println("\nTesting graph with " + test[0] + " vertices and " + test[1] + " edges");
+            Graph g = new Graph(test[0], test[1]);
+            g.generateRandomConnectedGraph();
+            testIntervalColoring(g);
+            g.testBacktrackingVsBruteforce();
+        }
+    }
+
+    private void testIntervalColoring(Graph graph) {
+        IntervalGraphColoring intervalColoring = new IntervalGraphColoring();
+        intervalColoring.testAlgorithm(graph);
+    }
+    
     public static void main(String[] args) {      
         launch(args);
     }

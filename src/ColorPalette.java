@@ -128,4 +128,12 @@ public class ColorPalette extends VBox {
     public boolean isValidMove(Color nodeColor, Color[] adjacentColors) {
         return !Arrays.asList(adjacentColors).contains(selectedColor);
     }
+    public void resetSelectedColor() {
+        this.selectedColor = Color.WHITE;
+        // Reset all rectangles' borders to default
+        for (Rectangle rect : colorRectangles) {
+            rect.setStrokeWidth(1);
+            rect.setStrokeType(StrokeType.CENTERED);
+        }
+    }
 }
