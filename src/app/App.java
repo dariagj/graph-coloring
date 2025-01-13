@@ -16,7 +16,7 @@ import util.ResourceLoader;
 public class App extends Application {
     // Layout of dimensions and behaviours of the graphs
     public final static boolean DEBUG = false;
-    public final static boolean showWarnings = true; // Set to false if you don't want warning messages
+    public final static boolean showWarnings = true; 
     public static final String GRAPH_FOLDER_PATH = "src/resources/graph-files"; 
 
 

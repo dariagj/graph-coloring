@@ -61,4 +61,9 @@ public class Node {
     public int hashCode() {
         return Objects.hash(id);
     }
+
+    // Getter for node ID
+    public int getId() {
+        return id;
+    }
 }

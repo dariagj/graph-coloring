@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
+import java.util.Timer;
+
 
 public class Graph {
     private int vertexCount;
@@ -20,6 +22,7 @@ public class Graph {
     private int chromaticNumber = Integer.MAX_VALUE;
 	public int currentNodeNumber;
 	public String chromaticAlgoUsed = "Backtracking";
+	private List<Node> nodes;
 	
 	
 		public Graph(int vertexCount, int edgeCount) {
@@ -33,12 +36,15 @@ public class Graph {
 			for (int i = 0 ; i < vertexCount + 1; i++) {
 				this.adjacencyList.add(new ArrayList<Integer>());
 			}
+			initializeNodes();
 		}
-	
-		public void addEdge(int u, int v) {
-			adjacencyList.get(u).add(v);
-			adjacencyList.get(v).add(u);
-			colEdges.add(new ColEdge(u, v));
+
+		 // Initialize the nodes list
+		 private void initializeNodes() {
+			nodes = new ArrayList<>();
+			for (int i = 1; i <= vertexCount; i++) {
+				nodes.add(new Node(i)); // Assuming Node constructor takes an ID
+			}
 		}
 	
 		public int getChromaticNumber() {
@@ -253,7 +259,7 @@ public class Graph {
 		}
 	
 		// Method to calculate chromatic number for a tree.
-		private boolean isTree() {
+		boolean isTree() {
 			Set<Integer> visited = new HashSet<>();
 	
 			// Check for cycles using DFS
@@ -320,6 +326,9 @@ public class Graph {
 		} else if (isPlanar()){
 			chromaticAlgoUsed = "Planar";
 			System.out.println("The graph is planar. The chromatic number is " + chromaticNumber);
+		} else if (isPerfectGraph()){
+			chromaticAlgoUsed = "Perfect";
+			System.out.println("The graph is a perfect graph. The chromatic number is " + chromaticNumber);
 		} else {
             // If not edge case graph, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
@@ -333,7 +342,159 @@ public class Graph {
             System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
         }
     }
+	
+	public List<Graph> getInducedSubgraphs(List<Node> nodes) {
+		List<Graph> inducedSubgraphs = new ArrayList<>();
+		
+		// Create a new graph (subgraph) with the number of nodes and 0 edges (since edges are added later)
+		Graph subgraph = new Graph(nodes.size(), 0); // Adjusted to match the constructor (vertexCount, edgeCount)
+		
+		// Add the nodes to the subgraph
+		for (Node node : nodes) {
+			subgraph.addNode(node); // Add node to subgraph
+		}
+		
+		// Add edges between nodes that are present in both the original graph and the given set of nodes
+		for (Node node : nodes) {
+			for (Node neighbor : node.getAdjacents()) {
+				// Add edge if the neighbor is also in the induced subgraph
+				if (nodes.contains(neighbor)) {
+					subgraph.addEdge(node.getId(), neighbor.getId()); // Add the edge in subgraph
+				}
+			}
+		}
+		
+		// Add the induced subgraph to the list of subgraphs
+		inducedSubgraphs.add(subgraph);
+		
+		return inducedSubgraphs;
+	}	
+	
+	// Add a new node to the graph
+	public void addNode(Node node) {
+		nodes.add(node);
+		adjacencyList.add(new ArrayList<>());
+		vertexCount++;
+	}
+	
+	// Add an edge to the graph
+	public void addEdge(int u, int v) {
+		if (u <= vertexCount && v <= vertexCount && u != v) {
+			adjacencyList.get(u - 1).add(v - 1);
+			adjacencyList.get(v - 1).add(u - 1);
+			colEdges.add(new ColEdge(u, v));
+		}
+	}	
+
+	// Method to get the clique number of a subgraph
+	public int getCliqueNumber(Graph subgraph) {
+		int maxCliqueSize = 0;
+		List<Node> nodes = subgraph.getNodes();  // Assuming a method to get nodes from the graph
+
+		// Try all subsets of the nodes and check for complete subgraphs (cliques)
+		for (int i = 0; i < (1 << nodes.size()); i++) {
+			List<Node> potentialClique = new ArrayList<>();
+			for (int j = 0; j < nodes.size(); j++) {
+				if ((i & (1 << j)) != 0) {
+					potentialClique.add(nodes.get(j));
+				}
+			}
+
+			// Check if this subset forms a clique (all nodes are adjacent to each other)
+			boolean isClique = true;
+			for (int u = 0; u < potentialClique.size(); u++) {
+				for (int v = u + 1; v < potentialClique.size(); v++) {
+					Node nodeU = potentialClique.get(u);
+					Node nodeV = potentialClique.get(v);
+					if (!nodeU.getAdjacents().contains(nodeV)) {
+						isClique = false;
+						break;
+					}
+				}
+				if (!isClique) break;
+			}
+
+			if (isClique) {
+				maxCliqueSize = Math.max(maxCliqueSize, potentialClique.size());
+			}
+		}
+		return maxCliqueSize;
+	}
+
+	// Main method to check if the graph is perfect
+	public boolean isPerfectGraph() {
+		List<Graph> subgraphs = getInducedSubgraphs(nodes);  // Get all induced subgraphs
+
+		// For each induced subgraph, check if chromatic number equals clique number
+		for (Graph subgraph : subgraphs) {
+			int chromaticNumber = subgraph.backtrackingExact();
+			int cliqueNumber = getCliqueNumber(subgraph);
+
+			if (chromaticNumber != cliqueNumber) {
+				return false;  // If any subgraph fails, the graph is not perfect
+			}
+
+			// Check for odd cycles
+			if (containsOddCycle(subgraph)) {
+				return false;  // If an odd cycle is detected, it's not a perfect graph
+			}
+		}
+
+		return true;  // All checks passed, the graph is perfect
+	}
+
+	// Method to detect if a graph contains an odd cycle
+	public boolean containsOddCycle(Graph graph) {
+		int[] colors = new int[graph.getVertexCount() + 1]; // Array to store colors for each vertex
+		Arrays.fill(colors, -1); // -1 indicates that the vertex is uncolored
+
+		// BFS for each unvisited vertex
+		for (int start = 1; start <= graph.getVertexCount(); start++) {
+			if (colors[start] == -1) {
+				if (bfsCheckOddCycle(graph, start, colors)) {
+					return true; // Odd cycle detected
+				}
+			}
+		}
+
+		return false; // No odd cycle detected
+	}
+
+	// Helper BFS method to check for odd cycle
+	private boolean bfsCheckOddCycle(Graph graph, int start, int[] colors) {
+		Queue<Integer> queue = new LinkedList<>();
+		queue.add(start);
+		colors[start] = 0; // Assign color 0 to the starting node
+
+		while (!queue.isEmpty()) {
+			int node = queue.poll();
+			for (int neighbor : graph.adjacencyList.get(node)) {
+				if (colors[neighbor] == -1) {
+					// Assign alternate color to the neighbor
+					colors[neighbor] = 1 - colors[node];
+					queue.add(neighbor);
+				} else if (colors[neighbor] == colors[node]) {
+					// If neighbor has the same color, an odd cycle is found
+					return true;
+				}
+			}
+		}
+		return false; // No odd cycle in this component
+	}
+
+	public List<Node> getNodes() {
+		List<Node> nodes = new ArrayList<>();
+		// Assuming nodes are created/added during graph creation and are accessible
+		// You need to populate this list with nodes of your graph.
+		for (int i = 1; i <= vertexCount; i++) {
+			nodes.add(new Node(i));  // Assuming Node constructor takes an id
+		}
+		return nodes;
+	}
+
+	// Add this method in your Graph class to get the adjacency list
+	public ArrayList<ArrayList<Integer>> getAdjacencyList() {
+		return adjacencyList;
+	}
+
 }
-
-
-

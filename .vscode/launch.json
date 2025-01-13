@@ -6,147 +6,28 @@
     "configurations": [
         {
             "type": "java",
-            "name": "Graphh",
+            "name": "GraphTest",
             "request": "launch",
-            "mainClass": "graph.Graphh",
-            "projectName": "graph-coloring_af636770"
+            "mainClass": "graph.GraphTest",
+            "projectName": "graph-coloring_d7bd8787"
         },
         {
             "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "graph.ReadGraph",
-            "projectName": "graph-coloring-1_77973de5"
-        },
-        {
-            "type": "java",
-            "name": "App for Nisrine",
+            "name": "Launch App (Main with Package)",
             "request": "launch",
             "mainClass": "app.App",
-            "projectName": "graph-coloring-1_77973de5",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
+            "projectName": "graph-coloring_d7bd8787",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media",
+            "args": []
         },
         {
             "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "graph.ReadGraph",
-            "projectName": "graph-coloring-1_34efc254"
-        },
-        {
-            "type": "java",
-            "name": "App for D",
-            "request": "launch",
-            "mainClass": "app.App",
-            "projectName": "graph-coloring_af636770",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
-        },
-        {
-            "type": "java",
-            "name": "Graph",
-            "request": "launch",
-            "mainClass": "graph.Graph",
-            "projectName": "graph-coloring-1_34efc254"
-        },
-        {
-            "type": "java",
-            "name": "App for Timea",
-            "request": "launch",
-            "mainClass": "app.App",
-            "projectName": "graph-coloring-1_34efc254",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
-        },
-        {
-            "type": "java",
-            "name": "App for Nisrine",
+            "name": "Launch App (Main Without Package)",
             "request": "launch",
             "mainClass": "App",
-            "projectName": "graph-coloring-1_77973de5",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
-        },
-        {
-            "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring_af636770"
-        },
-        {
-            "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring-1_64275114"
-        },
-        {
-            "type": "java",
-            "name": "App",
-            "request": "launch",
-            "mainClass": "App",
-            "projectName": "graph-coloring_4838a65c",
-            "args": [
-                "1"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "App",
-            "request": "launch",
-            "mainClass": "App",
-            "projectName": "graph-coloring_464f8ae8",
-            "args": [
-                "1"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring_464f8ae8",
-            "args": [
-                "${workspaceFolder}/src/graph.txt"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "Current File",
-            "request": "launch",
-            "mainClass": "${file}",
-            "args": [
-                "${workspaceFolder}/src/graph.txt"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "Launch App for Andrew",
-            "request": "launch",
-            "mainClass": "App",
-            "projectName": "graph-coloring_80538dfe",
-            "args": [
-                "2"
-            ],
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-mac/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
-        },
-        {
-            "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring_80538dfe",
-            "args": [
-                "${workspaceFolder}/src/graph.txt"
-            ]
-        },
-        {
-            "type": "java",
-            "name": "ReadGraph",
-            "request": "launch",
-            "mainClass": "ReadGraph",
-            "projectName": "graph-coloring",
-            "args": [
-                "${workspaceFolder}/src/graph.txt"
-            ]
+            "projectName": "graph-coloring_d7bd8787",
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media",
+            "args": []
         }
     ]
 }
