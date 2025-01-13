@@ -392,10 +392,10 @@ public class Graph {
 		if (vertexCount == 1) {chromaticNumber = 1; chromaticAlgoUsed = "Common sense"; return;}
 		if (isTree()){
 			chromaticAlgoUsed = "Tree";
-			System.out.println("The graph is a tree. The chromatic number is 2.");
+			System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
         } else if (isBipartite()) {
 			chromaticAlgoUsed = "Bipartite";
-            System.out.println("The graph is bipartite. The chromatic number is 2.");
+            System.out.println("The graph is bipartite. The chromatic number is " + getChromaticNumber());
 		} else if (isPlanar()){
 			chromaticAlgoUsed = "Planar";
 			System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
