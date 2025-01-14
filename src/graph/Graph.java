@@ -15,7 +15,7 @@ import java.util.Timer;
 public class Graph {
     private int vertexCount;
     private ArrayList<ColEdge> colEdges;
-	private ArrayList<Edge> edges;
+	// private ArrayList<Edge> edges;
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
@@ -23,6 +23,7 @@ public class Graph {
 	public int currentNodeNumber;
 	public String chromaticAlgoUsed = "Backtracking";
 	private List<Node> nodes;
+	Queue<Integer> queue = new LinkedList<>();
 
 	//for DSatur
 	private int[] colors;
@@ -34,9 +35,9 @@ public class Graph {
 		this.vertexCount = vertexCount;
 		this.edgeCount = edgeCount;
 		currentNodeNumber = 1;
-		timer = new ReadGraphTimer();
+		// timer = new ReadGraphTimer();
 		this.colEdges = new ArrayList<>();
-		this.edges = new ArrayList<>();
+		// this.edges = new ArrayList<>();
 		this.adjacencyList = new ArrayList<>();
 		for (int i = 0 ; i < vertexCount + 1; i++) {
 			this.adjacencyList.add(new ArrayList<Integer>());
@@ -58,6 +59,9 @@ public class Graph {
 
 	public int getChromaticNumber() {
 		return chromaticNumber;
+	}
+	public void resetChromaticNumber() {
+		chromaticNumber = Integer.MAX_VALUE;;;;;;;;;;
 	}
 
 	// Generate a random connected graph with the specified number of edges
@@ -104,15 +108,15 @@ public class Graph {
 		return colEdges;
 	}
 	
-	public List<Edge> getEdges() {
-		return edges;
-	}
+	// public List<Edge> getEdges() {
+	// 	return edges;
+	// }
 
-	public void setEdges(ArrayList<Edge> edges) {
-		this.edges = edges;
-	}
+	// public void setEdges(ArrayList<Edge> edges) {
+	// 	this.edges = edges;
+	// }
 
-	public int backtrackingExact() {
+	public void backtrackingExact() {
 		//create an array for colors
 		int[] colors = new int[vertexCount + 1];
 		int i = 0;
@@ -120,7 +124,6 @@ public class Graph {
 		// 	System.out.println(i++ + ": "  + vertex);
 		
 		BnB(colors, 1, 1); //start from vertex 1 with 1 color
-		return chromaticNumber; //return the best found chromatic number
 	}
 
 	private void BnB(int[] colors, int currentHighestColor, int vertex) {
@@ -167,7 +170,9 @@ public class Graph {
 		}
 		return true;
 	}
+
 	public void DSatur() {
+		int currentMaxColor = -1;
 	        // Initialize the list of vertices
 			if(vertexCount == 1) {chromaticNumber = 1; return;}
 			List<Integer> vertices = new ArrayList<>();
@@ -190,7 +195,7 @@ public class Graph {
 				// Assign the smallest available color to the selected vertex
 				int color = getSmallestAvailableColor(maxSatVertex);
 				colors[maxSatVertex] = color;
-				chromaticNumber = Math.max(chromaticNumber, color + 1);
+				currentMaxColor = Math.max(currentMaxColor, color);
 				colored[maxSatVertex] = true;
 	
 				// Remove the colored vertex from the list
@@ -203,6 +208,7 @@ public class Graph {
 					}
 				}
 			}
+			chromaticNumber = Math.min(chromaticNumber, currentMaxColor + 1);
 		}
 	
 		private boolean isHigherPriority(int v1, int v2) {
@@ -241,7 +247,7 @@ public class Graph {
 	// 	return maxDegree + 1;
 	// }
 
-	public int greedyUpperBound() {
+	public void greedyUpperBound() {
 		ArrayList<Integer> color = new ArrayList<>(vertexCount);
 		for (int i = 0; i < vertexCount; i++) {
 			color.add(-1);  // Add -1 for each vertex
@@ -292,7 +298,7 @@ public class Graph {
 		for (int i = 0; i < vertexCount; i++) {
 			upperBound = Math.max(upperBound, color.get(i));
 		}
-		return upperBound + 1; // Since colors start from 0
+		chromaticNumber = upperBound + 1;
 	}
 	
 	//Detect if the graph is bipartite and save the chromatic number.
@@ -301,12 +307,11 @@ public class Graph {
 		Arrays.fill(colors, -1); // Initialize all vertices as uncolored (-1)
 
 		// Perform BFS to check bipartiteness
-		Queue<Integer> queue = new LinkedList<>();
+		
 		for (int start = 1; start <= vertexCount; start++) {
 			if (colors[start] == -1) { // Start BFS for each connected component
 				queue.add(start);
 				colors[start] = 0; // Assign the first color (0)
-
 				while (!queue.isEmpty()) {
 					int node = queue.poll();
 					for (int neighbor : adjacencyList.get(node)) {
@@ -314,6 +319,7 @@ public class Graph {
 							colors[neighbor] = 1 - colors[node]; // Assign opposite color
 							queue.add(neighbor);
 						} else if (colors[neighbor] == colors[node]) {
+							queue.clear();
 							// If a neighbor has the same color, the graph is not bipartite
 							return false;
 						}
@@ -473,17 +479,53 @@ public class Graph {
 			System.out.println("The graph is a perfect graph. The chromatic number is " + getChromaticNumber());
 		} else {
             // If not edge case graph, calculate using backtracking or another method
-            chromaticNumber = backtrackingExact();
+            backtrackingExact();
 			//if backtracking took too long
-			if(!timer.isRunning) {
-				chromaticNumber = greedyUpperBound();
-				chromaticAlgoUsed = "Greedy";
-				System.out.println("The graph is not a special case graph. The chromatic number (Greedy) is " + chromaticNumber);
-				return;
-			}
+			// if(!timer.isRunning) {
+			// 	greedyUpperBound();
+			// 	chromaticAlgoUsed = "Greedy";
+			// 	System.out.println("The graph is not a special case graph. The chromatic number (Greedy) is " + chromaticNumber);
+			// 	return;
+			// }
             System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
         }
     }
+
+	// Calculate the lower bound of the chromatic number based on the maximum clique size
+public void calculateLowerBound() {
+    int maxCliqueSize = 0;
+
+    // Try all subsets of vertices to find the largest clique
+    for (int i = 0; i < (1 << vertexCount); i++) {
+        List<Integer> subset = new ArrayList<>();
+        for (int j = 0; j < vertexCount; j++) {
+            if ((i & (1 << j)) != 0) {
+                subset.add(j + 1); // Adjusting for 1-based indexing of vertices
+            }
+        }
+
+        // Check if the current subset forms a clique
+        if (isClique(subset)) {
+            maxCliqueSize = Math.max(maxCliqueSize, subset.size());
+        }
+    }
+
+    chromaticNumber = maxCliqueSize; // The size of the largest clique is the lower bound
+}
+
+// Helper method to check if a given subset of vertices forms a clique
+private boolean isClique(List<Integer> subset) {
+    for (int i = 0; i < subset.size(); i++) {
+        for (int j = i + 1; j < subset.size(); j++) {
+            int u = subset.get(i);
+            int v = subset.get(j);
+            if (!adjacencyList.get(u).contains(v)) {
+                return false; // If any two vertices are not connected, it's not a clique
+            }
+        }
+    }
+    return true;
+}
 	
 	public List<Graph> getInducedSubgraphs(List<Node> nodes) {
 		List<Graph> inducedSubgraphs = new ArrayList<>();
@@ -522,8 +564,8 @@ public class Graph {
 	// Add an edge to the graph
 	public void addEdge(int u, int v) {
 		if (u <= vertexCount && v <= vertexCount && u != v) {
-			adjacencyList.get(u - 1).add(v - 1);
-			adjacencyList.get(v - 1).add(u - 1);
+			adjacencyList.get(u).add(v);
+			adjacencyList.get(v).add(u);
 			colEdges.add(new ColEdge(u, v));
 		}
 	}	
@@ -569,7 +611,7 @@ public class Graph {
 
 		// For each induced subgraph, check if chromatic number equals clique number
 		for (Graph subgraph : subgraphs) {
-			int chromaticNumber = subgraph.backtrackingExact();
+			subgraph.backtrackingExact();
 			int cliqueNumber = getCliqueNumber(subgraph);
 
 			if (chromaticNumber != cliqueNumber) {

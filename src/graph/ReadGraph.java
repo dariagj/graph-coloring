@@ -155,18 +155,19 @@ public class ReadGraph {
 
 		System.out.print("The chromatic number  is ");
 
-		int chromaticNumber = graph.backtrackingExact();
+		graph.backtrackingExact();
 
 		//if takes too long (longer than 10 seconds), return and write "timed out" 
 		if (graph.isTimerRunning() == false) {
 			System.out.println();
 			System.out.println("Execution timed out before completing.");
 		} else {
-			System.out.println(chromaticNumber);
+			System.out.println(graph.getChromaticNumber());
 		}
 
 		System.out.print("The upper bound chromatic number is ");
-		System.out.println(graph.greedyUpperBound());
+		graph.greedyUpperBound();
+		System.out.println(graph.getChromaticNumber());
 	}
 
 }

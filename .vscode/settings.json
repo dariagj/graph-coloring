@@ -7,7 +7,7 @@
         ],
         "exclude": [
             "lib/javafx-sdk-23-mac/lib/*.jar",
-            "lib/javafx-sdk-17.0.13-mac/lib/*.jar",
+            "lib/javafx-sdk-17.0.13-mac/lib/*.jar"
         ]
     },
     "java.debug.settings.onBuildFailureProceed": true,
