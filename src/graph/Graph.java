@@ -23,6 +23,12 @@ public class Graph {
 	public int currentNodeNumber;
 	public String chromaticAlgoUsed = "Backtracking";
 	private List<Node> nodes;
+
+	//for DSatur
+	private int[] colors;
+    private int[] saturationDegree;
+    private int[] degrees; 
+    private boolean[] colored;
 	
 	public Graph(int vertexCount, int edgeCount) {
 		this.vertexCount = vertexCount;
@@ -158,7 +164,65 @@ public class Graph {
 		}
 		return true;
 	}
-
+	public void DSatur() {
+	        // Initialize the list of vertices
+			List<Integer> vertices = new ArrayList<>();
+			for (int i = 1; i <= vertexCount; i++) {
+				vertices.add(i);
+			}
+	
+			// Sort vertices by degree (highest first)
+			vertices.sort((a, b) -> Integer.compare(degrees[b], degrees[a]));
+	
+			while (!vertices.isEmpty()) {
+				// Find the vertex with the highest saturation degree (or highest degree in case of a tie)
+				int maxSatVertex = vertices.get(0);
+				for (int v : vertices) {
+					if (isHigherPriority(v, maxSatVertex)) {
+						maxSatVertex = v;
+					}
+				}
+	
+				// Assign the smallest available color to the selected vertex
+				int color = getSmallestAvailableColor(maxSatVertex);
+				colors[maxSatVertex] = color;
+				colored[maxSatVertex] = true;
+	
+				// Remove the colored vertex from the list
+				vertices.remove((Integer) maxSatVertex);
+	
+				// Update the saturation degree of its neighbors
+				for (int neighbor : adjacencyList.get(maxSatVertex)) {
+					if (!colored[neighbor]) {
+						saturationDegree[neighbor]++;
+					}
+				}
+			}
+		}
+	
+		private boolean isHigherPriority(int v1, int v2) {
+			// Check saturation degree first, then degree in case of a tie
+			if (saturationDegree[v1] != saturationDegree[v2]) {
+				return saturationDegree[v1] > saturationDegree[v2];
+			}
+			return degrees[v1] > degrees[v2];
+		}
+	
+		private int getSmallestAvailableColor(int vertex) {
+			boolean[] usedColors = new boolean[vertexCount + 1];
+			for (int neighbor : adjacencyList.get(vertex)) {
+				if (colors[neighbor] != -1) {
+					usedColors[colors[neighbor]] = true;
+				}
+			}
+	
+			for (int color = 0; color <= vertexCount; color++) {
+				if (!usedColors[color]) {
+					return color;
+				}
+			}
+			return -1; // Should never happen
+		}
 	//WIP
 	//to calculate lower bound, we take degree of a highest degree vertex in a graph + 1
 	//because if a graph has a vertex with n connections,
