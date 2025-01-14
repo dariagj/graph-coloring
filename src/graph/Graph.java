@@ -15,7 +15,7 @@ import java.util.Timer;
 public class Graph {
     private int vertexCount;
     private ArrayList<ColEdge> colEdges;
-	// private ArrayList<Edge> edges;
+	private ArrayList<Edge> edges;
     private int edgeCount;
     private ArrayList<ArrayList<Integer>> adjacencyList;
     private ReadGraphTimer timer;
@@ -37,7 +37,7 @@ public class Graph {
 		currentNodeNumber = 1;
 		// timer = new ReadGraphTimer();
 		this.colEdges = new ArrayList<>();
-		// this.edges = new ArrayList<>();
+		this.edges = new ArrayList<>();
 		this.adjacencyList = new ArrayList<>();
 		for (int i = 0 ; i < vertexCount + 1; i++) {
 			this.adjacencyList.add(new ArrayList<Integer>());
@@ -108,13 +108,13 @@ public class Graph {
 		return colEdges;
 	}
 	
-	// public List<Edge> getEdges() {
-	// 	return edges;
-	// }
+	public List<Edge> getEdges() {
+		return edges;
+	}
 
-	// public void setEdges(ArrayList<Edge> edges) {
-	// 	this.edges = edges;
-	// }
+	public void setEdges(ArrayList<Edge> edges) {
+		this.edges = edges;
+	}
 
 	public void backtrackingExact() {
 		//create an array for colors
