@@ -41,6 +41,10 @@ public class Graph {
 		for (int i = 0 ; i < vertexCount + 1; i++) {
 			this.adjacencyList.add(new ArrayList<Integer>());
 		}
+		this.colors = new int[vertexCount + 1];
+        this.saturationDegree = new int[vertexCount + 1];
+        this.degrees = new int[vertexCount + 1];
+		this.colored = new boolean[vertexCount + 1];
 		initializeNodes();
 	}
 
@@ -111,7 +115,6 @@ public class Graph {
 	public int backtrackingExact() {
 		//create an array for colors
 		int[] colors = new int[vertexCount + 1];
-		timer.start();
 		int i = 0;
 		// for (ArrayList<Integer> vertex : adjacencyList) 
 		// 	System.out.println(i++ + ": "  + vertex);
@@ -122,11 +125,11 @@ public class Graph {
 
 	private void BnB(int[] colors, int currentHighestColor, int vertex) {
 		//stop execution if over time limit
-		if (timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
-			timer.stop();
-			timer.isRunning = false;
-			return;
-		}
+		// if (timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
+		// 	timer.stop();
+		// 	timer.isRunning = false;
+		// 	return;
+		// }
 		
 		//if it's the last vertex, we've reached a complete coloring
 		//so update exactNumber if the solution is better
@@ -166,6 +169,7 @@ public class Graph {
 	}
 	public void DSatur() {
 	        // Initialize the list of vertices
+			if(vertexCount == 1) {chromaticNumber = 1; return;}
 			List<Integer> vertices = new ArrayList<>();
 			for (int i = 1; i <= vertexCount; i++) {
 				vertices.add(i);
@@ -186,6 +190,7 @@ public class Graph {
 				// Assign the smallest available color to the selected vertex
 				int color = getSmallestAvailableColor(maxSatVertex);
 				colors[maxSatVertex] = color;
+				chromaticNumber = Math.max(chromaticNumber, color + 1);
 				colored[maxSatVertex] = true;
 	
 				// Remove the colored vertex from the list

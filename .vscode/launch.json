@@ -6,11 +6,18 @@
     "configurations": [
         {
             "type": "java",
+            "name": "AlgoResultsChart",
+            "request": "launch",
+            "mainClass": "graph.AlgoResultsChart",
+            "projectName": "graph-coloring_80538dfe"
+        },
+        {
+            "type": "java",
             "name": "App",
             "request": "launch",
             "mainClass": "app.App",
             "projectName": "graph-coloring_af636770",
-            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media",            
+            "vmArgs": "--module-path \"${workspaceFolder}/lib/javafx-sdk-17.0.13-win/lib\" --add-modules javafx.controls,javafx.fxml,javafx.media"
         },
         {
             "type": "java",
