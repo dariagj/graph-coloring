@@ -1,6 +1,7 @@
 package graph;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Objects;
 
@@ -23,6 +24,7 @@ public class Node {
         adjacents = new ArrayList<>();
         this.color = Color.WHITE; // Default color
     }
+
 
     public double getX() {return x;}
     public void setX(double x) {this.x = x;}

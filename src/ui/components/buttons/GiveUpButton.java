@@ -15,6 +15,7 @@ import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 import ui.components.ColorPalette;
 import ui.components.GraphComponent;
+import ui.scenes.Game;
 import util.ScoreManager;
 import util.Warning;
 
@@ -33,15 +34,25 @@ public class GiveUpButton extends Button {
             
             ArrayList<Integer> colors = graph.getColors();
             Map<Integer, Node> nodeMap = gc.getNodeMap();
+            ArrayList<Node> nodes  = new ArrayList<>();
             //generate random ints to get random colors from pallete
             int[] random_ints = new Random()
-                .ints(1, ColorPalette.BASE_COLORS.length + 1).distinct().limit(ColorPalette.BASE_COLORS.length).toArray();
-            
-
-                Timeline timeline = new Timeline();
-                // We'll increment the time offset for each node
-                double timeOffset = 0.0;
+            .ints(1, ColorPalette.BASE_COLORS.length + 1).distinct().limit(ColorPalette.BASE_COLORS.length).toArray();
             for(Node node : nodeMap.values()) {
+                Pane pane = node.getPane();
+                Circle circle = (Circle) pane.getChildren().get(0);
+                circle.setFill(Color.WHITE);
+                nodes.add(node);
+            }
+            
+            Timeline timeline = new Timeline();
+            // We'll increment the time offset for each node
+            double timeOffset = 0.0;
+            if(Game.orderMatters()) {
+                nodes.sort((n1, n2) -> Integer.compare(n1.getNumberInOrder(), n2.getNumberInOrder()));
+            }
+            
+            for(Node node : nodes) {
                 KeyFrame keyFrame = new KeyFrame(Duration.seconds(timeOffset), event -> {
                     Pane pane = node.getPane();
                     Circle circle = (Circle) pane.getChildren().get(0);
