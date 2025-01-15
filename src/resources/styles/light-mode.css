@@ -279,6 +279,12 @@
     -fx-background-color: #6c0d81;
 }
 
+.giveup-button{
+    -fx-background-color: #5233a9;
+    -fx-text-fill: white; 
+    -fx-border-color: white;
+}
+
 #rules-background {
     -fx-background-color: #07A0AB;
 }

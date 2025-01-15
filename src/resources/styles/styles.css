@@ -168,7 +168,6 @@
     -fx-font-size: 20;
 }
 
-/*Nisrine*/
 .menu-button {
     -fx-border-radius: 20;
     -fx-background-radius: 20;
@@ -194,7 +193,7 @@
 }
 
 #button-container {
-    -fx-translate-y: -250 /* Adjusts vertical position */
+    -fx-translate-y: -250;
 }
 
 .finish-panel {
@@ -227,7 +226,6 @@
     -fx-stroke: black;
 }
 
-/*Daria*/
 #background {
     -fx-background-radius: 15; 
     -fx-border-radius: 15;
@@ -401,7 +399,6 @@
 .settings-pane {
 }
 
-/* Spyros */
 .game-center-pane {
     -fx-border-radius: 20; 
     -fx-background-radius: 20;

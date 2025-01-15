@@ -269,6 +269,12 @@
     -fx-background-color: #5f0d71;
 }
 
+.giveup-button{
+    -fx-background-color: #3e2485;
+    -fx-text-fill: black; 
+    -fx-border-color: black;
+}
+
 .menu-button {
     -fx-border-radius: 20;
     -fx-background-radius: 20;
