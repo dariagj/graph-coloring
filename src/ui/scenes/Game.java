@@ -20,6 +20,7 @@ import ui.components.ColorPalette;
 import ui.components.GameTimer;
 import ui.components.GraphComponent;
 import ui.components.buttons.FinishButton;
+import ui.components.buttons.GiveUpButton;
 import ui.components.buttons.HintButton;
 import ui.components.buttons.RedoButton;
 import ui.components.buttons.UndoButton;
@@ -123,8 +124,9 @@ public class Game {
 
         // Add the Hint button
         Button hintButton = new HintButton();
+        Button giveUpButton = new GiveUpButton();
       
-        bottomButtons.getChildren().add(hintButton);
+        bottomButtons.getChildren().addAll(hintButton, giveUpButton);
 
         // Reset positions button
         Button resetPositionButton = new Button("RESET");

@@ -23,6 +23,8 @@ public class Graph {
 	public int currentNodeNumber;
 	public String chromaticAlgoUsed = "Backtracking";
 	private List<Node> nodes;
+	private ArrayList<Integer> colors;
+
 	
 	public Graph(int vertexCount, int edgeCount) {
 		this.vertexCount = vertexCount;
@@ -34,6 +36,10 @@ public class Graph {
 		this.adjacencyList = new ArrayList<>();
 		for (int i = 0 ; i < vertexCount + 1; i++) {
 			this.adjacencyList.add(new ArrayList<Integer>());
+		}
+		this.colors = new ArrayList<Integer>();
+		for(int i = 0; i < vertexCount + 1; i++) {
+			this.colors.add(-1);
 		}
 		initializeNodes();
 	}
@@ -102,11 +108,14 @@ public class Graph {
 		this.edges = edges;
 	}
 
+	public ArrayList<Integer> getColors() {
+		return colors;
+	}
+
 	public int backtrackingExact() {
 		//create an array for colors
-		int[] colors = new int[vertexCount + 1];
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
 		timer.start();
-		int i = 0;
 		// for (ArrayList<Integer> vertex : adjacencyList) 
 		// 	System.out.println(i++ + ": "  + vertex);
 		
@@ -114,7 +123,7 @@ public class Graph {
 		return chromaticNumber; //return the best found chromatic number
 	}
 
-	private void BnB(int[] colors, int currentHighestColor, int vertex) {
+	private void BnB(ArrayList<Integer> colors, int currentHighestColor, int vertex) {
 		//stop execution if over time limit
 		if (timer.getSecondsElapsed() >= timer.TIME_LIMIT) {
 			timer.stop();
@@ -135,7 +144,7 @@ public class Graph {
 			// System.out.println("Processing vertex: " + vertex + " with colors: " + Arrays.toString(colors));
 			// System.out.println(color);
 			if (checkNeighbours(colors, vertex, color)) {
-				colors[vertex] = color;
+				colors.set(vertex, color);
 
 				//if the number of colors used is less than the chromatic number so far, continue searching
 				if (currentHighestColor + 1 < chromaticNumber) {
@@ -144,15 +153,15 @@ public class Graph {
 
 				//de-color our current vertex and try coloring a different vertex,
 				//that way we try every optimal variation
-				colors[vertex] = 0;
+				colors.set(vertex, 0);
 			}
 		}
 	}
 
 	//check if the neighbouring vertex's color is not the same as a given color
-	private boolean checkNeighbours(int[] colors, int vertex, int color) {
+	private boolean checkNeighbours(ArrayList<Integer> colors, int vertex, int color) {
 		for (int neighbour : adjacencyList.get(vertex)) {
-			if (colors[neighbour] == color) {
+			if (colors.get(neighbour) == color) {
 				return false; //adjacent vertex has the same color
 			}
 		}
@@ -173,11 +182,7 @@ public class Graph {
 	// }
 
 	public int greedyUpperBound() {
-		ArrayList<Integer> color = new ArrayList<>(vertexCount);
-		for (int i = 0; i < vertexCount; i++) {
-			color.add(-1);  // Add -1 for each vertex
-		} // Initialize all vertices as uncolored (-1)
-
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
 		// Boolean array to check if color is available
 		ArrayList<Boolean> available = new ArrayList<>(vertexCount);
 		for (int i = 0; i < vertexCount; i++) {
@@ -185,7 +190,7 @@ public class Graph {
 		}
 
 		// Assign the first color to the first vertex
-		color.set(0, 0);
+		colors.set(0, 0);
 
 		// Iterate through the remaining vertices
 		for (int u = 1; u < vertexCount; u++) {
@@ -197,13 +202,13 @@ public class Graph {
 			Collections.fill(available, true);
 
 			for (int neighbor : adjacencyList.get(u)) {
-				if (neighbor >= color.size()) {
+				if (neighbor >= colors.size()) {
 					//System.out.println("Error: Neighbor index out of bounds for neighbor = " + neighbor);
 					continue;
 				}
 
-				if (color.get(neighbor) != -1) {
-					available.set(color.get(neighbor), false);
+				if (colors.get(neighbor) != -1) {
+					available.set(colors.get(neighbor), false);
 				}
 			}
 
@@ -215,36 +220,35 @@ public class Graph {
 				}
 			}
 
-			color.set(u, firstColor); // Assign the color
+			colors.set(u, firstColor); // Assign the color
 		}
 
 		// The maximum color assigned + 1 is the upper bound for chromatic number
 		int upperBound = 0;
 		for (int i = 0; i < vertexCount; i++) {
-			upperBound = Math.max(upperBound, color.get(i));
+			upperBound = Math.max(upperBound, colors.get(i));
 		}
 		return upperBound + 1; // Since colors start from 0
 	}
 	
 	//Detect if the graph is bipartite and save the chromatic number.
 	public boolean isBipartite() {
-		int[] colors = new int[vertexCount + 1]; // Colors array for checking
-		Arrays.fill(colors, -1); // Initialize all vertices as uncolored (-1)
-
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
+		
 		// Perform BFS to check bipartiteness
 		Queue<Integer> queue = new LinkedList<>();
 		for (int start = 1; start <= vertexCount; start++) {
-			if (colors[start] == -1) { // Start BFS for each connected component
+			if (colors.get(start) == -1) { // Start BFS for each connected component
 				queue.add(start);
-				colors[start] = 0; // Assign the first color (0)
+				colors.set(start, 0); // Assign the first color (0)
 
 				while (!queue.isEmpty()) {
 					int node = queue.poll();
 					for (int neighbor : adjacencyList.get(node)) {
-						if (colors[neighbor] == -1) {
-							colors[neighbor] = 1 - colors[node]; // Assign opposite color
+						if (colors.get(neighbor) == -1) {
+							colors.set(neighbor, 1 - colors.get(node)); // Assign opposite color
 							queue.add(neighbor);
-						} else if (colors[neighbor] == colors[node]) {
+						} else if (colors.get(neighbor) == colors.get(node)) {
 							// If a neighbor has the same color, the graph is not bipartite
 							return false;
 						}
@@ -263,7 +267,7 @@ public class Graph {
 		Set<Integer> visited = new HashSet<>();
 
 		// Check for cycles using DFS
-		if (hasCycle(1, -1, visited)) {
+		if (hasCycle(1, -1, visited, 0)) {
 			return false; // Contains a cycle, so not a tree
 		}
 		
@@ -274,12 +278,12 @@ public class Graph {
 	}
 
 	// DFS to detect cycles in the graph.
-	private boolean hasCycle(int current, int parent, Set<Integer> visited) {
+	private boolean hasCycle(int current, int parent, Set<Integer> visited, int color) {
 		visited.add(current);
-
+		colors.set(current, color);
 		for (int neighbor : adjacencyList.get(current)) {
 			if (!visited.contains(neighbor)) {
-				if (hasCycle(neighbor, current, visited)) {
+				if (hasCycle(neighbor, current, visited, 1-color)) {
 					return true; // Cycle found
 				}
 			} else if (neighbor != parent) {
@@ -293,9 +297,12 @@ public class Graph {
 	public boolean isPlanar() {
         if (vertexCount < 3) {
             chromaticNumber = vertexCount == 2 ? 2 : 1;
+			colors.set(1, 0);
+			if(vertexCount == 2) colors.set(2, 1);
             return true;
         }
 
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
         // Step 1: Identify connected components
 		List<Set<Integer>> components = getConnectedComponents();
 
@@ -328,9 +335,7 @@ public class Graph {
 
 	private void calculatePlanarChromaticNumber() {
 		chromaticNumber = 0; // Reset chromatic number
-
-		int[] colors = new int[vertexCount];
-		Arrays.fill(colors, -1);
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
 
 		// Use degree-based vertex ordering
 		List<Integer> vertices = new ArrayList<>();
@@ -348,8 +353,8 @@ public class Graph {
 
 			// Mark used colors
 			for (int adj : adjacencyList.get(vertex)) {
-				if (colors[adj] != -1) {
-					usedColors[colors[adj]] = true;
+				if (colors.get(adj) != -1) {
+					usedColors[colors.get(adj)] = true;
 				}
 			}
 
@@ -358,7 +363,7 @@ public class Graph {
 			while (color <= vertexCount && usedColors[color]) {
 				color++;
 			}
-			colors[vertex] = color;
+			colors.set(vertex, color);
 			chromaticNumber = Math.max(chromaticNumber, color);
 		}
 	}
@@ -414,6 +419,7 @@ public class Graph {
 			}
             System.out.println("The graph is not a special case graph. The chromatic number (Backtracking) is " + chromaticNumber);
         }
+		System.out.println(colors);
     }
 	
 	public List<Graph> getInducedSubgraphs(List<Node> nodes) {
@@ -453,8 +459,8 @@ public class Graph {
 	// Add an edge to the graph
 	public void addEdge(int u, int v) {
 		if (u <= vertexCount && v <= vertexCount && u != v) {
-			adjacencyList.get(u - 1).add(v - 1);
-			adjacencyList.get(v - 1).add(u - 1);
+			adjacencyList.get(u-1).add(v-1);
+			adjacencyList.get(v-1).add(u-1);
 			colEdges.add(new ColEdge(u, v));
 		}
 	}	
@@ -496,6 +502,7 @@ public class Graph {
 
 	// Main method to check if the graph is perfect
 	public boolean isPerfectGraph() {
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
 		List<Graph> subgraphs = getInducedSubgraphs(nodes);  // Get all induced subgraphs
 
 		// For each induced subgraph, check if chromatic number equals clique number
@@ -512,6 +519,7 @@ public class Graph {
 				return false;  // If an odd cycle is detected, it's not a perfect graph
 			}
 		}
+		for(int i = 0; i < chromaticNumber; i++) colors.set(i, i);
 
 		return true;  // All checks passed, the graph is perfect
 	}

@@ -11,7 +11,7 @@ import javafx.geometry.Insets;
 import java.util.Arrays;
 
 public class ColorPalette extends VBox {
-    private static final Color[] BASE_COLORS = {
+    public static final Color[] BASE_COLORS = {
         Color.PINK, Color.LIGHTPINK, Color.HOTPINK, Color.DEEPPINK, Color.PALEVIOLETRED,
         Color.RED, Color.INDIANRED, Color.CRIMSON, Color.FIREBRICK, Color.DARKRED,
         Color.ORANGE, Color.DARKORANGE, Color.CORAL, Color.TOMATO, Color.SALMON,
