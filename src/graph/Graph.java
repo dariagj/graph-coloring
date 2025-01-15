@@ -3,9 +3,11 @@ package graph;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Random;
 import java.util.Set;
@@ -395,7 +397,21 @@ public class Graph {
 	// Determines the chromatic number by first checking if the graph is a special edge case.
 	public void calculateChromaticNumber() {
 		if (vertexCount == 1) {chromaticNumber = 1; chromaticAlgoUsed = "Common sense"; return;}
-		if (isTree()){
+if (isTree()){
+    chromaticAlgoUsed = "Tree";
+    System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
+} else if (isBipartite()) {
+    chromaticAlgoUsed = "Bipartite";
+    System.out.println("The graph is bipartite. The chromatic number is " + getChromaticNumber());
+} else if (isPlanar()){
+    chromaticAlgoUsed = "Planar";
+    System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
+} else if (isIntervalGraph()) {
+	chromaticAlgoUsed = "Interval";
+    System.out.println("The graph is an interval graph. The chromatic number is " + getChromaticNumber());
+} else if (isPerfectGraph()){
+    chromaticAlgoUsed = "Perfect";
+    System.out.println("The graph is a perfect graph. The chromatic number is " + getChromaticNumber());
 			chromaticAlgoUsed = "Tree";
 			System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
         } else if (isBipartite()) {
@@ -563,6 +579,101 @@ public class Graph {
 		return false; // No odd cycle in this component
 	}
 
+	public boolean isIntervalGraph() {
+		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
+		
+		// Step 1: Find maximal cliques using adjacency lists
+		List<Set<Integer>> maxCliques = new ArrayList<>();
+		for (int v = 1; v <= vertexCount; v++) {
+			Set<Integer> potentialClique = new HashSet<>();
+			potentialClique.add(v);
+			
+			// Add all neighbors that form a clique with current vertex
+			for (int u : adjacencyList.get(v-1)) {
+				boolean canAddToClique = true;
+				for (int w : potentialClique) {
+					if (!adjacencyList.get(u).contains(w-1) && u+1 != w) {
+						canAddToClique = false;
+						break;
+					}
+				}
+				if (canAddToClique) {
+					potentialClique.add(u+1);
+				}
+			}
+			
+			// Check if this clique is maximal
+			boolean isMaximal = true;
+			for (Set<Integer> existingClique : maxCliques) {
+				if (existingClique.containsAll(potentialClique)) {
+					isMaximal = false;
+					break;
+				}
+			}
+			if (isMaximal) {
+				maxCliques.add(potentialClique);
+			}
+		}
+		
+		// Step 2: Check if maximal cliques have consecutive arrangement property
+		// Sort vertices based on their first appearance in maximal cliques
+		Map<Integer, Integer> firstAppearance = new HashMap<>();
+		for (int v = 1; v <= vertexCount; v++) {
+			for (int i = 0; i < maxCliques.size(); i++) {
+				if (maxCliques.get(i).contains(v)) {
+					firstAppearance.put(v, i);
+					break;
+				}
+			}
+		}
+		
+		// Color the graph using the first appearance ordering
+		List<Integer> sortedVertices = new ArrayList<>();
+		for (int v = 1; v <= vertexCount; v++) {
+			sortedVertices.add(v);
+		}
+		sortedVertices.sort((a, b) -> firstAppearance.get(a).compareTo(firstAppearance.get(b)));
+		
+		Set<Integer> usedColors = new HashSet<>();
+		for (int vertex : sortedVertices) {
+			Set<Integer> neighborColors = new HashSet<>();
+			for (int neighbor : adjacencyList.get(vertex-1)) {
+				if (colors.get(neighbor+1) != -1) {
+					neighborColors.add(colors.get(neighbor+1));
+				}
+			}
+			
+			// Find smallest available color
+			int color = 0;
+			while (neighborColors.contains(color)) {
+				color++;
+			}
+			colors.set(vertex, color);
+			usedColors.add(color);
+		}
+		
+		chromaticNumber = usedColors.size();
+		chromaticAlgoUsed = "Interval";
+		
+		// A graph is interval if its maximal cliques can be ordered consecutively
+		// For each vertex, check if its appearances in maximal cliques are consecutive
+		for (int v = 1; v <= vertexCount; v++) {
+			boolean found = false;
+			boolean gap = false;
+			for (Set<Integer> clique : maxCliques) {
+				if (clique.contains(v)) {
+					if (gap) {
+						return false;
+					}
+					found = true;
+				} else if (found) {
+					gap = true;
+				}
+			}
+		}
+		return true;
+	}
+//end of interval alg
 	public List<Node> getNodes() {
 		List<Node> nodes = new ArrayList<>();
 		// Assuming nodes are created/added during graph creation and are accessible
