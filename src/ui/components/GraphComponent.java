@@ -140,7 +140,7 @@ public class GraphComponent {
                 edges.add(newEdge);
                 edgeSet.add(newEdge);
             }
-            graph.getEdges().add(newEdge);
+            // graph.getEdges().add(newEdge);
         }
 
         // Find and layout connected components

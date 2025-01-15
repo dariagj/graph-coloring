@@ -15,6 +15,7 @@ import ui.scenes.SceneManager;
 public class RestartGame {
     // Restarts the game by resetting the graph and game state
     public void restart() {    
+        ScoreManager.getInstance().resetScore();
         if (GraphComponent.getInstance().getNodeMap() == null) { 
             SceneManager.getInstance().switchScene(Kingdom.init()); 
             return;
@@ -41,7 +42,6 @@ public class RestartGame {
         // Reset game state
         GraphComponent.getInstance().getGraph().currentNodeNumber = 1;
         Game.getGameTimer().restartTimer();
-        ScoreManager.getInstance().resetScore();
         GraphComponent.getInstance().getUsedColors().clear();
     }
 }

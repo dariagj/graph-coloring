@@ -406,24 +406,11 @@ if (isTree()){
 } else if (isPlanar()){
     chromaticAlgoUsed = "Planar";
     System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
-} else if (isIntervalGraph()) {
+}
+		else if (isIntervalGraph()) {
 	chromaticAlgoUsed = "Interval";
     System.out.println("The graph is an interval graph. The chromatic number is " + getChromaticNumber());
-} else if (isPerfectGraph()){
-    chromaticAlgoUsed = "Perfect";
-    System.out.println("The graph is a perfect graph. The chromatic number is " + getChromaticNumber());
-			chromaticAlgoUsed = "Tree";
-			System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
-        } else if (isBipartite()) {
-			chromaticAlgoUsed = "Bipartite";
-            System.out.println("The graph is bipartite. The chromatic number is " + getChromaticNumber());
-		} else if (isPlanar()){
-			chromaticAlgoUsed = "Planar";
-			System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
-		} else if (isPerfectGraph()){
-			chromaticAlgoUsed = "Perfect";
-			System.out.println("The graph is a perfect graph. The chromatic number is " + getChromaticNumber());
-		} else {
+}  else {
             // If not edge case graph, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
 			//if backtracking took too long
@@ -438,33 +425,26 @@ if (isTree()){
 		System.out.println(colors);
     }
 	
-	public List<Graph> getInducedSubgraphs(List<Node> nodes) {
-		List<Graph> inducedSubgraphs = new ArrayList<>();
-		
-		// Create a new graph (subgraph) with the number of nodes and 0 edges (since edges are added later)
-		Graph subgraph = new Graph(nodes.size(), 0); // Adjusted to match the constructor (vertexCount, edgeCount)
-		
-		// Add the nodes to the subgraph
-		for (Node node : nodes) {
-			subgraph.addNode(node); // Add node to subgraph
-		}
-		
-		// Add edges between nodes that are present in both the original graph and the given set of nodes
-		for (Node node : nodes) {
-			for (Node neighbor : node.getAdjacents()) {
-				// Add edge if the neighbor is also in the induced subgraph
-				if (nodes.contains(neighbor)) {
-					subgraph.addEdge(node.getId(), neighbor.getId()); // Add the edge in subgraph
+	List<List<Node>> generatePowerSet(List<Node> vertices) {
+		// Remove duplicate nodes first
+		Set<Node> uniqueNodes = new HashSet<>(vertices);
+		List<Node> uniqueVertexList = new ArrayList<>(uniqueNodes);
+		int n = uniqueVertexList.size();
+	
+		// Generate the power set
+		List<List<Node>> powerSet = new ArrayList<>();
+		for (int i = 1; i < (1 << n); i++) { // 2^n subsets
+			List<Node> subset = new ArrayList<>();
+			for (int j = 0; j < n; j++) {
+				if ((i & (1 << j)) != 0) {
+					subset.add(uniqueVertexList.get(j));
 				}
 			}
+			powerSet.add(subset);
 		}
-		
-		// Add the induced subgraph to the list of subgraphs
-		inducedSubgraphs.add(subgraph);
-		
-		return inducedSubgraphs;
-	}	
-	
+		return powerSet;
+	}
+
 	// Add a new node to the graph
 	public void addNode(Node node) {
 		nodes.add(node);
@@ -478,67 +458,9 @@ if (isTree()){
 			adjacencyList.get(u-1).add(v-1);
 			adjacencyList.get(v-1).add(u-1);
 			colEdges.add(new ColEdge(u, v));
+			edges.add(new Edge(nodes.get(u-1), nodes.get(v-1)));
 		}
 	}	
-
-	// Method to get the clique number of a subgraph
-	public int getCliqueNumber(Graph subgraph) {
-		int maxCliqueSize = 0;
-		List<Node> nodes = subgraph.getNodes();  // Assuming a method to get nodes from the graph
-
-		// Try all subsets of the nodes and check for complete subgraphs (cliques)
-		for (int i = 0; i < (1 << nodes.size()); i++) {
-			List<Node> potentialClique = new ArrayList<>();
-			for (int j = 0; j < nodes.size(); j++) {
-				if ((i & (1 << j)) != 0) {
-					potentialClique.add(nodes.get(j));
-				}
-			}
-
-			// Check if this subset forms a clique (all nodes are adjacent to each other)
-			boolean isClique = true;
-			for (int u = 0; u < potentialClique.size(); u++) {
-				for (int v = u + 1; v < potentialClique.size(); v++) {
-					Node nodeU = potentialClique.get(u);
-					Node nodeV = potentialClique.get(v);
-					if (!nodeU.getAdjacents().contains(nodeV)) {
-						isClique = false;
-						break;
-					}
-				}
-				if (!isClique) break;
-			}
-
-			if (isClique) {
-				maxCliqueSize = Math.max(maxCliqueSize, potentialClique.size());
-			}
-		}
-		return maxCliqueSize;
-	}
-
-	// Main method to check if the graph is perfect
-	public boolean isPerfectGraph() {
-		for(int i = 0; i < vertexCount+1; i++) colors.set(i, -1);
-		List<Graph> subgraphs = getInducedSubgraphs(nodes);  // Get all induced subgraphs
-
-		// For each induced subgraph, check if chromatic number equals clique number
-		for (Graph subgraph : subgraphs) {
-			int chromaticNumber = subgraph.backtrackingExact();
-			int cliqueNumber = getCliqueNumber(subgraph);
-
-			if (chromaticNumber != cliqueNumber) {
-				return false;  // If any subgraph fails, the graph is not perfect
-			}
-
-			// Check for odd cycles
-			if (containsOddCycle(subgraph)) {
-				return false;  // If an odd cycle is detected, it's not a perfect graph
-			}
-		}
-		for(int i = 0; i < chromaticNumber; i++) colors.set(i, i);
-
-		return true;  // All checks passed, the graph is perfect
-	}
 
 	// Method to detect if a graph contains an odd cycle
 	public boolean containsOddCycle(Graph graph) {

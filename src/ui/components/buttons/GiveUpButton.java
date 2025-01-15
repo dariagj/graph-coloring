@@ -51,7 +51,8 @@ public class GiveUpButton extends Button {
             if(Game.orderMatters()) {
                 nodes.sort((n1, n2) -> Integer.compare(n1.getNumberInOrder(), n2.getNumberInOrder()));
             }
-            
+            graph.getVertexCount();
+            graph.currentNodeNumber = 1;
             for(Node node : nodes) {
                 KeyFrame keyFrame = new KeyFrame(Duration.seconds(timeOffset), event -> {
                     Pane pane = node.getPane();
