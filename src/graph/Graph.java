@@ -397,20 +397,19 @@ public class Graph {
 	// Determines the chromatic number by first checking if the graph is a special edge case.
 	public void calculateChromaticNumber() {
 		if (vertexCount == 1) {chromaticNumber = 1; chromaticAlgoUsed = "Common sense"; return;}
-if (isTree()){
-    chromaticAlgoUsed = "Tree";
-    System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
-} else if (isBipartite()) {
-    chromaticAlgoUsed = "Bipartite";
-    System.out.println("The graph is bipartite. The chromatic number is " + getChromaticNumber());
-} else if (isPlanar()){
-    chromaticAlgoUsed = "Planar";
-    System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
-}
-		else if (isIntervalGraph()) {
-	chromaticAlgoUsed = "Interval";
-    System.out.println("The graph is an interval graph. The chromatic number is " + getChromaticNumber());
-}  else {
+		if (isTree()){
+			chromaticAlgoUsed = "Tree";
+			System.out.println("The graph is a tree. The chromatic number is " + getChromaticNumber());
+		} else if (isBipartite()) {
+			chromaticAlgoUsed = "Bipartite";
+			System.out.println("The graph is bipartite. The chromatic number is " + getChromaticNumber());
+		} else if (isPlanar()){
+			chromaticAlgoUsed = "Planar";
+			System.out.println("The graph is planar. The chromatic number is " + getChromaticNumber());
+		} else if (isIntervalGraph()) {
+			chromaticAlgoUsed = "Interval";
+			System.out.println("The graph is an interval graph. The chromatic number is " + getChromaticNumber());
+		}  else {
             // If not edge case graph, calculate using backtracking or another method
             chromaticNumber = backtrackingExact();
 			//if backtracking took too long
@@ -595,7 +594,8 @@ if (isTree()){
 		}
 		return true;
 	}
-//end of interval alg
+	//end of interval alg
+	
 	public List<Node> getNodes() {
 		List<Node> nodes = new ArrayList<>();
 		// Assuming nodes are created/added during graph creation and are accessible
